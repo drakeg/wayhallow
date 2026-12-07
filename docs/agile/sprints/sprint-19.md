@@ -7,7 +7,7 @@
 | ID | Story | Points | Status |
 |---|---|---|---|
 | HW-152 | Sky dome and a shared day and night cycle | 5 | Done |
-| HW-110 | New beast models to replace the recoloured foxes | 5 | Blocked: the model sites can't be reached from the build machine; needs the Product Owner to supply the CC0 packs, or a decision to build original creatures in code |
+| HW-110 | New beast models to replace the recoloured foxes | 5 | Done (original, built in code; v0.29.1) |
 | HW-153 | Flaky test: "lava burns anyone who wades into the Cinder Pools" fails now and then | 1 | Backlog |
 
 ## Acceptance criteria
@@ -23,6 +23,9 @@
 - **2026-12-02:** built `public/sky.js` (pure timing and colours, plus the dome shader) and wired it into the world's air. Rendered dawn, noon, dusk and night in Chromium and retuned: the first pass was washed out at dawn and too bright at night.
 
 ![Dawn, noon, dusk and night](sprint-19-sky.jpg)
+- **2026-12-06:** the CC0 model sites (and the Product Owner's Mac shell) can't reach the internet, so HW-110 is built as original creatures in code: wolf, boar, bear, big cat and lizard, each with a trot, tail sway, lunge and fall. Nineteen creature types now use them; the fox stays as the mount. Rendered in Chromium; tails and the lizard's stance fixed after the first look.
+
+![The five new beasts](sprint-19-beasts.jpg)
 
 ## Review
 *(At the end of the sprint.)*
