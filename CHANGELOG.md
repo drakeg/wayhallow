@@ -1,3 +1,7 @@
+## 0.29.2 — Animal pack creatures (Sprint 19)
+
+- **Better wolves, hounds and cats** (HW-154): wolves, hounds, jackals, prowlers, stalkers and lynxes now use proper animated models from Quaternius's free (CC0) animal pack, tinted for each creature. Boars, bears and lizards keep the creatures built in code.
+
 ## 0.29.1 — New creatures (Sprint 19)
 
 - **New creatures** (HW-110): the world's beasts were all recoloured foxes. Now there are wolves and hounds, boars, bears, big cats and lizards, each with its own shape, trotting walk, swaying tail, lunging attack and fall. They're original, built in code. The great amber fox stays as the riding mount.

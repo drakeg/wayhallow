@@ -14,7 +14,8 @@ All models are used under their stated licences. No commercial game assets are i
 - Floors, walls, pillars, torches, banners, barrels, crates, rubble, chest and other furnishings of the Hollow Crypt from the **KayKit Dungeon Remastered Pack 1.1** by Kay Lousberg (kaylousberg.com). CC0 1.0.
 
 ## Creatures
-- **Wolves, boars, bears, big cats and lizards** are original, built from simple shapes in code (`public/beasts.js`); no outside art.
+- **Wolf, dog (hounds and jackals) and cat (prowlers, stalkers and lynxes)** from **Animal Pack Vol.2** by Quaternius (quaternius.com). CC0 1.0. Converted from FBX and compressed; the grey coats are tinted per creature in the game.
+- **Boars, bears and lizards** (and fallback wolves and cats) are original, built from simple shapes in code (`public/beasts.js`); no outside art.
 - **Fox** (`fox.glb`, now the riding mount) from the Khronos glTF Sample Assets. Model by PixelMannen (CC0 1.0); rigging and animation by tomkranis (CC-BY 4.0, https://creativecommons.org/licenses/by/4.0/); glTF conversion by @AsoboStudio and @scurest (CC-BY 4.0).
 
 Models were trimmed, re-textured at lower resolution (WebP) and compressed with glTF-Transform (meshopt). The geometry and animation data are otherwise unchanged.

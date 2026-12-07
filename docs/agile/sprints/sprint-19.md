@@ -8,6 +8,7 @@
 |---|---|---|---|
 | HW-152 | Sky dome and a shared day and night cycle | 5 | Done |
 | HW-110 | New beast models to replace the recoloured foxes | 5 | Done (original, built in code; v0.29.1) |
+| HW-154 | Animal pack models for wolves, hounds and cats | 2 | Done (v0.29.2) |
 | HW-153 | Flaky test: "lava burns anyone who wades into the Cinder Pools" fails now and then | 1 | Backlog |
 
 ## Acceptance criteria
@@ -26,6 +27,7 @@
 - **2026-12-06:** the CC0 model sites (and the Product Owner's Mac shell) can't reach the internet, so HW-110 is built as original creatures in code: wolf, boar, bear, big cat and lizard, each with a trot, tail sway, lunge and fall. Nineteen creature types now use them; the fox stays as the mount. Rendered in Chromium; tails and the lizard's stance fixed after the first look.
 
 ![The five new beasts](sprint-19-beasts.jpg)
+- **2026-12-06:** the Product Owner supplied three Quaternius animal packs (CC0). The wolf, dog and cat were converted from FBX with FBX2glTF, compressed with meshopt (42–50 KB each), measured and rendered to set scale and facing, and now drive ten creature types (HW-154). The pig has no walk cycle, so boars stay built in code; bears and lizards aren't in the packs.
 
 ## Review
 *(At the end of the sprint.)*
