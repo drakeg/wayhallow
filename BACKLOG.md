@@ -18,7 +18,7 @@ Following the Mad Mallard standards, the **fastest realistic path to a paying cu
 |---|---|---|---|---|---|
 | HW-104 | Chore | Playtest both raids (the Sundered Spire and the Molten Crown) with real players, then tune boss health and damage | Dungeons & Raids | 3 | Backlog |
 | HW-105 | Chore | Measure frame rate on a real Mac and a modest Windows PC in the busiest zones; set a performance budget | Tech debt | 3 | Backlog |
-| HW-110 | Story | **New beast models** (CC0) to replace the recoloured foxes | Art | 5 | Blocked (needs the CC0 packs supplied) |
+| HW-110 | Story | **New beast models** to replace the recoloured foxes (original, built in code) | Art | 5 | Done |
 | HW-100 | Story | **A hosted server you can leave running**, updated from each release, with HTTPS. *Decided 2026-11-14: start with a small cloud server (about $5–12 a month). Still to settle when it's planned: a domain name, who it's for (invite-only or open), and the budget.* | Server & Hosting | 8 | Backlog (later) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 

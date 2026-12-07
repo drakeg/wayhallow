@@ -1,6 +1,7 @@
 // Rigged, animated characters and creatures. Models are CC0 / CC-BY assets listed in public/models/CREDITS.md.
 // Humanoids are assembled at runtime from Quaternius parts (outfit + head + hair + held props) that share one
 // 65-bone skeleton, and animated with the Universal Animation Library. Edit LOOKS to restyle anyone.
+import { buildBeast, BEAST_KINDS } from "./beasts.js";
 import * as THREE from "./vendor/three.module.js";
 import { GLTFLoader } from "./vendor/addons/GLTFLoader.js";
 import { MeshoptDecoder } from "./vendor/addons/meshopt_decoder.module.js";
@@ -135,21 +136,21 @@ export const CLASS_MODEL = { warrior: "warrior-male", warlock: "warlock-male", d
 export const NPC_MODEL = { warden: "npc-warden", herbalist: "npc-herbalist", merchant: "npc-merchant", scout: "npc-scout", registrar: "npc-registrar" };
 // Creature kinds sent by the server → look (humanoids) or beast model with size and colouring.
 export const CREATURES = {
-  brambleling: { model: "fox", size: 0.85, tint: "#c0623a" },
-  prowler: { model: "fox", size: 1.25, tint: "#7f9a6a" },
-  thornhide: { model: "fox", size: 1.55, tint: "#5a4636" },
+  brambleling: { model: "boar", size: 0.85, tint: "#c0623a" },
+  prowler: { model: "cat", size: 1.25, tint: "#7f9a6a" },
+  thornhide: { model: "boar", size: 1.55, tint: "#5a4636" },
   "ashen-cutthroat": { model: "ashen-cutthroat" },
   "ashen-raider": { model: "ashen-raider" },
   "ashen-stalker": { model: "ashen-stalker" },
   "ashen-hexer": { model: "ashen-hexer" },
   "ashen-warden": { model: "ashen-warden" },
-  "gorse-hound": { model: "fox", size: 1.15, tint: "#c49a52" },
-  bristleback: { model: "fox", size: 1.5, tint: "#6b4a2e" },
-  "bog-lurker": { model: "fox", size: 1.35, tint: "#556446" },
-  reedfang: { model: "fox", size: 1.05, tint: "#2f3a2a" },
-  "rime-wolf": { model: "fox", size: 1.55, tint: "#e8eef2" },
-  frostfang: { model: "fox", size: 1.95, tint: "#9fb4c8" },
-  "crag-stalker": { model: "fox", size: 2.0, tint: "#6e6a64" },
+  "gorse-hound": { model: "wolf", size: 1.15, tint: "#c49a52" },
+  bristleback: { model: "boar", size: 1.5, tint: "#6b4a2e" },
+  "bog-lurker": { model: "lizard", size: 1.35, tint: "#556446" },
+  reedfang: { model: "lizard", size: 1.05, tint: "#2f3a2a" },
+  "rime-wolf": { model: "wolf", size: 1.55, tint: "#e8eef2" },
+  frostfang: { model: "wolf", size: 1.95, tint: "#9fb4c8" },
+  "crag-stalker": { model: "cat", size: 2.0, tint: "#6e6a64" },
   "harrow-bandit": { model: "harrow-bandit" },
   "bandit-king": { model: "bandit-king" },
   "mire-matron": { model: "mire-matron" },
@@ -162,16 +163,16 @@ export const CREATURES = {
   "greyspire-brigand": { model: "greyspire-brigand" },
   stonecaller: { model: "stonecaller" },
   // The Outer Ring.
-  "cinder-hound": { model: "fox", size: 1.45, tint: "#3a2622" },
-  emberback: { model: "fox", size: 2.2, tint: "#7a3420" },
-  "gloam-stalker": { model: "fox", size: 1.8, tint: "#24382c" },
-  duskfang: { model: "fox", size: 1.3, tint: "#3e3656" },
-  "dune-jackal": { model: "fox", size: 1.15, tint: "#d8b276" },
-  sunscale: { model: "fox", size: 2.0, tint: "#b8763c" },
-  "star-lynx": { model: "fox", size: 1.45, tint: "#cdc4f6" },
-  voidmaw: { model: "fox", size: 2.2, tint: "#2a2242" },
+  "cinder-hound": { model: "wolf", size: 1.45, tint: "#3a2622" },
+  emberback: { model: "bear", size: 2.2, tint: "#7a3420" },
+  "gloam-stalker": { model: "cat", size: 1.8, tint: "#24382c" },
+  duskfang: { model: "wolf", size: 1.3, tint: "#3e3656" },
+  "dune-jackal": { model: "wolf", size: 1.15, tint: "#d8b276" },
+  sunscale: { model: "lizard", size: 2.0, tint: "#b8763c" },
+  "star-lynx": { model: "cat", size: 1.45, tint: "#cdc4f6" },
+  voidmaw: { model: "bear", size: 2.2, tint: "#2a2242" },
   // Gharrowmaw, the world boss: a towering, scarred beast.
-  colossus: { model: "fox", size: 5.5, tint: "#4b3d33", plate: 8 },
+  colossus: { model: "bear", size: 5.5, tint: "#4b3d33", plate: 8 },
   ...Object.fromEntries(
     ["gatekeeper", "lightbinder", "void-heart", "furnace-warden", "flame-speaker", "molten-king", "cinder-reaver", "ashbound-zealot", "thornweaver", "gloam-warden", "sandreaver", "dune-mystic", "astral-seeker", "starfall-sentinel", "forgelord", "briar-queen", "sun-king", "astromancer"].map((k) => [k, { model: k }]),
   ),
@@ -297,6 +298,7 @@ function buildHumanoid(look) {
 export function createRig(key, { tint = null, size = 1 } = {}) {
   const look = LOOKS[key];
   if (look) return humanoidRig(look);
+  if (BEAST_KINDS.includes(key)) return buildBeast(key, { tint, size });
   const beast = BEASTS[key],
     gltf = beasts.get(key);
   if (!beast || !gltf) return null;

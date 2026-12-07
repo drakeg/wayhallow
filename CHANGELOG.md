@@ -1,3 +1,7 @@
+## 0.29.1 — New creatures (Sprint 19)
+
+- **New creatures** (HW-110): the world's beasts were all recoloured foxes. Now there are wolves and hounds, boars, bears, big cats and lizards, each with its own shape, trotting walk, swaying tail, lunging attack and fall. They're original, built in code. The great amber fox stays as the riding mount.
+
 ## 0.29.0 — Day and night (Sprint 19)
 
 - **Day and night** (HW-152): a real sky over the world. The sun rises in the east, crosses the sky and sets in the west; dawn and dusk glow warm; at night the moon and stars come out and the world turns a deep, playable blue. A day lasts 48 minutes and everyone in the world shares it. Each zone keeps its own air.
