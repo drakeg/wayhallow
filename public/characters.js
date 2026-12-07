@@ -137,20 +137,20 @@ export const NPC_MODEL = { warden: "npc-warden", herbalist: "npc-herbalist", mer
 // Creature kinds sent by the server → look (humanoids) or beast model with size and colouring.
 export const CREATURES = {
   brambleling: { model: "boar", size: 0.85, tint: "#c0623a" },
-  prowler: { model: "cat", size: 1.25, tint: "#7f9a6a" },
+  prowler: { model: "q-cat", size: 1.25, tint: "#7f9a6a" },
   thornhide: { model: "boar", size: 1.55, tint: "#5a4636" },
   "ashen-cutthroat": { model: "ashen-cutthroat" },
   "ashen-raider": { model: "ashen-raider" },
   "ashen-stalker": { model: "ashen-stalker" },
   "ashen-hexer": { model: "ashen-hexer" },
   "ashen-warden": { model: "ashen-warden" },
-  "gorse-hound": { model: "wolf", size: 1.15, tint: "#c49a52" },
+  "gorse-hound": { model: "q-hound", size: 1.15, tint: "#c49a52" },
   bristleback: { model: "boar", size: 1.5, tint: "#6b4a2e" },
   "bog-lurker": { model: "lizard", size: 1.35, tint: "#556446" },
   reedfang: { model: "lizard", size: 1.05, tint: "#2f3a2a" },
-  "rime-wolf": { model: "wolf", size: 1.55, tint: "#e8eef2" },
-  frostfang: { model: "wolf", size: 1.95, tint: "#9fb4c8" },
-  "crag-stalker": { model: "cat", size: 2.0, tint: "#6e6a64" },
+  "rime-wolf": { model: "q-wolf", size: 1.55, tint: "#e8eef2" },
+  frostfang: { model: "q-wolf", size: 1.95, tint: "#9fb4c8" },
+  "crag-stalker": { model: "q-cat", size: 2.0, tint: "#6e6a64" },
   "harrow-bandit": { model: "harrow-bandit" },
   "bandit-king": { model: "bandit-king" },
   "mire-matron": { model: "mire-matron" },
@@ -163,13 +163,13 @@ export const CREATURES = {
   "greyspire-brigand": { model: "greyspire-brigand" },
   stonecaller: { model: "stonecaller" },
   // The Outer Ring.
-  "cinder-hound": { model: "wolf", size: 1.45, tint: "#3a2622" },
+  "cinder-hound": { model: "q-hound", size: 1.45, tint: "#3a2622" },
   emberback: { model: "bear", size: 2.2, tint: "#7a3420" },
-  "gloam-stalker": { model: "cat", size: 1.8, tint: "#24382c" },
-  duskfang: { model: "wolf", size: 1.3, tint: "#3e3656" },
-  "dune-jackal": { model: "wolf", size: 1.15, tint: "#d8b276" },
+  "gloam-stalker": { model: "q-cat", size: 1.8, tint: "#24382c" },
+  duskfang: { model: "q-wolf", size: 1.3, tint: "#3e3656" },
+  "dune-jackal": { model: "q-hound", size: 1.15, tint: "#d8b276" },
   sunscale: { model: "lizard", size: 2.0, tint: "#b8763c" },
-  "star-lynx": { model: "cat", size: 1.45, tint: "#cdc4f6" },
+  "star-lynx": { model: "q-cat", size: 1.45, tint: "#cdc4f6" },
   voidmaw: { model: "bear", size: 2.2, tint: "#2a2242" },
   // Gharrowmaw, the world boss: a towering, scarred beast.
   colossus: { model: "bear", size: 5.5, tint: "#4b3d33", plate: 8 },
@@ -179,6 +179,10 @@ export const CREATURES = {
 };
 const BEASTS = {
   fox: { file: "/models/fox.glb", scale: 0.0105, yaw: -Math.PI / 2, clips: { idle: "Survey", run: "Run", back: "Walk" } },
+  // Quaternius animal packs (CC0). Their walk cycles are sped up to match running speed.
+  "q-wolf": { file: "/models/beasts/wolf.glb", scale: 0.16, yaw: -Math.PI / 2, runScale: 2.2, clips: { idle: "WolfArmature|Idle", run: "WolfArmature|Walking" } },
+  "q-hound": { file: "/models/beasts/dog.glb", scale: 0.185, yaw: -Math.PI / 2, runScale: 2.2, clips: { idle: "DogArmature|Idle", run: "DogArmature|Walking" } },
+  "q-cat": { file: "/models/beasts/cat.glb", scale: 0.17, yaw: -Math.PI / 2, runScale: 2.4, clips: { idle: "CatArmature|Idle", run: "CatArmature|Walking" } },
 };
 
 const parts = new Map(),
@@ -453,7 +457,7 @@ function beastRig(cfg, gltf, { tint, size }) {
     update(dt, motion = {}) {
       if (!dead) {
         fadeTo(motion.moving ? actions.run : actions.idle);
-        base?.setEffectiveTimeScale(motion.moving ? 1.3 : 1);
+        base?.setEffectiveTimeScale(motion.moving ? (cfg.runScale ?? 1.3) : 1);
       }
       if (lunge > 0) {
         lunge = Math.max(0, lunge - dt);
