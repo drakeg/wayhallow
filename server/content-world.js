@@ -72,6 +72,14 @@ const TIERS = [
       Rare: ["Voidmaw fang", "Starwoven mantle", "Lens of the Long Night"],
     },
   },
+  {
+    zone: "moor",
+    levels: [29, 30],
+    names: {
+      Uncommon: ["Lanternwatch longsword", "Peatcutter’s jerkin", "Mourner’s candle-charm"],
+      Rare: ["Wraithbane blade", "Mistwoven hauberk", "Lantern of the Long Watch"],
+    },
+  },
 ];
 const slug = (s) =>
   s
@@ -205,6 +213,17 @@ const FOLK = [
     "The Voidmaws come through the cracks in the sky. Close them for good — eight should do.", "voidmaw-hunt"],
   ["starfall", "starfall-archivist", "Archivist Wend", "Keeper of the lens-glass", "npc-town", -5.5, 12.5,
     "The Astral seekers carry fragments of the great lens they broke. Bring me six, and perhaps one day we can mend it.", "lens-fragments"],
+  ["starfall", "starfall-runner", "Bram Ollery", "Lamp-oil runner", "npc-town", 4, 9,
+    "West along the north road, where the mist sits on the moor, Lanternwatch keeps its lamps lit against the dead. Take them this oil?", "oil-lanternwatch"],
+  // Lanternwatch — the Wraithmoor (levels 28–30).
+  ["lanternwatch", "lanternwatch-quest", "Warden Isolde Marr", "Warden of the Lamps", "npc-captain", 4, -4,
+    "Every night the dead walk closer to our lamps. Put eight of the moor’s horrors back in the ground.", "moor-dead"],
+  ["lanternwatch", "lanternwatch-keeper", "Lampkeeper Odran", "Keeper of the lamps", "npc-town", -10, -4,
+    "The Lanternless cultists smash our lamps and carry off the glass. Bring me six pieces and I’ll have them burning again.", "lantern-glass"],
+  ["lanternwatch", "lanternwatch-hunter", "Fenn Corrick", "Moor hunter", "npc-town", 10, 6,
+    "Barrow hounds dig at the old graves and drag out what they find. Hunt eight of them.", "barrow-hounds"],
+  ["lanternwatch", "lanternwatch-sexton", "Sexton Maud Avery", "Gravekeeper", "npc-town-f", -5.5, 12.5,
+    "The peat shamblers rise wherever the bog takes a body. Lay eight of them to rest, and mind the deep pools.", "shambler-rest"],
 ];
 export const WORLD_FOLK = FOLK.map(([townId, id, name, role, look, dx, dz, text, quest]) => {
   const t = town(townId);
@@ -253,6 +272,12 @@ export const WORLD_QUESTS = {
   "starfall-hunger": { name: "Hungers from the Sky", npc: "starfall-quest", required: 8, reward: 480, xp: 3800, objective: "Defeat creatures of Starfall Reach", area: "Starfall Reach · north-east · levels 27–30", kill: { zone: "reach" } },
   "starstone-shards": { name: "Starstone", npc: "starfall-collector", required: 6, reward: 470, xp: 3800, objective: "Collect starstone shards from Star lynxes", area: "Starfall Reach · high meadows", collect: { kinds: ["star-lynx"], chance: 0.65, item: "Starstone shard" } },
   "lens-fragments": { name: "Fragments of the Lens", npc: "starfall-archivist", required: 6, reward: 490, xp: 3900, objective: "Recover lens fragments from Astral seekers", area: "Starfall Reach · around the observatory", collect: { kinds: ["astral-seeker"], chance: 0.6, item: "Lens fragment" } },
+  "oil-lanternwatch": { name: "Oil for the Lamps", npc: "starfall-runner", required: 1, reward: 220, xp: 3200, objective: "Take Bram’s lamp oil to Warden Isolde Marr at Lanternwatch", area: "Lanternwatch · west along the outer road, then north onto the moor", deliver: { to: "lanternwatch-quest" }, minLevel: 27 },
+  // The Wraithmoor.
+  "moor-dead": { name: "The Restless Moor", npc: "lanternwatch-quest", required: 8, reward: 520, xp: 4200, objective: "Defeat creatures of the Wraithmoor", area: "The Wraithmoor · north · levels 28–30", kill: { zone: "moor" } },
+  "lantern-glass": { name: "Broken Lamps", npc: "lanternwatch-keeper", required: 6, reward: 510, xp: 4200, objective: "Recover lantern-glass from Lanternless cultists", area: "The Wraithmoor · around the standing stones", collect: { kinds: ["lanternless"], chance: 0.6, item: "Shard of lantern-glass" } },
+  "barrow-hounds": { name: "Diggers in the Dark", npc: "lanternwatch-hunter", required: 8, reward: 530, xp: 4300, objective: "Defeat Barrow hounds", area: "The Wraithmoor · the old graves", requires: "moor-dead", kill: { kind: "barrow-hound" } },
+  "shambler-rest": { name: "What the Bog Keeps", npc: "lanternwatch-sexton", required: 8, reward: 540, xp: 4300, objective: "Defeat Peat shamblers", area: "The Wraithmoor · near Greywater Mere", requires: "lantern-glass", kill: { kind: "peat-shambler" } },
   "voidmaw-hunt": { name: "Cracks in the Sky", npc: "starfall-sentinel", required: 8, reward: 500, xp: 4000, objective: "Defeat Voidmaws", area: "Starfall Reach", requires: "starstone-shards", kill: { kind: "voidmaw" } },
 };
 
@@ -269,9 +294,9 @@ export const TRAVEL_FOLK = [
     text: "The caravan runs the roads to every town you’ve visited. Pay the fare and sit back." },
   { id: "cinderhold-stable", name: "Hessa Grael", role: "Stablemaster", place: "cinderhold", dx: 8, dz: -12, look: "npc-town-f", stable: true,
     text: "Our foxes are bred for hot ground. I’ll teach you to ride, if you haven’t learned yet." },
-  ...["harrowford", "reedwatch", "hollowfrost", "cragmoor", "cinderhold", "duskhollow", "sunmere", "starfall"].map((id, i) => ({
+  ...["harrowford", "reedwatch", "hollowfrost", "cragmoor", "cinderhold", "duskhollow", "sunmere", "starfall", "lanternwatch"].map((id, i) => ({
     id: `${id}-caravan`,
-    name: ["Mabel Thorne", "Gil Pike", "Runa Ashby", "Corin Vale", "Dag Emberly", "Wyn Mallow", "Farah Dunes", "Orrin Skye"][i],
+    name: ["Mabel Thorne", "Gil Pike", "Runa Ashby", "Corin Vale", "Dag Emberly", "Wyn Mallow", "Farah Dunes", "Orrin Skye", "Hettie Graves"][i],
     role: "Caravan master",
     place: id,
     dx: 1,
@@ -292,7 +317,10 @@ const EPIC_NAMES = {
   thornheart: ["Briar Queen’s scythe", "Crown-of-thorns mantle", "Heartbriar bloom"],
   "sun-tomb": ["Azhar’s sunblade", "Gilded raiment of the Sun-King", "Scarab of the Eternal Noon"],
   observatory: ["Velia’s starcaller", "Robes of the Shattered Sky", "Eye of the Orrery"],
+  gravelight: ["Ossian’s gravecleaver", "Shroud of the Lightless Vault", "The Last Candle"],
 };
+// The Gravelight Catacombs bridge the dungeons and the raids, so their Epics are a step stronger.
+const EPIC_BOOST = { gravelight: 1.75 };
 // Each boss drops one of its dungeon's three Epics (the Hollow Crypt's are defined in content.js).
 export const DUNGEON_LOOT = { "hollow-crypt": ["ashbound-greatblade", "ashen-mantle", "ember-of-vorlath"] };
 // The Sundered Spire: each of its three bosses has three Epics of its own, stronger than any dungeon's.
@@ -306,7 +334,7 @@ const RAID_NAMES = {
 };
 for (const [id, names] of Object.entries(EPIC_NAMES)) {
   const level = DUNGEONS[id].levels[1],
-    boost = 1.6;
+    boost = EPIC_BOOST[id] ?? 1.6;
   DUNGEON_LOOT[id] = [];
   names.forEach((name, i) => {
     const key = slug(name),
@@ -365,6 +393,7 @@ const SCOUTS = {
   "sun-tomb": ["tomb", "Scholar Rashid", "The tomb of Sun-King Azhar has opened, and he walks again among his treasures. A king long dead should stay that way."],
   "sundered-spire": ["spire", "Archon Maelis", "The Spire was built to hold the void shut, and now it has cracked. Gather ten of the bravest you know, climb past the Gatekeeper and the Lightbinder, and close the Heart of the Void before it swallows the Reach."],
   "molten-crown": ["caldera", "Flamewarden Oriel", "Beneath the Emberwaste, Vulcaris has crowned himself in living fire, and every cinder-reaver answers his call. Gather ten who can stand the heat, break the Furnace-Warden and the Flame-Speaker, and topple the Molten King."],
+  gravelight: ["gravelight", "Lampwarden Sorcha", "Ossian was the first keeper of the lamps. Now he hoards the dark beneath the moor and drinks the light of anyone who comes down. Gather four friends, go below, and put him out for good."],
   observatory: ["observatory", "Starwatcher Lune", "Astromancer Velia broke the great lens to call the stars down, and she isn’t finished. Climb to the shattered dome and stop her before the sky comes with them."],
 };
 for (const [id, [short, name, text]] of Object.entries(SCOUTS)) {

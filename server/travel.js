@@ -35,7 +35,7 @@ for (let a = 0; a < lines.length; a++)
 const stopNode = new Map();
 for (const s of STOPS) {
   const n = addNode(s.x, s.z),
-    reach = s.id === "camp" ? 16 : (TOWNS.find((t) => t.id === s.id)?.r ?? 30) + 8;
+    reach = s.id === "camp" ? 16 : (TOWNS.find((t) => t.id === s.id)?.r ?? 30) + 20;
   stopNode.set(s.id, n);
   for (let i = 0; i < n; i++) if (Math.hypot(nodes[i].x - s.x, nodes[i].z - s.z) < reach) link(n, i);
 }

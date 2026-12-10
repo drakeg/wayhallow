@@ -6,7 +6,7 @@
 [![ci](https://github.com/drakeg/wayhallow/actions/workflows/ci.yml/badge.svg)](https://github.com/drakeg/wayhallow/actions/workflows/ci.yml) [![codeql](https://github.com/drakeg/wayhallow/actions/workflows/codeql.yml/badge.svg)](https://github.com/drakeg/wayhallow/actions/workflows/codeql.yml) [![release](https://github.com/drakeg/wayhallow/actions/workflows/release.yml/badge.svg)](https://github.com/drakeg/wayhallow/actions/workflows/release.yml) [![License](https://img.shields.io/github/license/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/blob/HEAD/LICENSE) [![Release](https://img.shields.io/github/v/release/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/releases/latest) [![Issues](https://img.shields.io/github/issues/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/issues) [![Release date](https://img.shields.io/github/release-date/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/releases/latest) [![Downloads](https://img.shields.io/github/downloads/drakeg/wayhallow/total)](https://github.com/drakeg/wayhallow/releases) [![Pull requests](https://img.shields.io/github/issues-pr/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/pulls) [![Last commit](https://img.shields.io/github/last-commit/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/commits/main) [![Commit activity](https://img.shields.io/github/commit-activity/m/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/pulse)
 <!-- madmallard-badges:end -->
 
-An original online fantasy RPG for you and your friends. Four classes, nine zones and quests up to level 30, nine dungeons, two ten-player raids, a roaming world boss, four professions, guilds, mail, trading and achievements. Host it on your own computer or play on a friend's server. Open source under the MIT License.
+An original online fantasy RPG for you and your friends. Four classes, ten zones and quests up to level 30, ten dungeons, two ten-player raids, a roaming world boss, four professions, guilds, mail, trading and achievements. Host it on your own computer or play on a friend's server. Open source under the MIT License.
 
 *Formerly called Hearthwild (renamed in v0.27.0).*
 
@@ -40,6 +40,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
   | Gloamwood | 22–25 | Duskhollow |
   | The Sunscar Dunes | 24–27 | Sunmere |
   | Starfall Reach | 27–30 | Starfall Rest |
+  | The Wraithmoor | 28–30 | Lanternwatch |
 
 - **Dungeons:** each group gets its own copy. Talk to the watcher at the door for its quest, then press **F** at the door. Bosses have attacks to dodge, casts to interrupt, and Epic loot. Or press **O** for the **Dungeon Finder**, which builds a group (tank, healer and three damage) and takes you straight in.
 
@@ -54,6 +55,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
   | Thornheart Hollow | Gloamwood | 24–26 |
   | Tomb of the Sun-King | The Sunscar Dunes | 26–28 |
   | The Shattered Observatory | Starfall Reach | 29–31 |
+  | The Gravelight Catacombs | The Wraithmoor | 30–31 |
 
 - **Raids** (level 28+, up to ten players, three bosses each): **The Sundered Spire** in Starfall Reach and **The Molten Crown** in the Emberwaste. Type `/raid` to turn your group into a raid, or queue in the Dungeon Finder.
 - **World boss:** **Gharrowmaw, the Wandering Colossus**, roams the Outer Ring. Everyone online hears when it wakes, and everyone who helps bring it down earns an Epic.

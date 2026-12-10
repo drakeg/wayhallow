@@ -51,7 +51,7 @@ const valid = (r) => typeof r.id === "string" && Number.isFinite(r.x) && Number.
 // Spread-out homes for a zone's herbs.
 function herbAnchors(random, zone, count) {
   const out = [],
-    ring = ["ember", "gloam", "dunes", "reach"].includes(zone);
+    ring = ["ember", "gloam", "dunes", "reach", "moor"].includes(zone);
   for (let tries = 0; out.length < count && tries < count * 500; tries++) {
     const r = ring ? 1080 + random() * 1300 : 270 + random() * 600,
       a = random() * Math.PI * 2,

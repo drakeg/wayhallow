@@ -54,6 +54,7 @@ const CLOTH = {
   starlight: { hue: 0.7, sat: 0.45, val: 0.95 },
   night: { hue: 0.68, sat: 0.6, val: 0.35 },
   cinder: { hue: 0.02, sat: 0.75, val: 0.3 },
+  mist: { hue: 0.42, sat: 0.12, val: 0.78 },
 };
 const HAIR = { black: "#1b1512", brown: "#4a2e1b", auburn: "#7a3418", blond: "#b98b4f", grey: "#8b8780", copper: "#a5552a" };
 // Held props: which bone, and an offset (position, Euler rotation, scale) in that bone's space.
@@ -105,6 +106,10 @@ export const LOOKS = {
   sandreaver: { g: "male", outfit: "ranger", hood: true, cloth: "sand", held: ["dagger", "daggerOff"], attack: "attackDual" },
   "dune-mystic": { g: "female", outfit: "ranger", hood: true, cloth: "gold", held: ["wand", "book"], attack: "castInstant", caster: true },
   "astral-seeker": { g: "male", outfit: "ranger", hood: true, cloth: "starlight", held: ["wand", "book"], attack: "castInstant", caster: true },
+  // The Wraithmoor's people.
+  "moor-wraith": { g: "male", outfit: "ranger", hood: true, cloth: "mist", held: ["sword"], attack: "attack1h" },
+  lanternless: { g: "female", outfit: "ranger", hood: true, cloth: "shadow", held: ["staff"], attack: "castInstant", caster: true },
+  "lantern-eater": { g: "male", outfit: "ranger", hood: true, cloth: "mist", pauldron: true, held: ["staff"], attack: "castInstant", caster: true, scale: 1.6 },
   "starfall-sentinel": { g: "female", outfit: "ranger", hair: "hair_buns", hairColor: "grey", cloth: "night", pauldron: true, held: ["sword", "shield"], attack: "attack1h" },
   // Dungeon bosses: larger than life.
   forgelord: { g: "male", outfit: "ranger", hair: "hair_buzzed", beard: true, hairColor: "black", cloth: "cinder", pauldron: true, held: ["axe", "shield"], attack: "attack1h", scale: 1.6 },
@@ -171,10 +176,12 @@ export const CREATURES = {
   sunscale: { model: "lizard", size: 2.0, tint: "#b8763c" },
   "star-lynx": { model: "q-cat", size: 1.45, tint: "#cdc4f6" },
   voidmaw: { model: "bear", size: 2.2, tint: "#2a2242" },
+  "barrow-hound": { model: "q-hound", size: 1.3, tint: "#9fb3a8" },
+  "peat-shambler": { model: "bear", size: 2.0, tint: "#3e4634" },
   // Gharrowmaw, the world boss: a towering, scarred beast.
   colossus: { model: "bear", size: 5.5, tint: "#4b3d33", plate: 8 },
   ...Object.fromEntries(
-    ["gatekeeper", "lightbinder", "void-heart", "furnace-warden", "flame-speaker", "molten-king", "cinder-reaver", "ashbound-zealot", "thornweaver", "gloam-warden", "sandreaver", "dune-mystic", "astral-seeker", "starfall-sentinel", "forgelord", "briar-queen", "sun-king", "astromancer"].map((k) => [k, { model: k }]),
+    ["gatekeeper", "lightbinder", "void-heart", "furnace-warden", "flame-speaker", "molten-king", "cinder-reaver", "ashbound-zealot", "thornweaver", "gloam-warden", "sandreaver", "dune-mystic", "astral-seeker", "starfall-sentinel", "moor-wraith", "lanternless", "lantern-eater", "forgelord", "briar-queen", "sun-king", "astromancer"].map((k) => [k, { model: k }]),
   ),
 };
 const BEASTS = {
