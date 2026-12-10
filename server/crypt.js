@@ -98,6 +98,15 @@ export const BOSSES = {
     adds: { at: 0.5, kind: "voidmaw", name: "Void spawn", count: 2, yell: "Velia’s lenses shatter: “Come through, little hungers!”" },
     enrage: { after: 360000, yell: "The dome splits and the sky pours in around Velia! (Enraged)" },
   },
+  gravelight: {
+    mechanics: [
+      { type: "circles", name: "Grave-candles", first: 4000, every: 8000, radius: 4, delay: 2400, times: 2.1, count: 3 },
+      { type: "nova", name: "Lightless Pulse", first: 9000, every: 13000, radius: 7, delay: 2400, times: 2.8 },
+      { type: "channel", name: "Drink the Light", first: 12000, every: 17000, castTime: 3500, times: 3.6, heal: 0.06 },
+    ],
+    adds: { at: 0.5, kind: "moor-wraith", name: "Risen mourner", count: 3, yell: "Ossian snuffs the candles: “Rise, and keep the dark with me.”" },
+    enrage: { after: 360000, yell: "The last light gutters out around Ossian! (Enraged)" },
+  },
   // The Sundered Spire (raid).
   "sundered-spire:0": {
     hpScale: 16,

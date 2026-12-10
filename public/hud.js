@@ -446,7 +446,7 @@ export function createHud({
       if (!zoneMap)
         for (const [id, b] of Object.entries(zoneBounds())) {
           // Outer Ring names sit out past their town, toward the zone's far corner.
-          const push = ZONES[id].ring ? 1.3 : 1,
+          const push = ZONES[id].ring && !ZONES[id].pocket ? 1.3 : 1,
             [lx, ly] = pt(b.cx * push, b.cz * push);
           // The Outer Ring's names are larger; the inner zones are small at this scale.
           const big = ZONES[id].ring,

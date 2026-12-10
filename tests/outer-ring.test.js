@@ -7,6 +7,7 @@ import { route } from "../server/travel.js";
 import { DUNGEON_LIST, dungeonAt } from "../public/dungeon-layout.js";
 import { ZONES, TOWNS, LAKES, WORLD_HALF, WORLD_LIMIT, MAX_LEVEL, zoneAt, lakeAt, roadDistance, ROADS } from "../public/terrain.js";
 
+// The four quarters of the Outer Ring, plus the Wraithmoor, a pocket zone against the north wall.
 const RING = Object.values(ZONES).filter((z) => z.ring);
 const make = () => new World({}, { combatRandom: () => 0.99 });
 const hero = (w, name = "Ringwalker") => {
@@ -16,8 +17,9 @@ const hero = (w, name = "Ringwalker") => {
   return { a, p };
 };
 
-test("the Outer Ring: four zones for levels 20–30, each with a town, a dungeon, people and gear", () => {
-  assert.equal(RING.length, 4);
+test("the Outer Ring: five zones for levels 20–30, each with a town, a dungeon, people and gear", () => {
+  assert.equal(RING.length, 5);
+  assert.equal(RING.filter((z) => z.pocket).length, 1);
   assert.equal(MAX_LEVEL, 30);
   assert.equal(Math.max(...RING.map((z) => z.levels[1])), 30);
   for (const z of RING) {
@@ -53,7 +55,7 @@ test("Outer Ring creatures come from their zone's table and match its levels", (
   for (const z of RING) {
     const kinds = ZONE_CREATURES[z.id].map((c) => c.kind),
       here = w.enemies.filter((e) => String(e.id).startsWith(`wild-${z.id}-`));
-    assert.ok(here.length >= 100, `${z.name} is well populated`);
+    assert.ok(here.length >= (z.pocket ? 50 : 100), `${z.name} is well populated`);
     for (const e of here) {
       assert.equal(zoneAt(e.x, e.z), z.id);
       assert.ok(kinds.includes(e.kind));

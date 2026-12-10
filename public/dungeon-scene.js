@@ -32,6 +32,9 @@ export const THEMES = {
     indoor: { bg: "#0e0a04", fog: "#1e160a", density: 0.034, hemi: ["#ffe2a8", "#2a1c08", 1.25], sun: ["#ffe0a0", 0.9] } },
   astral: { tint: "#b0a8e0", floorTint: "#8a82c0", floors: ["floor_tile_large", "floor_tile_large_rocks"], dirt: 0, torch: "#b8a0ff", star: true,
     indoor: { bg: "#06040e", fog: "#100c24", density: 0.032, hemi: ["#c8c0ff", "#100830", 1.25], sun: ["#d8d0ff", 0.85] } },
+  // The Wraithmoor: cold green grave-candles in old stone.
+  catacomb: { tint: "#9aa8a0", floorTint: "#7c8a82", floors: ["floor_tile_large_rocks", "floor_tile_large"], dirt: 0.35, torch: "#8affc0", props: "runes",
+    indoor: { bg: "#040806", fog: "#0c1612", density: 0.045, hemi: ["#a8d8c0", "#08120c", 1.05], sun: ["#c8ffe0", 0.6] } },
 };
 
 let loaded = null;

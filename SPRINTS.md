@@ -8,20 +8,21 @@ Sprints are one week. Each has a goal, committed stories from the [backlog](BACK
 
 | Sprint | Goal | Release | Status |
 |---|---|---|---|
-| [19](docs/agile/sprints/sprint-19.md) | Polish, part 2: day and night, new creatures | 0.29.2 | Done |
-| [18](docs/agile/sprints/sprint-18.md) | Sound: music, ambience, effects | 0.28.0 | Done |
+| [20](docs/agile/sprints/sprint-20.md) | A new zone and dungeon: the Wraithmoor and the Gravelight Catacombs | 0.30.0 | In review |
 
 ## Planned
 
 | Sprint | Goal (draft, ordered by the Product Owner) |
 |---|---|
-| 18a | **Name follow-ups:** check domains and an attorney's clearance (HW-147) |
-| 20 | **Store launch** once the name and channel are settled (HW-124, HW-139), with the trailer and press kit |
+| 21 | More game: raise the level cap past 30 (HW-158), or the next content the Product Owner picks |
+| Later | **Store launch** (HW-124, HW-139) and name follow-ups (HW-147), only once the Product Owner says the game is ready |
 
 ## Done
 
 | Sprint | Goal | Release |
 |---|---|---|
+| [19](docs/agile/sprints/sprint-19.md) | Polish, part 2: day and night, new creatures | 0.29.2 |
+| [18](docs/agile/sprints/sprint-18.md) | Sound: music, ambience, effects | 0.28.0 |
 | [17](docs/agile/sprints/sprint-17.md) | Rename to Wayhallow | 0.27.0 |
 | [16](docs/agile/sprints/sprint-16.md) | The free edition (levels 1–10); trademark check; MIT docs | 0.26.0 |
 | [15](docs/agile/sprints/sprint-15.md) | Standards, free demo, README, privacy and terms, trailer | 0.25.0–0.25.1 |

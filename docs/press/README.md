@@ -21,11 +21,11 @@ Everything here may be used to write about, stream or share Wayhallow. Screensho
 
 **One line:** An original online fantasy RPG for you and your friends: host your own world, or join theirs.
 
-**Short (about 50 words):** Wayhallow is an online fantasy role-playing game made for groups of friends. Pick one of four classes, quest across nine zones to level 30, and take on nine dungeons, two ten-player raids and a colossus that roams the world. Host it on your own computer in one click, or join a friend's.
+**Short (about 50 words):** Wayhallow is an online fantasy role-playing game made for groups of friends. Pick one of four classes, quest across ten zones to level 30, and take on ten dungeons, two ten-player raids and a colossus that roams the world. Host it on your own computer in one click, or join a friend's.
 
 **Long (about 150 words):** Wayhallow is an original online fantasy RPG built for the people you already play with. Make a Warrior, Rogue, Warlock or Druid of the Dawnward or the Mossbound, and set out from Wayfarer's Camp in the Stillwood. Nine zones stretch out from there, from amber downs and frozen vales to the lava fields and fallen stars of the Outer Ring.
 
-Group up for nine dungeons, each one your group's own copy, with bosses whose attacks you dodge and whose spells you interrupt. At level 28, gather ten friends for the Sundered Spire or the Molten Crown. When Gharrowmaw, the Wandering Colossus, wakes, the whole world hears.
+Group up for ten dungeons, each one your group's own copy, with bosses whose attacks you dodge and whose spells you interrupt. At level 28, gather ten friends for the Sundered Spire or the Molten Crown. When Gharrowmaw, the Wandering Colossus, wakes, the whole world hears.
 
 Between adventures, there are herbalism, alchemy, mining and blacksmithing, plus guilds, mail, face-to-face trading and 25 achievements. The desktop app runs its own server, so anyone can host a world for friends. Wayhallow is open source.
 

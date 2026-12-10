@@ -25,7 +25,7 @@ Since 2026-11-25 the code is under the **MIT License** (releases up to 0.25.1 we
 | | **Wayhallow Free** | **Wayhallow** (paid, early access) |
 |---|---|---|
 | **Price** | Free | Pay what you want, $10 suggested, $5 minimum (itch.io); later a fixed price on Steam |
-| **World** | The Stillwood and the Amber Downs, **levels 1–10** (built in v0.26.0) | All nine zones, levels 1–30, and future zones |
+| **World** | The Stillwood and the Amber Downs, **levels 1–10** (built in v0.26.0) | All ten zones, levels 1–30, and future zones |
 | **Dungeons** | The Hollow Crypt and the Barrow of Harrow Hill | All nine, both raids, the world boss |
 | **Classes** | All four (so players can find their favourite) | All four, plus future classes |
 | **Professions** | Herbalism and Mining to skill 50 | All four to 100 |

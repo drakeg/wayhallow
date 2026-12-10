@@ -1,3 +1,10 @@
+## 0.30.0 — The Wraithmoor (Sprint 20)
+
+- **A new zone, the Wraithmoor** (HW-155): grey peat moorland against the north wall, between the Emberwaste and Starfall Reach, for levels 28–30. Mist hangs low, and the dead walk toward the lamps of **Lanternwatch**, the new town, which has a provisioner, a caravan and four quest givers. Reach it by the road north from the outer ring road, or take Bram Ollery's lamp oil from Starfall Rest. Its creatures are Moor wraiths, Barrow hounds, Lanternless cultists and Peat shamblers. The moor has its own music, its own herb (Gravelace), Starmetal veins and six new pieces of gear.
+- **A new dungeon, the Gravelight Catacombs** (HW-156): five players, level 30, down through the Hall of Candles and the Bone Gallery to **Ossian the Lightless**, who drops grave-candles, pulses darkness and drinks the light to heal himself. His three Epics are a step stronger than the Observatory's, which makes the Catacombs the place to gear up for the raids.
+- **Fix** (HW-157): caravans couldn't use the outer ring roads, because those roads stopped just short of the towns. Caravans now take the shortest road between any two towns.
+- A hundred and sixty-one checks, including new tests for the moor and the Catacombs.
+
 ## 0.29.2 — Animal pack creatures (Sprint 19)
 
 - **Better wolves, hounds and cats** (HW-154): wolves, hounds, jackals, prowlers, stalkers and lynxes now use proper animated models from Quaternius's free (CC0) animal pack, tinted for each creature. Boars, bears and lizards keep the creatures built in code.

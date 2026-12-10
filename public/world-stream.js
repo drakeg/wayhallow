@@ -42,6 +42,7 @@ const TINT = {
   gloam: [0.5, 0.72, 0.58],
   dunes: [1.0, 0.84, 0.58],
   reach: [0.82, 0.76, 1.0],
+  moor: [0.62, 0.7, 0.66],
 };
 
 function seeded(cx, cz) {
@@ -95,6 +96,8 @@ export function groundColor(x, z, h, slope, w, out) {
   add(w.dunes, 0.1 + n * 0.012, 0.55, 0.66 + n * 0.04 - Math.min(0.12, slope * 0.25));
   // Starfall Reach: meadows tinged violet by fallen starstone.
   add(w.reach, 0.7 + n * 0.05 - green * 0.25, 0.22 + green * 0.05, 0.5 + n * 0.05);
+  // The Wraithmoor: grey-green peat, darker in the hollows.
+  add(w.moor, 0.33 + n * 0.03, 0.12 + green * 0.04, 0.3 + n * 0.05 - green * 0.05);
   // Packed earth along the road shoulders.
   const road = roadDistance(x, z);
   if (road < 5) {
@@ -215,10 +218,11 @@ function chunkNature(cx, cz, density) {
     grass = ["grass_common_short", "grass_common_short", "grass_common_tall", "grass_wispy_tall"];
   const w = center;
   // Trees.
-  scatter(Math.round(26 * w.stillwood + 6 * w.downs + 12 * w.marsh + 30 * w.frost + 8 * w.crags + 8 * w.ember + 46 * w.gloam + 2 * w.dunes + 12 * w.reach), 2.5, (x, z, zone) => {
+  scatter(Math.round(26 * w.stillwood + 6 * w.downs + 12 * w.marsh + 30 * w.frost + 8 * w.crags + 8 * w.ember + 46 * w.gloam + 2 * w.dunes + 12 * w.reach + 5 * w.moor), 2.5, (x, z, zone) => {
     if (zone === "stillwood") place(random() < 0.6 ? pick(broadleaf) : pick(conifers), x, z, 0.9 + random() * 0.6, zone);
     else if (zone === "ember" || zone === "dunes") place(pick(["deadtree_1", "deadtree_3"]), x, z, 0.7 + random() * 0.5, zone);
     else if (zone === "gloam") place(random() < 0.55 ? pick(["twistedtree_1", "twistedtree_3"]) : pick(broadleaf), x, z, 1.2 + random() * 0.8, zone);
+    else if (zone === "moor") place(pick(["deadtree_1", "deadtree_3", "twistedtree_1"]), x, z, 0.6 + random() * 0.4, zone);
     else if (zone === "reach") place(pick(conifers), x, z, 0.8 + random() * 0.5, zone);
     else if (zone === "downs") place(pick(broadleaf), x, z, 0.8 + random() * 0.5, zone);
     else if (zone === "marsh") place(random() < 0.55 ? pick(["twistedtree_1", "twistedtree_3"]) : pick(["deadtree_1", "deadtree_3"]), x, z, zone === "marsh" && random() < 0.55 ? 0.45 + random() * 0.25 : 0.7 + random() * 0.4, zone);
@@ -226,21 +230,21 @@ function chunkNature(cx, cz, density) {
     else place(random() < 0.6 ? pick(conifers) : pick(["deadtree_1", "deadtree_3"]), x, z, 0.8 + random() * 0.5, zone);
   }, w.downs > 0.5 ? 26 : 0);
   // Bushes and undergrowth.
-  scatter(Math.round(18 * w.stillwood + 14 * w.downs + 12 * w.marsh + 2 * w.frost + 4 * w.crags + 1 * w.ember + 22 * w.gloam + 1 * w.dunes + 8 * w.reach), 0.8, (x, z, zone) =>
+  scatter(Math.round(18 * w.stillwood + 14 * w.downs + 12 * w.marsh + 2 * w.frost + 4 * w.crags + 1 * w.ember + 22 * w.gloam + 1 * w.dunes + 8 * w.reach + 6 * w.moor), 0.8, (x, z, zone) =>
     place(pick(["bush_common", "bush_common", "bush_common_flowers"]), x, z, 0.6 + random() * 0.6, zone),
   );
-  scatter(Math.round(26 * w.stillwood + 4 * w.downs + 50 * w.marsh + 2 * w.frost + 3 * w.crags + 44 * w.gloam + 3 * w.dunes + 10 * w.reach), 0.4, (x, z, zone) =>
+  scatter(Math.round(26 * w.stillwood + 4 * w.downs + 50 * w.marsh + 2 * w.frost + 3 * w.crags + 44 * w.gloam + 3 * w.dunes + 10 * w.reach + 14 * w.moor), 0.4, (x, z, zone) =>
     place(pick(zone === "marsh" || zone === "gloam" ? ["fern_1", "plant_1", "plant_7", "fern_1"] : zone === "dunes" ? ["plant_7"] : ["fern_1", "plant_1", "plant_7", "clover_1"]), x, z, 0.5 + random() * 0.7, zone),
   );
   // Grass and flowers.
-  scatter(Math.round(70 * w.stillwood + 120 * w.downs + 90 * w.marsh + 14 * w.frost + 30 * w.crags + 5 * w.ember + 50 * w.gloam + 8 * w.dunes + 100 * w.reach), 0, (x, z, zone) => {
-    const kind = zone === "downs" || zone === "marsh" || zone === "dunes" ? pick(["grass_wispy_tall", "grass_common_tall", "grass_wispy_tall"]) : zone === "reach" && random() < 0.3 ? "clover_1" : pick(grass);
+  scatter(Math.round(70 * w.stillwood + 120 * w.downs + 90 * w.marsh + 14 * w.frost + 30 * w.crags + 5 * w.ember + 50 * w.gloam + 8 * w.dunes + 100 * w.reach + 110 * w.moor), 0, (x, z, zone) => {
+    const kind = zone === "downs" || zone === "marsh" || zone === "dunes" || zone === "moor" ? pick(["grass_wispy_tall", "grass_common_tall", "grass_wispy_tall"]) : zone === "reach" && random() < 0.3 ? "clover_1" : pick(grass);
     place(kind, x, z, kind === "grass_wispy_tall" ? 0.35 + random() * 0.35 : 0.7 + random() * 0.6, zone);
   });
   scatter(Math.round(22 * w.stillwood + 40 * w.downs + 6 * w.marsh + 34 * w.reach), 0, (x, z, zone) => place(pick(["flower_3_group", "flower_4_group"]), x, z, 0.6 + random() * 0.5, zone), 10);
-  scatter(Math.round(6 * w.stillwood + 22 * w.marsh + 34 * w.gloam), 0.5, (x, z, zone) => place("mushroom_common", x, z, zone === "gloam" ? 0.8 + random() * 1.4 : 0.5 + random() * 0.6, zone));
+  scatter(Math.round(6 * w.stillwood + 22 * w.marsh + 34 * w.gloam + 10 * w.moor), 0.5, (x, z, zone) => place("mushroom_common", x, z, zone === "gloam" ? 0.8 + random() * 1.4 : 0.5 + random() * 0.6, zone));
   // Stone: a scattering in the lowlands, boulder fields in the crags.
-  scatter(Math.round(6 * w.stillwood + 4 * w.downs + 3 * w.marsh + 12 * w.frost + 34 * w.crags + 30 * w.ember + 8 * w.dunes + 12 * w.reach), 1, (x, z, zone) =>
+  scatter(Math.round(6 * w.stillwood + 4 * w.downs + 3 * w.marsh + 12 * w.frost + 34 * w.crags + 30 * w.ember + 8 * w.dunes + 12 * w.reach + 26 * w.moor), 1, (x, z, zone) =>
     place(pick(rocks), x, z, zone === "crags" || zone === "ember" ? 0.8 + random() * 2.2 : 0.35 + random() * 0.8, zone, 0.4),
   );
   // Fallen starstone: glowing crystal clusters across the Reach.
