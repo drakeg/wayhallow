@@ -9,7 +9,7 @@
 | HW-152 | Sky dome and a shared day and night cycle | 5 | Done |
 | HW-110 | New beast models to replace the recoloured foxes | 5 | Done (original, built in code; v0.29.1) |
 | HW-154 | Animal pack models for wolves, hounds and cats | 2 | Done (v0.29.2) |
-| HW-153 | Flaky test: "lava burns anyone who wades into the Cinder Pools" fails now and then | 1 | Backlog |
+| HW-153 | Flaky test: "lava burns anyone who wades into the Cinder Pools" fails now and then | 1 | Done |
 
 ## Acceptance criteria
 
@@ -29,8 +29,14 @@
 ![The five new beasts](sprint-19-beasts.jpg)
 - **2026-12-06:** the Product Owner supplied three Quaternius animal packs (CC0). The wolf, dog and cat were converted from FBX with FBX2glTF, compressed with meshopt (42–50 KB each), measured and rendered to set scale and facing, and now drive ten creature types (HW-154). The pig has no walk cycle, so boars stay built in code; bears and lizards aren't in the packs.
 
+- **2026-12-09:** HW-153: roaming Emberwaste creatures sometimes bit the hero during the shore check. The test now clears creatures first; 40 runs in a row pass.
+
 ## Review
-*(At the end of the sprint.)*
+- **Delivered:** 13 of 13 points. A shared day and night with a real sky (v0.29.0); new creatures built in code (v0.29.1); the Product Owner's Quaternius animal packs for wolves, hounds and cats (v0.29.2); a flaky test fixed.
+- **Also shipped this sprint:** v0.28.1 (Hearthwild saves come across) and v0.28.2 (smooth movement), both from Product Owner reports.
+- **Waiting on the Product Owner:** whether his world came back, whether movement now feels smooth, and the world boss check (HW-141).
 
 ## Retrospective
-*(At the end of the sprint.)*
+- **Went well:** small render harnesses (a page that draws just the sky, or just the beasts) gave quick visual checks on the slow build machine, where the full game is too slow to drive.
+- **To improve:** test the rename migration against a real first launch, not only stubs: the folder-exists case slipped through. Ask for assets as chat attachments straight away; the Mac's Downloads folder wasn't readable from the session.
+- **Next:** Sprint 20 is the store launch, waiting on where the paid edition is sold; meanwhile, polish (the horse as a mount, creature sounds).

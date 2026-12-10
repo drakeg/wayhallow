@@ -36,7 +36,7 @@ Planned on 2026-11-13 from a monetization review. Ordered so each step tests dem
 | HW-151 | Bug | **Choppy movement, running a bit sideways:** predict your own movement on screen every frame; the server still decides | Client | 2 | Done |
 | HW-152 | Story | **Day and night:** sky dome, moving sun, moon and stars, shared through the server's clock | Client | 5 | Done |
 | HW-154 | Story | **Animal pack models** (Quaternius, CC0) for wolves, hounds and cats, supplied by the Product Owner | Art | 2 | Done |
-| HW-153 | Bug | Flaky test: lava damage fails now and then | Process & Tooling | 1 | Backlog |
+| HW-153 | Bug | Flaky test: lava damage fails now and then | Process & Tooling | 1 | Done |
 | HW-146 | Chore | **Rename the repository** to `drakeg/wayhallow` (GitHub redirects the old address); links, badges and the trailer's end card updated | Process & Tooling | 1 | Done |
 | HW-147 | Chore | **Secure the name:** register wayhallow.com (and common misspellings), check social handles, attorney clearance, then file in Classes 9 and 41 (about US$350 each) | Monetization | 2 | Waiting on PO |
 | HW-136 | Story | **Polish pack** for the paid edition: music, ambient sound, lighting, new creature and armour models, in a private content repo | 13 | Backlog |

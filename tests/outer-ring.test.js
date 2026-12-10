@@ -88,6 +88,9 @@ test("lava burns anyone who wades into the Cinder Pools", () => {
   const w = make(),
     { p } = hero(w),
     pool = LAKES.find((l) => l.lava);
+  // Only the lava may hurt here: creatures roaming the Emberwaste sometimes wandered in and
+  // bit the hero on the shore, which made this test fail now and then (HW-153).
+  w.enemies.splice(0);
   p.level = 22;
   p.hp = w.maxHp(p);
   Object.assign(p, { x: pool.x, z: pool.z, inputAt: 0 });
