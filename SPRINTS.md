@@ -8,7 +8,7 @@ Sprints are one week. Each has a goal, committed stories from the [backlog](BACK
 
 | Sprint | Goal | Release | Status |
 |---|---|---|---|
-| [19](docs/agile/sprints/sprint-19.md) | Polish, part 2: day and night | 0.29.0 | In progress |
+| [19](docs/agile/sprints/sprint-19.md) | Polish, part 2: day and night, new creatures | 0.29.2 | Done |
 | [18](docs/agile/sprints/sprint-18.md) | Sound: music, ambience, effects | 0.28.0 | Done |
 
 ## Planned
