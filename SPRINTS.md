@@ -8,19 +8,20 @@ Sprints are one week. Each has a goal, committed stories from the [backlog](BACK
 
 | Sprint | Goal | Release | Status |
 |---|---|---|---|
-| [20](docs/agile/sprints/sprint-20.md) | A new zone and dungeon: the Wraithmoor and the Gravelight Catacombs | 0.30.0 | In review |
+| [21](docs/agile/sprints/sprint-21.md) | Past level 30: the cap rises to 35, with new abilities, talents and the Shardfields | 0.31.0 | In review |
 
 ## Planned
 
 | Sprint | Goal (draft, ordered by the Product Owner) |
 |---|---|
-| 21 | More game: raise the level cap past 30 (HW-158), or the next content the Product Owner picks |
+| 22 | More game: a Shardfields dungeon (HW-161) and retuning the level-30 raids for level 35 (HW-162), or what the Product Owner picks |
 | Later | **Store launch** (HW-124, HW-139) and name follow-ups (HW-147), only once the Product Owner says the game is ready |
 
 ## Done
 
 | Sprint | Goal | Release |
 |---|---|---|
+| [20](docs/agile/sprints/sprint-20.md) | A new zone and dungeon: the Wraithmoor and the Gravelight Catacombs | 0.30.0 |
 | [19](docs/agile/sprints/sprint-19.md) | Polish, part 2: day and night, new creatures | 0.29.2 |
 | [18](docs/agile/sprints/sprint-18.md) | Sound: music, ambience, effects | 0.28.0 |
 | [17](docs/agile/sprints/sprint-17.md) | Rename to Wayhallow | 0.27.0 |

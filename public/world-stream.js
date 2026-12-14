@@ -100,7 +100,7 @@ export function groundColor(x, z, h, slope, w, out) {
   // The Wraithmoor: grey-green peat, darker in the hollows.
   add(w.moor, 0.33 + n * 0.03, 0.12 + green * 0.04, 0.3 + n * 0.05 - green * 0.05);
   // The Shardfields: rose-red stone, paler dust on the flats.
-  add(w.shard, 0.985 + n * 0.01, 0.3 - Math.min(0.12, slope * 0.2), 0.5 + n * 0.05 - Math.min(0.14, slope * 0.3));
+  add(w.shard, 0.02 + n * 0.01, 0.26 - Math.min(0.1, slope * 0.2), 0.42 + n * 0.05 - Math.min(0.14, slope * 0.3));
   // Packed earth along the road shoulders.
   const road = roadDistance(x, z);
   if (road < 5) {

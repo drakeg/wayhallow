@@ -6,7 +6,7 @@
 [![ci](https://github.com/drakeg/wayhallow/actions/workflows/ci.yml/badge.svg)](https://github.com/drakeg/wayhallow/actions/workflows/ci.yml) [![codeql](https://github.com/drakeg/wayhallow/actions/workflows/codeql.yml/badge.svg)](https://github.com/drakeg/wayhallow/actions/workflows/codeql.yml) [![release](https://github.com/drakeg/wayhallow/actions/workflows/release.yml/badge.svg)](https://github.com/drakeg/wayhallow/actions/workflows/release.yml) [![License](https://img.shields.io/github/license/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/blob/HEAD/LICENSE) [![Release](https://img.shields.io/github/v/release/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/releases/latest) [![Issues](https://img.shields.io/github/issues/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/issues) [![Release date](https://img.shields.io/github/release-date/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/releases/latest) [![Downloads](https://img.shields.io/github/downloads/drakeg/wayhallow/total)](https://github.com/drakeg/wayhallow/releases) [![Pull requests](https://img.shields.io/github/issues-pr/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/pulls) [![Last commit](https://img.shields.io/github/last-commit/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/commits/main) [![Commit activity](https://img.shields.io/github/commit-activity/m/drakeg/wayhallow)](https://github.com/drakeg/wayhallow/pulse)
 <!-- madmallard-badges:end -->
 
-An original online fantasy RPG for you and your friends. Four classes, ten zones and quests up to level 30, ten dungeons, two ten-player raids, a roaming world boss, four professions, guilds, mail, trading and achievements. Host it on your own computer or play on a friend's server. Open source under the MIT License.
+An original online fantasy RPG for you and your friends. Four classes, eleven zones and quests up to level 35, ten dungeons, two ten-player raids, a roaming world boss, four professions, guilds, mail, trading and achievements. Host it on your own computer or play on a friend's server. Open source under the MIT License.
 
 *Formerly called Hearthwild (renamed in v0.27.0).*
 
@@ -26,8 +26,8 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 
 ## The game
 
-- **Accounts and characters:** make an account with a username and password, then up to twelve characters, each a **Warrior**, **Rogue**, **Warlock** or **Druid** of the **Dawnward** or the **Mossbound**. Each class has its own abilities, a spellbook (**P**), talents at levels 10, 20 and 30, and Rank II abilities from level 22.
-- **The world:** about 4 km across. The Stillwood (levels 1–6) is in the middle, with four zones around it and the Outer Ring (levels 20–30) beyond. Every zone has a town with a provisioner, a quest giver and a graveyard. Get around on foot, by **riding** (from level 10), on **caravans** between towns, or with your **waystone** (**H**).
+- **Accounts and characters:** make an account with a username and password, then up to twelve characters, each a **Warrior**, **Rogue**, **Warlock** or **Druid** of the **Dawnward** or the **Mossbound**. Each class has its own abilities, a spellbook (**P**), talents at levels 10, 20, 30 and 35, Rank II abilities from level 22, and a new ability at level 32.
+- **The world:** about 4 km across. The Stillwood (levels 1–6) is in the middle, with four zones around it the Outer Ring (levels 20–30) beyond, and the Shardfields (levels 31–35) against the south wall. Every zone has a town with a provisioner, a quest giver and a graveyard. Get around on foot, by **riding** (from level 10), on **caravans** between towns, or with your **waystone** (**H**).
 
   | Zone | Levels | Town |
   |---|---|---|
@@ -41,6 +41,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
   | The Sunscar Dunes | 24–27 | Sunmere |
   | Starfall Reach | 27–30 | Starfall Rest |
   | The Wraithmoor | 28–30 | Lanternwatch |
+  | The Shardfields | 31–35 | Brightcairn |
 
 - **Dungeons:** each group gets its own copy. Talk to the watcher at the door for its quest, then press **F** at the door. Bosses have attacks to dodge, casts to interrupt, and Epic loot. Or press **O** for the **Dungeon Finder**, which builds a group (tank, healer and three damage) and takes you straight in.
 

@@ -1,3 +1,9 @@
+## 0.31.0 — Past level 30 (Sprint 21)
+
+- **The level cap is now 35** (HW-159). Each class learns a new ability at level 32, on the new action bar key **G**: the warrior's **Earthsplitter** (strikes every enemy within 7 paces), the warlock's **Soul rend** (a hit, then damage every 2 seconds), the druid's **Moonfall** (a heavy 1.8-second cast) and the rogue's **Fan of blades** (knives at every enemy within 6 paces). Shields (Shield wall, Bone ward, Oakhide, Smoke veil) reach Rank II at level 34, and a fourth talent tier opens at level 35, with two new talents per class.
+- **A new zone, the Shardfields** (HW-160): rose-red mesas split by crystal against the south wall, between Gloamwood and the Sunscar Dunes, for levels 31–35. The walled town of **Brightcairn** has a provisioner, a caravan and four quest givers, and Pip Hartley in Lanternwatch sends you there. Its creatures are Shardbound marauders, Prism seers, Glassback basilisks and Shardfang prowlers. The zone has its own music, light, herb (Shardbloom), Starmetal veins and six pieces of gear for levels 32–35.
+- A hundred and sixty-nine checks, including new tests for the level cap, the new abilities and talents, and the Shardfields.
+
 ## 0.30.0 — The Wraithmoor (Sprint 20)
 
 - **A new zone, the Wraithmoor** (HW-155): grey peat moorland against the north wall, between the Emberwaste and Starfall Reach, for levels 28–30. Mist hangs low, and the dead walk toward the lamps of **Lanternwatch**, the new town, which has a provisioner, a caravan and four quest givers. Reach it by the road north from the outer ring road, or take Bram Ollery's lamp oil from Starfall Rest. Its creatures are Moor wraiths, Barrow hounds, Lanternless cultists and Peat shamblers. The moor has its own music, its own herb (Gravelace), Starmetal veins and six new pieces of gear.
