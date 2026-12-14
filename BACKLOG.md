@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 20](docs/agile/sprints/sprint-20.md)
+## Current sprint: [Sprint 21](docs/agile/sprints/sprint-21.md)
 
-HW-155 The Wraithmoor · HW-156 The Gravelight Catacombs · HW-157 Caravans reach every town's road
+HW-158 Past level 30 (split into HW-159 Level cap 35, abilities and talents · HW-160 The Shardfields)
 
 ## Priorities (updated 2026-12-10)
 
@@ -20,7 +20,8 @@ HW-155 The Wraithmoor · HW-156 The Gravelight Catacombs · HW-157 Caravans reac
 | HW-105 | Chore | Measure frame rate on a real Mac and a modest Windows PC in the busiest zones; set a performance budget | Tech debt | 3 | Backlog |
 | HW-110 | Story | **New beast models** to replace the recoloured foxes (original, built in code) | Art | 5 | Done |
 | HW-100 | Story | **A hosted server you can leave running**, updated from each release, with HTTPS. *Decided 2026-11-14: start with a small cloud server (about $5–12 a month). Still to settle when it's planned: a domain name, who it's for (invite-only or open), and the budget.* | Server & Hosting | 8 | Backlog (later) |
-| HW-158 | Story | **Raise the level cap past 30**, with new abilities, talents and a zone to level in; the Wraithmoor is the first step | World | 13 | Backlog |
+| HW-161 | Story | **A dungeon for levels 33–35** in the Shardfields, so the new levels end in a group fight | Dungeons & Raids | 5 | Backlog |
+| HW-162 | Chore | **Retune the raids and the Catacombs for level 35:** they were built for level 30, so a level-35 group will find them easier | Dungeons & Raids | 3 | Backlog |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)
@@ -40,6 +41,9 @@ Planned on 2026-11-13 from a monetization review. Ordered so each step tests dem
 | HW-153 | Bug | Flaky test: lava damage fails now and then | Process & Tooling | 1 | Done |
 | HW-155 | Story | **The Wraithmoor:** a new zone for levels 28–30 against the north wall, with Lanternwatch, five quests, creatures, a herb and gear | World | 8 | Done |
 | HW-156 | Story | **The Gravelight Catacombs:** a level-30 dungeon between the Observatory and the raids | Dungeons & Raids | 5 | Done |
+| HW-158 | Story | **Past level 30:** raise the level cap with new abilities, talents and a zone to level in (split into HW-159 and HW-160) | World | 13 | Done |
+| HW-159 | Story | **Level cap 35:** a new ability for each class at 32 on key **G**, shield ranks at 34, a fourth talent tier at 35 | Classes | 5 | Done |
+| HW-160 | Story | **The Shardfields:** a zone for levels 31–35 against the south wall, with Brightcairn, five quests, four creatures, a herb and gear | World | 8 | Done |
 | HW-157 | Bug | Caravans couldn't use the outer ring roads, which stopped just short of the towns | World | 1 | Done |
 | HW-146 | Chore | **Rename the repository** to `drakeg/wayhallow` (GitHub redirects the old address); links, badges and the trailer's end card updated | Process & Tooling | 1 | Done |
 | HW-147 | Chore | **Secure the name:** register wayhallow.com (and common misspellings), check social handles, attorney clearance, then file in Classes 9 and 41 (about US$350 each) | Monetization | 2 | Waiting on PO |

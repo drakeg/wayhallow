@@ -43,6 +43,7 @@ const TINT = {
   dunes: [1.0, 0.84, 0.58],
   reach: [0.82, 0.76, 1.0],
   moor: [0.62, 0.7, 0.66],
+  shard: [0.95, 0.72, 0.76],
 };
 
 function seeded(cx, cz) {
@@ -98,6 +99,8 @@ export function groundColor(x, z, h, slope, w, out) {
   add(w.reach, 0.7 + n * 0.05 - green * 0.25, 0.22 + green * 0.05, 0.5 + n * 0.05);
   // The Wraithmoor: grey-green peat, darker in the hollows.
   add(w.moor, 0.33 + n * 0.03, 0.12 + green * 0.04, 0.3 + n * 0.05 - green * 0.05);
+  // The Shardfields: rose-red stone, paler dust on the flats.
+  add(w.shard, 0.02 + n * 0.01, 0.26 - Math.min(0.1, slope * 0.2), 0.42 + n * 0.05 - Math.min(0.14, slope * 0.3));
   // Packed earth along the road shoulders.
   const road = roadDistance(x, z);
   if (road < 5) {
@@ -237,18 +240,20 @@ function chunkNature(cx, cz, density) {
     place(pick(zone === "marsh" || zone === "gloam" ? ["fern_1", "plant_1", "plant_7", "fern_1"] : zone === "dunes" ? ["plant_7"] : ["fern_1", "plant_1", "plant_7", "clover_1"]), x, z, 0.5 + random() * 0.7, zone),
   );
   // Grass and flowers.
-  scatter(Math.round(70 * w.stillwood + 120 * w.downs + 90 * w.marsh + 14 * w.frost + 30 * w.crags + 5 * w.ember + 50 * w.gloam + 8 * w.dunes + 100 * w.reach + 110 * w.moor), 0, (x, z, zone) => {
+  scatter(Math.round(70 * w.stillwood + 120 * w.downs + 90 * w.marsh + 14 * w.frost + 30 * w.crags + 5 * w.ember + 50 * w.gloam + 8 * w.dunes + 100 * w.reach + 110 * w.moor + 30 * w.shard), 0, (x, z, zone) => {
     const kind = zone === "downs" || zone === "marsh" || zone === "dunes" || zone === "moor" ? pick(["grass_wispy_tall", "grass_common_tall", "grass_wispy_tall"]) : zone === "reach" && random() < 0.3 ? "clover_1" : pick(grass);
     place(kind, x, z, kind === "grass_wispy_tall" ? 0.35 + random() * 0.35 : 0.7 + random() * 0.6, zone);
   });
   scatter(Math.round(22 * w.stillwood + 40 * w.downs + 6 * w.marsh + 34 * w.reach), 0, (x, z, zone) => place(pick(["flower_3_group", "flower_4_group"]), x, z, 0.6 + random() * 0.5, zone), 10);
   scatter(Math.round(6 * w.stillwood + 22 * w.marsh + 34 * w.gloam + 10 * w.moor), 0.5, (x, z, zone) => place("mushroom_common", x, z, zone === "gloam" ? 0.8 + random() * 1.4 : 0.5 + random() * 0.6, zone));
   // Stone: a scattering in the lowlands, boulder fields in the crags.
-  scatter(Math.round(6 * w.stillwood + 4 * w.downs + 3 * w.marsh + 12 * w.frost + 34 * w.crags + 30 * w.ember + 8 * w.dunes + 12 * w.reach + 26 * w.moor), 1, (x, z, zone) =>
-    place(pick(rocks), x, z, zone === "crags" || zone === "ember" ? 0.8 + random() * 2.2 : 0.35 + random() * 0.8, zone, 0.4),
+  scatter(Math.round(6 * w.stillwood + 4 * w.downs + 3 * w.marsh + 12 * w.frost + 34 * w.crags + 30 * w.ember + 8 * w.dunes + 12 * w.reach + 26 * w.moor + 34 * w.shard), 1, (x, z, zone) =>
+    place(pick(rocks), x, z, zone === "crags" || zone === "ember" || zone === "shard" ? 0.8 + random() * 2.2 : 0.35 + random() * 0.8, zone, 0.4),
   );
   // Fallen starstone: glowing crystal clusters across the Reach.
   scatter(Math.round(7 * w.reach), 1.5, (x, z, zone) => zone === "reach" && place("starstone", x, z, 0.7 + random() * 1.3, null, 0.5), 30);
+  // The Shardfields: rose crystal breaking out of the stone, larger and denser than starstone.
+  scatter(Math.round(14 * w.shard), 1.5, (x, z, zone) => zone === "shard" && place("shardcrystal", x, z, 0.9 + random() * 1.8, null, 0.5), 30);
   // Reeds crowd the shores of open water.
   for (const l of LAKES) {
     if (l.frozen || l.lava || l.x + l.r + 6 < x0 || l.x - l.r - 6 > x0 + CHUNK || l.z + l.r + 6 < z0 || l.z - l.r - 6 > z0 + CHUNK) continue;
@@ -442,6 +447,7 @@ export function createWorldStream(scene, { GRAPHICS, groundMap, rockMat, roadMap
         shards.push(g);
       }
       pools.set("starstone", [{ geo: mergeGeometries(shards), material: new THREE.MeshStandardMaterial({ color: "#c9b8ff", emissive: "#7a5cff", emissiveIntensity: 0.9, roughness: 0.25, metalness: 0.1, flatShading: true }), mesh: null, capacity: 0 }]);
+      pools.set("shardcrystal", [{ geo: mergeGeometries(shards).clone(), material: new THREE.MeshStandardMaterial({ color: "#ffc4d2", emissive: "#ff4f86", emissiveIntensity: 0.7, roughness: 0.2, metalness: 0.15, flatShading: true }), mesh: null, capacity: 0 }]);
       natureReady = true;
       natureDirty = true;
     })

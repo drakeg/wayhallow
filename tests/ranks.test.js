@@ -12,10 +12,10 @@ const hero = (w, classId, name) => {
   return { a, p, act: (x, now) => w.act(a.token, x, now) };
 };
 
-test("every class ranks up five abilities, one each at levels 22, 24, 26, 28 and 30", () => {
+test("every class ranks up six abilities, one each at levels 22, 24, 26, 28, 30 and 34", () => {
   for (const [classId, list] of Object.entries(ABILITIES)) {
     const ranks = list.flatMap((a) => (a.ranks ?? []).map((r) => ({ a, r })));
-    assert.deepEqual(ranks.map(({ r }) => r.level).sort(), [22, 24, 26, 28, 30], classId);
+    assert.deepEqual(ranks.map(({ r }) => r.level).sort(), [22, 24, 26, 28, 30, 34], classId);
     for (const { a, r } of ranks) {
       const up = ranked(a, r.level);
       assert.equal(up.rank, 2);
@@ -25,7 +25,8 @@ test("every class ranks up five abilities, one each at levels 22, 24, 26, 28 and
         (up.multiplier ?? 0) > (a.multiplier ?? 0) ||
         (up.heal ?? 0) > (a.heal ?? 0) ||
         (up.dot?.multiplier ?? 0) > (a.dot?.multiplier ?? 0) ||
-        (up.stun ?? 0) > (a.stun ?? 0);
+        (up.stun ?? 0) > (a.stun ?? 0) ||
+        (up.shield?.base ?? 0) > (a.shield?.base ?? 0);
       assert.ok(better, `${a.id} rank II is stronger`);
       for (const k of ["cooldown", "cost", "castTime"]) if (a[k] !== undefined) assert.ok(up[k] <= a[k], `${a.id} ${k}`);
       assert.ok(r.text.length > 10);

@@ -13,13 +13,15 @@
 //   North-east · Starfall Reach      — high violet meadows strewn with fallen starstone
 // Tucked against the northern wall between the Emberwaste and the Reach lies the Wraithmoor
 // (levels 28–30): grey peat moorland, standing stones and the lanterns of Lanternwatch.
+// Against the southern wall between Gloamwood and the Dunes lie the Shardfields (levels 31–35):
+// rose-red mesas split by crystal, and the walled town of Brightcairn.
 // A mountain wall rings the world beyond WORLD_LIMIT.
 
 export const WORLD_HALF = 2000,
   WORLD_LIMIT = 1880,
   WORLD_SIZE = WORLD_HALF * 2;
-// Characters grow to this level in the Outer Ring.
-export const MAX_LEVEL = 30;
+// Characters grow to this level in the Outer Ring and the Shardfields.
+export const MAX_LEVEL = 35;
 
 export const ZONES = {
   stillwood: { id: "stillwood", name: "The Stillwood", levels: [1, 6], color: "#5f8f45" },
@@ -32,12 +34,14 @@ export const ZONES = {
   dunes: { id: "dunes", name: "The Sunscar Dunes", levels: [24, 27], color: "#d9b97c", angle: Math.PI / 4, ring: true },
   reach: { id: "reach", name: "Starfall Reach", levels: [27, 30], color: "#9b97c4", angle: -Math.PI / 4, ring: true },
   // A pocket of the Outer Ring: a rough disc against the north wall rather than a quarter of the ring.
-  moor: { id: "moor", name: "The Wraithmoor", levels: [28, 30], color: "#6f7d76", ring: true, pocket: { x: 0, z: -1600, r: 270 } },
+  moor: { id: "moor", name: "The Wraithmoor", levels: [28, 30], color: "#6f7d76", ring: true, pocket: { x: 0, z: -1600, r: 270, seed: 131 } },
+  // The second pocket, against the south wall, for the levels past 30.
+  shard: { id: "shard", name: "The Shardfields", levels: [31, 35], color: "#b9707e", ring: true, pocket: { x: 0, z: 1600, r: 270, seed: 141 } },
 };
 const OUTER = ["downs", "marsh", "crags", "frost"],
   RING = ["ember", "gloam", "dunes", "reach"],
-  ALL = ["stillwood", ...OUTER, ...RING, "moor"],
-  MOOR = ZONES.moor.pocket;
+  POCKETS = ["moor", "shard"],
+  ALL = ["stillwood", ...OUTER, ...RING, ...POCKETS];
 
 // ---------- Noise ----------
 function hash(ix, iz, seed) {
@@ -94,7 +98,7 @@ export function zoneWeights(x, z) {
   const r = Math.hypot(x, z),
     edge = STILL_R + fbm(x * 0.006, z * 0.006, 3) * 40,
     outer = smooth(edge - 35, edge + 35, r),
-    w = { stillwood: 1 - outer, downs: 0, marsh: 0, crags: 0, frost: 0, ember: 0, gloam: 0, dunes: 0, reach: 0, moor: 0 };
+    w = { stillwood: 1 - outer, downs: 0, marsh: 0, crags: 0, frost: 0, ember: 0, gloam: 0, dunes: 0, reach: 0, moor: 0, shard: 0 };
   if (outer <= 0) return w;
   // Borders blend over about 70 m of ground.
   const a = Math.atan2(z, x) + fbm(x * 0.004, z * 0.004, 9) * 0.22,
@@ -108,12 +112,14 @@ export function zoneWeights(x, z) {
     rm = sectors(RING, ra, r, 90);
   for (const id of ALL) w[id] *= 1 - ring;
   for (const id of RING) w[id] = ring * rm[id];
-  // The Wraithmoor takes its disc out of the ring, along a ragged edge.
-  const moorEdge = MOOR.r + fbm(x * 0.006, z * 0.006, 131) * 45,
-    moor = ring * smooth(moorEdge + 40, moorEdge - 40, Math.hypot(x - MOOR.x, z - MOOR.z));
-  if (moor > 0) {
-    for (const id of RING) w[id] *= 1 - moor;
-    w.moor = moor;
+  // The pocket zones (the Wraithmoor and the Shardfields) take their discs out of the ring, along ragged edges.
+  for (const id of POCKETS) {
+    const P = ZONES[id].pocket,
+      edge = P.r + fbm(x * 0.006, z * 0.006, P.seed) * 45,
+      k = ring * smooth(edge + 40, edge - 40, Math.hypot(x - P.x, z - P.z));
+    if (k <= 0) continue;
+    for (const r of RING) w[r] *= 1 - k;
+    w[id] = k;
   }
   return w;
 }
@@ -236,6 +242,18 @@ export const TOWNS = [
       [-16, 12, 6, 8, Math.PI, 0], [15, 13, 6, 6, Math.PI, 1],
     ],
   },
+  {
+    id: "brightcairn",
+    name: "Brightcairn",
+    zone: "shard",
+    x: -60,
+    z: 1560,
+    r: 30,
+    houses: [
+      [-15, -13, 6, 6, 0, 0], [2, -18, 8, 8, 0, 1], [16, -12, 6, 6, 0, 0],
+      [-16, 12, 6, 8, Math.PI, 1], [15, 13, 8, 8, Math.PI, 0],
+    ],
+  },
 ];
 // Wayfarer's Camp is the first sanctuary and graveyard.
 export const GRAVEYARDS = [{ id: "camp", name: "Wayfarer’s Camp", x: 0, z: 12 }, ...TOWNS.map((t) => ({ id: t.id, name: t.name, x: t.x, z: t.z + 6 }))];
@@ -285,6 +303,8 @@ const ROAD_PATHS = [
   // North from the outer ring road to Lanternwatch.
   [[100, -1410], [95, -1460], [78, -1515], [62, -1550]],
   [[-1060, 1010], [-1250, 700], [-1390, 300], [-1410, -100], [-1330, -500], [-1190, -840], [-1070, -1000]],
+  // South from the outer ring road to Brightcairn.
+  [[-100, 1415], [-95, 1460], [-78, 1515], [-62, 1550]],
 ];
 function catmull(p, step = 6) {
   const out = [];
@@ -392,6 +412,11 @@ function landHeight(x, z, w = zoneWeights(x, z)) {
   if (w.reach > 0) h += w.reach * (fbm(x * 0.005, z * 0.005, 121) * 12 + fbm(x * 0.02, z * 0.02, 122) * 1.4 + 8) * road;
   // The Wraithmoor: low, rolling peat with soft hollows.
   if (w.moor > 0) h += w.moor * (fbm(x * 0.006, z * 0.006, 133) * 7 + fbm(x * 0.03, z * 0.03, 134) * 1.2 + 4) * road;
+  // The Shardfields: flat-topped mesas with steep sides over a stony plain.
+  if (w.shard > 0) {
+    const mesa = smooth(0.05, 0.2, fbm(x * 0.006, z * 0.006, 143));
+    h += w.shard * (mesa * 16 + fbm(x * 0.02, z * 0.02, 144) * 2 + 5) * road;
+  }
   // The world's rim rises into impassable mountains.
   const rim = Math.max(Math.abs(x), Math.abs(z));
   if (rim > WORLD_LIMIT + 10) h += ((rim - WORLD_LIMIT - 10) / 110) ** 2 * 70 * (0.8 + fbm(x * 0.01, z * 0.01, 71) * 0.4);
@@ -426,8 +451,9 @@ export function levelAt(x, z) {
     d = Math.hypot(x, z - 14);
   if (zone === "stillwood") return d < 34 ? 1 : d < 52 ? 2 : d < 70 ? 3 : d < 88 ? 4 : d < 170 ? 5 : 6;
   const [lo, hi] = ZONES[zone].levels,
-    t = ZONES[zone].pocket
-      ? 1 - Math.max(0, Math.min(1, Math.hypot(x - MOOR.x, z - MOOR.z) / MOOR.r))
+    P = ZONES[zone].pocket,
+    t = P
+      ? 1 - Math.max(0, Math.min(1, Math.hypot(x - P.x, z - P.z) / P.r))
       : ZONES[zone].ring
       ? Math.max(0, Math.min(1, (Math.hypot(x, z) - 1100) / 650))
       : Math.max(0, Math.min(1, (Math.hypot(x, z) - 280) / 520));

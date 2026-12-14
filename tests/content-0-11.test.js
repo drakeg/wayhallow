@@ -44,11 +44,11 @@ test("every zone has two tiers of gear with level requirements, and creatures dr
   }
 });
 
-test("each class learns abilities at levels 6, 10, 14 and 18 on keys 9 to 12", () => {
+test("each class learns abilities at levels 6, 10, 14, 18 and 32 on keys 9 to 13", () => {
   for (const [classId, list] of Object.entries(ABILITIES)) {
     const late = list.filter((a) => a.key >= 9);
-    assert.deepEqual(late.map((a) => a.level), [6, 10, 14, 18], classId);
-    assert.deepEqual(late.map((a) => a.key), [9, 10, 11, 12]);
+    assert.deepEqual(late.map((a) => a.level), [6, 10, 14, 18, 32], classId);
+    assert.deepEqual(late.map((a) => a.key), [9, 10, 11, 12, 13]);
   }
 });
 

@@ -168,7 +168,7 @@ export class World {
   maxHp(p) {
     return stats(p).maxHp;
   }
-  // Talents: one choice of two at levels 10, 20 and 30; forgetting them all costs gold.
+  // Talents: one choice of two at levels 10, 20, 30 and 35; forgetting them all costs gold.
   talent(p, a) {
     p.talents ??= {};
     if (a.op === "reset") {
@@ -181,7 +181,7 @@ export class World {
     }
     const tier = Number(a.tier),
       options = TALENTS[p.classId]?.[tier];
-    reject(!options, "Choose a talent tier: 10, 20 or 30.");
+    reject(!options, "Choose a talent tier: 10, 20, 30 or 35.");
     reject(p.level < tier, `That talent opens at level ${tier}.`);
     reject(p.talents[tier], "You’ve already chosen a talent at this level. Forget your talents to choose again.");
     const pick = options.find((x) => x.id === a.id);

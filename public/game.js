@@ -122,13 +122,14 @@ let currentZone = null;
 const OUTDOOR = { bg: "#a9c8de", fog: "#c3d6dc", density: 0.0065, hemi: ["#cfe4ff", "#4b4126", 1.6], sun: ["#ffe2a8", 3.4] },
   INDOOR = { bg: "#07060a", fog: "#0b0910", density: 0.04, hemi: ["#8f98c4", "#2a1d10", 1.05], sun: ["#b4c0ff", 0.7] };
 let frame = 0;
-// Each Outer Ring zone tints the open-air light: ash haze, forest gloom, desert glare, starlight, moor mist.
+// Each Outer Ring zone tints the open-air light: ash haze, forest gloom, desert glare, starlight, moor mist, rose dust.
 const AIR = {
   ember: { bg: "#8c7468", fog: "#8a6e62", density: 0.009, sun: "#ffb48a" },
   gloam: { bg: "#5c7268", fog: "#4a5e52", density: 0.011, sun: "#b8c8a0" },
   dunes: { bg: "#d8c8a4", fog: "#e2d2ae", density: 0.0055, sun: "#fff0c8" },
   reach: { bg: "#a49ed2", fog: "#b4aedc", density: 0.006, sun: "#e8e0ff" },
   moor: { bg: "#8e9a96", fog: "#9aa6a2", density: 0.012, sun: "#d8e4dc" },
+  shard: { bg: "#d6a9ae", fog: "#dcb4b4", density: 0.008, sun: "#ffe2d6" },
 };
 const airA = new THREE.Color(),
   airB = new THREE.Color();
@@ -693,7 +694,7 @@ function updateHotbar() {
   if (abilityClass !== state.self.classId) {
     abilityClass = state.self.classId;
     $("hotbar").replaceChildren();
-    for (let slot = 0; slot < 12; slot++) {
+    for (let slot = 0; slot < BAR_KEYS.length; slot++) {
       const a = state.abilities.find((a) => a.key === slot + 1),
         b = element("button");
       b.dataset.slot = String(slot);
@@ -1851,7 +1852,7 @@ addEventListener("keydown", (e) => {
   }
   if (/^Digit[1-4]$/.test(e.code) && !e.repeat)
     useAbility(Number(e.code.slice(-1)));
-  const lateKey = { Digit9: 9, Digit0: 10, Minus: 11, Equal: 12 }[e.code];
+  const lateKey = { Digit9: 9, Digit0: 10, Minus: 11, Equal: 12, KeyG: 13 }[e.code];
   if (lateKey && !e.repeat) useAbility(lateKey);
   if (e.code === "KeyU" && !e.repeat) travelAction({ type: "mount" });
   if (e.code === "KeyH" && !e.repeat) useWaystone();

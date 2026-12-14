@@ -232,7 +232,7 @@
 }
 #hotbar {
   display: grid;
-  grid-template-columns: repeat(12, 39px);
+  grid-template-columns: repeat(13, 39px);
   gap: 3px;
 }
 #hotbar button {

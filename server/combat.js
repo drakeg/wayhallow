@@ -85,6 +85,12 @@ export const ZONE_CREATURES = {
     { kind: "lanternless", name: "Lanternless cultist" },
     { kind: "peat-shambler", name: "Peat shambler" },
   ],
+  shard: [
+    { kind: "shardbound", name: "Shardbound marauder" },
+    { kind: "prism-seer", name: "Prism seer" },
+    { kind: "glassback", name: "Glassback basilisk" },
+    { kind: "shardfang", name: "Shardfang prowler" },
+  ],
 };
 // Level, health and creature type follow where a creature (re)spawns.
 export function applyLevel(e) {

@@ -1,4 +1,4 @@
-// Content for the wider world: zone gear tiers, abilities to level 20, the Outer Ring (levels 20–30), and each town's
+// Content for the wider world: zone gear tiers, abilities to level 20, the Outer Ring (levels 20–30), the Shardfields (31–35), and each town's
 // quest givers and quest chains. All names and text are original to Wayhallow.
 import { TOWNS } from "../public/terrain.js";
 import { DUNGEONS } from "../public/dungeon-layout.js";
@@ -80,6 +80,15 @@ const TIERS = [
       Rare: ["Wraithbane blade", "Mistwoven hauberk", "Lantern of the Long Watch"],
     },
   },
+  // Past level 30.
+  {
+    zone: "shard",
+    levels: [32, 35],
+    names: {
+      Uncommon: ["Brightcairn warblade", "Shardscale vest", "Rosequartz charm"],
+      Rare: ["Prismfang greatsword", "Glassback carapace", "Heart of the Shardfields"],
+    },
+  },
 ];
 const slug = (s) =>
   s
@@ -114,24 +123,28 @@ export const LATE_ABILITIES = {
     { id: "cleaving-sweep", name: "Cleaving sweep", key: 10, level: 10, range: 5, cooldown: 9000, cost: 25, multiplier: 2.2, aoe: true, description: "A wide sweep that strikes every enemy within 5 paces." },
     { id: "thunder-slam", name: "Thunder slam", key: 11, level: 14, range: 3.2, cooldown: 20000, cost: 20, multiplier: 1.4, stun: 3000, interrupt: true, description: "Slam your target, stunning it for 3 seconds. Interrupts spellcasting." },
     { id: "titans-strike", name: "Titan’s strike", key: 12, level: 18, range: 3.2, cooldown: 15000, cost: 35, multiplier: 3.6, description: "A devastating two-handed blow." },
+    { id: "earthsplitter", name: "Earthsplitter", key: 13, level: 32, range: 7, cooldown: 16000, cost: 40, multiplier: 3, aoe: true, description: "Split the ground open, striking every enemy within 7 paces." },
   ],
   warlock: [
     { id: "wither", name: "Wither", key: 9, level: 6, range: 18, cooldown: 8000, cost: 15, dot: { ticks: 6, every: 2000, multiplier: 0.45 }, description: "Afflict your target with withering shadow, dealing damage every 2 seconds for 12 seconds." },
     { id: "bone-ward", name: "Bone ward", key: 10, level: 10, range: 0, cooldown: 30000, cost: 20, shield: { base: 35, perLevel: 7, duration: 12000 }, description: "Wrap yourself in a ward of bone that absorbs damage for 12 seconds." },
     { id: "paralysing-hex", name: "Paralysing hex", key: 11, level: 14, range: 16, cooldown: 25000, cost: 25, stun: 4000, interrupt: true, description: "Freeze your target in place for 4 seconds. Interrupts spellcasting." },
     { id: "cataclysm", name: "Cataclysm", key: 12, level: 18, range: 20, cooldown: 12000, castTime: 2000, cost: 40, multiplier: 4.2, description: "Call down a storm of cinders after a 2-second cast." },
+    { id: "soul-rend", name: "Soul rend", key: 13, level: 32, range: 20, cooldown: 14000, cost: 35, multiplier: 2.4, dot: { ticks: 4, every: 2000, multiplier: 0.9 }, description: "Tear at your target’s soul, then keep tearing every 2 seconds for 8 seconds." },
   ],
   druid: [
     { id: "thornsnare", name: "Thornsnare", key: 9, level: 6, range: 16, cooldown: 20000, cost: 15, stun: 3500, interrupt: true, description: "Thorny vines hold your target fast for 3.5 seconds. Interrupts spellcasting." },
     { id: "oakhide", name: "Oakhide", key: 10, level: 10, range: 0, cooldown: 30000, cost: 20, shield: { base: 40, perLevel: 6, duration: 12000 }, description: "Your skin hardens like old oak, absorbing damage for 12 seconds." },
     { id: "sunlance", name: "Sunlance", key: 11, level: 14, range: 18, cooldown: 6000, castTime: 1500, cost: 25, multiplier: 2.6, description: "A searing lance of sunlight after a 1.5-second cast." },
     { id: "verdant-tide", name: "Verdant tide", key: 12, level: 18, range: 0, cooldown: 25000, cost: 40, heal: 220, description: "A great surge of grove magic restores 220 health." },
+    { id: "moonfall", name: "Moonfall", key: 13, level: 32, range: 22, cooldown: 15000, castTime: 1800, cost: 40, multiplier: 4.6, description: "Call a shaft of moonlight down on your target after a 1.8-second cast." },
   ],
   rogue: [
     { id: "bleeding-gash", name: "Bleeding gash", key: 9, level: 6, range: 3.2, cooldown: 6000, cost: 25, multiplier: 0.6, dot: { ticks: 5, every: 2000, multiplier: 0.5 }, description: "A deep cut that keeps bleeding for 10 seconds." },
     { id: "hilt-strike", name: "Hilt strike", key: 10, level: 10, range: 3.2, cooldown: 18000, cost: 30, multiplier: 0.8, stun: 3000, interrupt: true, description: "Crack your target with the hilt, stunning it for 3 seconds. Interrupts spellcasting." },
     { id: "smoke-veil", name: "Smoke veil", key: 11, level: 14, range: 0, cooldown: 30000, cost: 25, shield: { base: 30, perLevel: 7, duration: 8000 }, description: "Vanish into smoke, absorbing damage for 8 seconds." },
     { id: "heartseeker", name: "Heartseeker", key: 12, level: 18, range: 3.2, cooldown: 14000, cost: 45, multiplier: 4, description: "A precise strike aimed at the heart." },
+    { id: "fan-of-blades", name: "Fan of blades", key: 13, level: 32, range: 6, cooldown: 12000, cost: 40, multiplier: 2.4, aoe: true, description: "Throw a fan of knives at every enemy within 6 paces." },
   ],
 };
 
@@ -224,6 +237,17 @@ const FOLK = [
     "Barrow hounds dig at the old graves and drag out what they find. Hunt eight of them.", "barrow-hounds"],
   ["lanternwatch", "lanternwatch-sexton", "Sexton Maud Avery", "Gravekeeper", "npc-town-f", -5.5, 12.5,
     "The peat shamblers rise wherever the bog takes a body. Lay eight of them to rest, and mind the deep pools.", "shambler-rest"],
+  ["lanternwatch", "lanternwatch-courier", "Pip Hartley", "Lamp-runner", "npc-town", 12, -6,
+    "Brightcairn, away south past the Dunes, sends for oil and candles every season and never says why. Take them this crate, and see what they’re fighting.", "crate-brightcairn"],
+  // Brightcairn — the Shardfields (levels 31–35).
+  ["brightcairn", "brightcairn-quest", "Captain Rhosyn Vale", "Captain of the Cairn", "npc-captain", 4, -4,
+    "The crystal grows, and everything that lives near it grows wrong. Cut down eight of the Shardfields’ creatures before they reach our walls.", "shard-wilds"],
+  ["brightcairn", "brightcairn-cutter", "Ilse Varrow", "Crystal cutter", "npc-town-f", -10, -4,
+    "The Prism seers carve shards from the mesas and bind them to their staves. Take six of those shards back before they learn to use them.", "prism-shards"],
+  ["brightcairn", "brightcairn-hunter", "Corin Ashby", "Mesa hunter", "npc-town", 10, 6,
+    "Glassback basilisks bask on the mesa tops, and their hides turn arrows. Hunt eight of them.", "glassback-hunt"],
+  ["brightcairn", "brightcairn-sergeant", "Sergeant Tova Reed", "Wall sergeant", "npc-captain", -5.5, 12.5,
+    "The Shardbound raid our caravans for the crystal they carry. Break eight of them, and the road south stays open.", "shardbound-raiders"],
 ];
 export const WORLD_FOLK = FOLK.map(([townId, id, name, role, look, dx, dz, text, quest]) => {
   const t = town(townId);
@@ -278,6 +302,12 @@ export const WORLD_QUESTS = {
   "lantern-glass": { name: "Broken Lamps", npc: "lanternwatch-keeper", required: 6, reward: 510, xp: 4200, objective: "Recover lantern-glass from Lanternless cultists", area: "The Wraithmoor · around the standing stones", collect: { kinds: ["lanternless"], chance: 0.6, item: "Shard of lantern-glass" } },
   "barrow-hounds": { name: "Diggers in the Dark", npc: "lanternwatch-hunter", required: 8, reward: 530, xp: 4300, objective: "Defeat Barrow hounds", area: "The Wraithmoor · the old graves", requires: "moor-dead", kill: { kind: "barrow-hound" } },
   "shambler-rest": { name: "What the Bog Keeps", npc: "lanternwatch-sexton", required: 8, reward: 540, xp: 4300, objective: "Defeat Peat shamblers", area: "The Wraithmoor · near Greywater Mere", requires: "lantern-glass", kill: { kind: "peat-shambler" } },
+  "crate-brightcairn": { name: "South to the Shardfields", npc: "lanternwatch-courier", required: 1, reward: 300, xp: 4600, objective: "Take Pip’s crate to Captain Rhosyn Vale at Brightcairn", area: "Brightcairn · the far south, past the Sunscar Dunes", deliver: { to: "brightcairn-quest" }, minLevel: 30 },
+  // The Shardfields.
+  "shard-wilds": { name: "Wrong Growth", npc: "brightcairn-quest", required: 8, reward: 600, xp: 5200, objective: "Defeat creatures of the Shardfields", area: "The Shardfields · south · levels 31–35", kill: { zone: "shard" } },
+  "prism-shards": { name: "Stolen Light", npc: "brightcairn-cutter", required: 6, reward: 600, xp: 5200, objective: "Recover bound shards from Prism seers", area: "The Shardfields · the mesa tops", collect: { kinds: ["prism-seer"], chance: 0.6, item: "Bound prism shard" } },
+  "glassback-hunt": { name: "Hides Like Glass", npc: "brightcairn-hunter", required: 8, reward: 620, xp: 5400, objective: "Defeat Glassback basilisks", area: "The Shardfields · the mesas", requires: "shard-wilds", kill: { kind: "glassback" } },
+  "shardbound-raiders": { name: "Keep the Road Open", npc: "brightcairn-sergeant", required: 8, reward: 640, xp: 5600, objective: "Defeat Shardbound marauders", area: "The Shardfields · near the road", requires: "prism-shards", kill: { kind: "shardbound" } },
   "voidmaw-hunt": { name: "Cracks in the Sky", npc: "starfall-sentinel", required: 8, reward: 500, xp: 4000, objective: "Defeat Voidmaws", area: "Starfall Reach", requires: "starstone-shards", kill: { kind: "voidmaw" } },
 };
 
@@ -294,7 +324,7 @@ export const TRAVEL_FOLK = [
     text: "The caravan runs the roads to every town you’ve visited. Pay the fare and sit back." },
   { id: "cinderhold-stable", name: "Hessa Grael", role: "Stablemaster", place: "cinderhold", dx: 8, dz: -12, look: "npc-town-f", stable: true,
     text: "Our foxes are bred for hot ground. I’ll teach you to ride, if you haven’t learned yet." },
-  ...["harrowford", "reedwatch", "hollowfrost", "cragmoor", "cinderhold", "duskhollow", "sunmere", "starfall", "lanternwatch"].map((id, i) => ({
+  ...["harrowford", "reedwatch", "hollowfrost", "cragmoor", "cinderhold", "duskhollow", "sunmere", "starfall", "lanternwatch", "brightcairn"].map((id, i) => ({
     id: `${id}-caravan`,
     name: ["Mabel Thorne", "Gil Pike", "Runa Ashby", "Corin Vale", "Dag Emberly", "Wyn Mallow", "Farah Dunes", "Orrin Skye", "Hettie Graves"][i],
     role: "Caravan master",
@@ -422,6 +452,7 @@ export const ABILITY_RANKS = {
     rank("rally", 26, { heal: 90, cooldown: 10000, description: "Restore 90 health." }, "Heals for 90 and recharges in 10 s (was 45, 14 s)."),
     rank("thunder-slam", 28, { multiplier: 2, stun: 4000, description: "Slam your target, stunning it for 4 seconds. Interrupts spellcasting." }, "Hits for 2× and stuns for 4 s (was 1.4×, 3 s)."),
     rank("titans-strike", 30, { multiplier: 4.8, cooldown: 12000 }, "Hits for 4.8× and recharges in 12 s (was 3.6×, 15 s)."),
+    rank("shield-wall", 34, { shield: { base: 120 } }, "Absorbs 120 + 6 per level (was 40 + 6)."),
   ],
   warlock: [
     rank("cinder-bolt", 22, { multiplier: 1.7, castTime: 900 }, "Hits for 1.7× with a 0.9 s cast (was 1.3×, 1.1 s)."),
@@ -429,6 +460,7 @@ export const ABILITY_RANKS = {
     rank("siphon", 26, { multiplier: 1.4, heal: 40 }, "Hits for 1.4× and heals you for 40 (was 1×, 18)."),
     rank("dread-wave", 28, { multiplier: 2.7, range: 10 }, "Hits for 2.7× out to 10 m (was 2×, 8 m)."),
     rank("cataclysm", 30, { multiplier: 5.6 }, "Hits for 5.6× weapon damage (was 4.2×)."),
+    rank("bone-ward", 34, { shield: { base: 110 } }, "Absorbs 110 + 7 per level (was 35 + 7)."),
   ],
   druid: [
     rank("mending", 22, { heal: 80 }, "Heals for 80 (was 40)."),
@@ -436,6 +468,7 @@ export const ABILITY_RANKS = {
     rank("wild-bloom", 26, { heal: 140, cooldown: 11000 }, "Heals for 140 and recharges in 11 s (was 75, 14 s)."),
     rank("sunlance", 28, { multiplier: 3.4, castTime: 1200, description: "A searing lance of sunlight after a 1.2-second cast." }, "Hits for 3.4× with a 1.2 s cast (was 2.6×, 1.5 s)."),
     rank("verdant-tide", 30, { heal: 380, description: "A great surge of grove magic restores 380 health." }, "Heals for 380 (was 220)."),
+    rank("oakhide", 34, { shield: { base: 120 } }, "Absorbs 120 + 6 per level (was 40 + 6)."),
   ],
   rogue: [
     rank("venom-edge", 22, { multiplier: 2.4 }, "Hits for 2.4× weapon damage (was 1.8×)."),
@@ -443,6 +476,7 @@ export const ABILITY_RANKS = {
     rank("recuperate", 26, { heal: 80 }, "Heals for 80 (was 35)."),
     rank("shadow-flurry", 28, { multiplier: 3.3, cost: 35 }, "Hits for 3.3× and costs 35 Energy (was 2.5×, 40)."),
     rank("heartseeker", 30, { multiplier: 5.4 }, "Hits for 5.4× weapon damage (was 4×)."),
+    rank("smoke-veil", 34, { shield: { base: 100 } }, "Absorbs 100 + 7 per level (was 30 + 7)."),
   ],
 };
 

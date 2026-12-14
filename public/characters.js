@@ -109,6 +109,9 @@ export const LOOKS = {
   // The Wraithmoor's people.
   "moor-wraith": { g: "male", outfit: "ranger", hood: true, cloth: "mist", held: ["sword"], attack: "attack1h" },
   lanternless: { g: "female", outfit: "ranger", hood: true, cloth: "shadow", held: ["staff"], attack: "castInstant", caster: true },
+  // The Shardfields' people.
+  shardbound: { g: "male", outfit: "ranger", hood: false, cloth: "crimson", pauldron: true, held: ["sword", "shield"], attack: "attack1h" },
+  "prism-seer": { g: "female", outfit: "ranger", hood: true, cloth: "violet", held: ["wand", "book"], attack: "castInstant", caster: true },
   "lantern-eater": { g: "male", outfit: "ranger", hood: true, cloth: "mist", pauldron: true, held: ["staff"], attack: "castInstant", caster: true, scale: 1.6 },
   "starfall-sentinel": { g: "female", outfit: "ranger", hair: "hair_buns", hairColor: "grey", cloth: "night", pauldron: true, held: ["sword", "shield"], attack: "attack1h" },
   // Dungeon bosses: larger than life.
@@ -178,10 +181,12 @@ export const CREATURES = {
   voidmaw: { model: "bear", size: 2.2, tint: "#2a2242" },
   "barrow-hound": { model: "q-hound", size: 1.3, tint: "#9fb3a8" },
   "peat-shambler": { model: "bear", size: 2.0, tint: "#3e4634" },
+  glassback: { model: "lizard", size: 2.2, tint: "#e2a4b4" },
+  shardfang: { model: "q-cat", size: 1.5, tint: "#c58aa0" },
   // Gharrowmaw, the world boss: a towering, scarred beast.
   colossus: { model: "bear", size: 5.5, tint: "#4b3d33", plate: 8 },
   ...Object.fromEntries(
-    ["gatekeeper", "lightbinder", "void-heart", "furnace-warden", "flame-speaker", "molten-king", "cinder-reaver", "ashbound-zealot", "thornweaver", "gloam-warden", "sandreaver", "dune-mystic", "astral-seeker", "starfall-sentinel", "moor-wraith", "lanternless", "lantern-eater", "forgelord", "briar-queen", "sun-king", "astromancer"].map((k) => [k, { model: k }]),
+    ["gatekeeper", "lightbinder", "void-heart", "furnace-warden", "flame-speaker", "molten-king", "cinder-reaver", "ashbound-zealot", "thornweaver", "gloam-warden", "sandreaver", "dune-mystic", "astral-seeker", "starfall-sentinel", "moor-wraith", "lanternless", "lantern-eater", "shardbound", "prism-seer", "forgelord", "briar-queen", "sun-king", "astromancer"].map((k) => [k, { model: k }]),
   ),
 };
 const BEASTS = {

@@ -1,7 +1,7 @@
-// Talents: at levels 10, 20 and 30 each character picks one of two talents that shape how
+// Talents: at levels 10, 20, 30 and 35 each character picks one of two talents that shape how
 // their class plays. Shared by the server (which applies them) and the client (which shows
 // them and the changed ability numbers).
-export const TALENT_TIERS = [10, 20, 30];
+export const TALENT_TIERS = [10, 20, 30, 35];
 const t = (id, name, text, effect) => ({ id, name, text, ...effect });
 export const TALENTS = {
   warrior: {
@@ -14,6 +14,10 @@ export const TALENTS = {
       t("juggernaut", "Juggernaut", "Thunder slam stuns 1 s longer and recharges 2 s sooner.", { abilities: { "thunder-slam": { add: { stun: 1000, cooldown: -2000 } } } }),
       t("warlord", "Warlord", "+8% damage and +8% maximum health.", { mods: { damage: 0.08, maxHp: 0.08 } }),
     ],
+    35: [
+      t("earthshaker", "Earthshaker", "Earthsplitter hits 25% harder.", { abilities: { earthsplitter: { scale: { multiplier: 1.25 } } } }),
+      t("iron-will", "Iron will", "+25% armor.", { mods: { armor: 0.25 } }),
+    ],
   },
   warlock: {
     10: [t("dark-pact", "Dark pact", "+10% damage.", { mods: { damage: 0.1 } }), t("bone-armor", "Bone armor", "+15% maximum health.", { mods: { maxHp: 0.15 } })],
@@ -24,6 +28,10 @@ export const TALENTS = {
     30: [
       t("soul-harvest", "Soul harvest", "Siphon heals 50% more.", { abilities: { siphon: { scale: { heal: 1.5 } } } }),
       t("apocalypse", "Apocalypse", "Cataclysm hits 20% harder.", { abilities: { cataclysm: { scale: { multiplier: 1.2 } } } }),
+    ],
+    35: [
+      t("soulburn", "Soulburn", "Soul rend deals 30% more damage over time.", { abilities: { "soul-rend": { scale: { "dot.multiplier": 1.3 } } } }),
+      t("dread-mastery", "Dread mastery", "+10% damage.", { mods: { damage: 0.1 } }),
     ],
   },
   druid: {
@@ -36,6 +44,10 @@ export const TALENTS = {
       t("tidecaller", "Tidecaller", "Verdant tide heals 25% more.", { abilities: { "verdant-tide": { scale: { heal: 1.25 } } } }),
       t("living-oak", "Living oak", "+20% maximum health.", { mods: { maxHp: 0.2 } }),
     ],
+    35: [
+      t("moonlit-wrath", "Moonlit wrath", "Moonfall casts 0.4 s faster.", { abilities: { moonfall: { add: { castTime: -400 } } } }),
+      t("heartwood", "Heartwood", "All your healing is 15% stronger.", { healing: 0.15 }),
+    ],
   },
   rogue: {
     10: [t("lethality", "Lethality", "+10% damage.", { mods: { damage: 0.1 } }), t("evasion", "Evasion", "+15% armor.", { mods: { armor: 0.15 } })],
@@ -46,6 +58,10 @@ export const TALENTS = {
     30: [
       t("assassin", "Assassin", "Heartseeker hits 20% harder.", { abilities: { heartseeker: { scale: { multiplier: 1.2 } } } }),
       t("shadowdancer", "Shadowdancer", "Shadow flurry costs 10 less Energy.", { abilities: { "shadow-flurry": { add: { cost: -10 } } } }),
+    ],
+    35: [
+      t("whirling-steel", "Whirling steel", "Fan of blades hits 25% harder.", { abilities: { "fan-of-blades": { scale: { multiplier: 1.25 } } } }),
+      t("ghost-step", "Ghost step", "+20% armor.", { mods: { armor: 0.2 } }),
     ],
   },
 };
