@@ -4,13 +4,13 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 18](docs/agile/sprints/sprint-18.md)
+## Current sprint: [Sprint 20](docs/agile/sprints/sprint-20.md)
 
-HW-148 Sound · HW-149 Name-field validation
+HW-155 The Wraithmoor · HW-156 The Gravelight Catacombs · HW-157 Caravans reach every town's road
 
-## Priorities (updated 2026-11-19)
+## Priorities (updated 2026-12-10)
 
-Following the Mad Mallard standards, the **fastest realistic path to a paying customer** now comes first: a free demo and a pay-what-you-want early-access page (HW-121 → HW-122 → HW-126 → HW-124), then the hosted-world waitlist. New game content continues alongside, but no longer ahead of launch work. *HW-121 needs a Product Owner decision before HW-124 can ship.*
+**The game comes first.** The Product Owner decided on 2026-12-10 that Wayhallow is not close to ready to sell, so game development (new zones, dungeons and polish) leads. Store and launch work (HW-124, HW-139, HW-130 and the rest of the Monetization epic) waits until he says the game is ready; don't ask about sales channels before then.
 
 ## Up next
 
@@ -20,6 +20,7 @@ Following the Mad Mallard standards, the **fastest realistic path to a paying cu
 | HW-105 | Chore | Measure frame rate on a real Mac and a modest Windows PC in the busiest zones; set a performance budget | Tech debt | 3 | Backlog |
 | HW-110 | Story | **New beast models** to replace the recoloured foxes (original, built in code) | Art | 5 | Done |
 | HW-100 | Story | **A hosted server you can leave running**, updated from each release, with HTTPS. *Decided 2026-11-14: start with a small cloud server (about $5–12 a month). Still to settle when it's planned: a domain name, who it's for (invite-only or open), and the budget.* | Server & Hosting | 8 | Backlog (later) |
+| HW-158 | Story | **Raise the level cap past 30**, with new abilities, talents and a zone to level in; the Wraithmoor is the first step | World | 13 | Backlog |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)
@@ -37,6 +38,9 @@ Planned on 2026-11-13 from a monetization review. Ordered so each step tests dem
 | HW-152 | Story | **Day and night:** sky dome, moving sun, moon and stars, shared through the server's clock | Client | 5 | Done |
 | HW-154 | Story | **Animal pack models** (Quaternius, CC0) for wolves, hounds and cats, supplied by the Product Owner | Art | 2 | Done |
 | HW-153 | Bug | Flaky test: lava damage fails now and then | Process & Tooling | 1 | Done |
+| HW-155 | Story | **The Wraithmoor:** a new zone for levels 28–30 against the north wall, with Lanternwatch, five quests, creatures, a herb and gear | World | 8 | Done |
+| HW-156 | Story | **The Gravelight Catacombs:** a level-30 dungeon between the Observatory and the raids | Dungeons & Raids | 5 | Done |
+| HW-157 | Bug | Caravans couldn't use the outer ring roads, which stopped just short of the towns | World | 1 | Done |
 | HW-146 | Chore | **Rename the repository** to `drakeg/wayhallow` (GitHub redirects the old address); links, badges and the trailer's end card updated | Process & Tooling | 1 | Done |
 | HW-147 | Chore | **Secure the name:** register wayhallow.com (and common misspellings), check social handles, attorney clearance, then file in Classes 9 and 41 (about US$350 each) | Monetization | 2 | Waiting on PO |
 | HW-136 | Story | **Polish pack** for the paid edition: music, ambient sound, lighting, new creature and armour models, in a private content repo | 13 | Backlog |

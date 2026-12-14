@@ -34,6 +34,7 @@ export const MOODS = {
   gloam: { root: 59, mode: "minor", bpm: 50, progression: "still", pad: "sawtooth", lead: "sine", leadChance: 0.26, brightness: 700, ambience: { crickets: 0.8, wind: 0.2 } },
   dunes: { root: 62, mode: "phrygian", bpm: 62, progression: "open", pad: "triangle", lead: "triangle", leadChance: 0.36, brightness: 1500, ambience: { wind: 0.6 } },
   reach: { root: 63, mode: "lydian", bpm: 54, progression: "open", pad: "sine", lead: "bell", leadChance: 0.38, brightness: 2600, ambience: { wind: 0.25, shimmer: 0.6 } },
+  moor: { root: 58, mode: "minor", bpm: 48, progression: "still", pad: "sine", lead: "bell", leadChance: 0.22, brightness: 1000, ambience: { wind: 0.55, crickets: 0.3 } },
   dungeon: { root: 57, mode: "minor", bpm: 48, progression: "dark", pad: "sawtooth", lead: "sine", leadChance: 0.2, brightness: 600, ambience: { drips: 0.8, rumble: 0.3 } },
   raid: { root: 61, mode: "phrygian", bpm: 50, progression: "dark", pad: "sawtooth", lead: "bell", leadChance: 0.24, brightness: 750, ambience: { drips: 0.5, rumble: 0.6 } },
 };

@@ -122,12 +122,13 @@ let currentZone = null;
 const OUTDOOR = { bg: "#a9c8de", fog: "#c3d6dc", density: 0.0065, hemi: ["#cfe4ff", "#4b4126", 1.6], sun: ["#ffe2a8", 3.4] },
   INDOOR = { bg: "#07060a", fog: "#0b0910", density: 0.04, hemi: ["#8f98c4", "#2a1d10", 1.05], sun: ["#b4c0ff", 0.7] };
 let frame = 0;
-// Each Outer Ring zone tints the open-air light: ash haze, forest gloom, desert glare, starlight.
+// Each Outer Ring zone tints the open-air light: ash haze, forest gloom, desert glare, starlight, moor mist.
 const AIR = {
   ember: { bg: "#8c7468", fog: "#8a6e62", density: 0.009, sun: "#ffb48a" },
   gloam: { bg: "#5c7268", fog: "#4a5e52", density: 0.011, sun: "#b8c8a0" },
   dunes: { bg: "#d8c8a4", fog: "#e2d2ae", density: 0.0055, sun: "#fff0c8" },
   reach: { bg: "#a49ed2", fog: "#b4aedc", density: 0.006, sun: "#e8e0ff" },
+  moor: { bg: "#8e9a96", fog: "#9aa6a2", density: 0.012, sun: "#d8e4dc" },
 };
 const airA = new THREE.Color(),
   airB = new THREE.Color();

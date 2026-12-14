@@ -79,6 +79,12 @@ export const ZONE_CREATURES = {
     { kind: "voidmaw", name: "Voidmaw" },
     { kind: "starfall-sentinel", name: "Starfall sentinel" },
   ],
+  moor: [
+    { kind: "moor-wraith", name: "Moor wraith" },
+    { kind: "barrow-hound", name: "Barrow hound" },
+    { kind: "lanternless", name: "Lanternless cultist" },
+    { kind: "peat-shambler", name: "Peat shambler" },
+  ],
 };
 // Level, health and creature type follow where a creature (re)spawns.
 export function applyLevel(e) {

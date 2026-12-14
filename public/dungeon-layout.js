@@ -257,6 +257,35 @@ export const DUNGEONS = {
     bossLevel: 31,
     theme: "astral",
   },
+  // The Wraithmoor: a level-30 dungeon that bridges the Observatory and the raids.
+  gravelight: {
+    id: "gravelight",
+    name: "The Gravelight Catacombs",
+    zone: "moor",
+    origin: { x: 15600, z: 0 },
+    door: { x: -30, z: -1770 },
+    entry: { x: 0, z: 2 },
+    exit: { x: 0, z: 4.5 },
+    rooms: [
+      { name: "Lychgate", minX: -6, maxX: 6, minZ: -6, maxZ: 6 },
+      { name: "Coffin stair", minX: -2, maxX: 2, minZ: -18, maxZ: -6 },
+      { name: "Hall of Candles", minX: -14, maxX: 10, minZ: -34, maxZ: -18 },
+      { name: "Ossuary walk", minX: -10, maxX: -6, minZ: -46, maxZ: -34 },
+      { name: "The Bone Gallery", minX: -18, maxX: 6, minZ: -62, maxZ: -46 },
+      { name: "Lightless stair", minX: -10, maxX: -6, minZ: -70, maxZ: -62 },
+      { name: "The Lightless Vault", minX: -24, maxX: 8, minZ: -98, maxZ: -70 },
+    ],
+    packs: [
+      [["moor-wraith", -6, -24], ["lanternless", 4, -26]],
+      [["barrow-hound", -10, -30], ["moor-wraith", 2, -29], ["lanternless", -4, -31]],
+      [["peat-shambler", -12, -52], ["moor-wraith", 0, -53], ["lanternless", -6, -58]],
+    ],
+    boss: { kind: "lantern-eater", name: "Ossian the Lightless", x: -8, z: -86 },
+    sanctum: { minX: -24, maxX: 8, minZ: -98, maxZ: -70 },
+    levels: [30, 30],
+    bossLevel: 31,
+    theme: "catacomb",
+  },
   // ---------- Raids: ten adventurers, three bosses ----------
   "sundered-spire": {
     id: "sundered-spire",

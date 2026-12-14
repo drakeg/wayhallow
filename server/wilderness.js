@@ -3,7 +3,7 @@ import { lakeAt } from "../public/terrain.js";
 import { applyLevel } from "./combat.js";
 export const MONSTER_RESPAWN = { min: 45000, max: 180000, count: 32 };
 // Creatures of the wider world, per zone. Each keeps a home ("anchor") it respawns around.
-export const ZONE_POPULATION = { stillwood: 24, downs: 46, marsh: 46, frost: 42, crags: 42, ember: 110, gloam: 110, dunes: 110, reach: 110 };
+export const ZONE_POPULATION = { stillwood: 24, downs: 46, marsh: 46, frost: 42, crags: 42, ember: 110, gloam: 110, dunes: 110, reach: 110, moor: 60 };
 export const monsterDelay = (random) =>
   MONSTER_RESPAWN.min +
   Math.floor(random() * (MONSTER_RESPAWN.max - MONSTER_RESPAWN.min + 1));
