@@ -5,3 +5,7 @@ Generated with the built-in image_gen tool on 2026-10-27. The selected productio
 ## Final prompt
 
 Use case: stylized-concept. Asset type: original game ability icon atlas for Wayhallow. Create a square 4 by 4 grid of 16 equal square painted fantasy RPG ability icons, edge-to-edge perfectly aligned cells, no gaps, no outer margin, no letters, no numbers, no labels, no borders. Rich hand-painted fantasy game art, bold readable silhouettes, dramatic light and painterly texture. NOT copied from any game. Every individual cell has its own dark colored square background. Row 1 warrior: silver sword sweeping red arc; massive golden hammer impact; raised shield with healing gold light; cracked earth orange shockwave. Row 2 warlock: violet flaming projectile; purple burning skull; spectral teal siphoning hand; exploding purple energy ring. Row 3 druid: green thorn projectile; luminous green healing leaf; claw rake in amber green; blooming restorative white green flower. Row 4 rogue: curved dagger slash yellow; dripping venom green dagger; small healing potion; paired silver daggers amid smoky blue swirl. Each subject centered with safe inset within its 1/16 cell. All 16 cells equally sized. No UI mockup; pure production sprite atlas.
+
+## abilities-3.png (level-32 abilities, key G)
+
+Drawn in code by `tools/art/abilities-3.py` (Sprint 21, HW-159): flat original vector icons in the first column of a 4 × 4 sheet, rows Warrior (Earthsplitter), Warlock (Soul rend), Druid (Moonfall), Rogue (Fan of blades). The other cells are empty, kept for later abilities.

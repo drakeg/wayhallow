@@ -75,7 +75,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 |---|---|
 | **W A S D** / arrows | Move and turn (Q/E strafe; hold the right mouse button to steer with the camera) |
 | **Mouse** | Left-click to target, right-click to attack, talk, gather or loot; drag to look; wheel to zoom |
-| **1–0, −, =** | Action bar (**5** toggles auto-attack) |
+| **1–0, −, =, G** | Action bar (**5** toggles auto-attack; **G** is the level-32 ability) |
 | **Tab** | Target the nearest enemy |
 | **F** | Talk, gather, loot, enter a dungeon |
 | **Space** | Jump |

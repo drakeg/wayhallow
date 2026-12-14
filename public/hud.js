@@ -5,9 +5,11 @@ import { mapPoint, filterQuests, questMarker, zoneBounds, RANK_NAMES } from "./u
 import { REAGENTS, REAGENT_IDS } from "./reagents.js";
 import { TALENTS, TALENT_TIERS } from "./talents.js";
 const $ = (id) => document.getElementById(id);
-// Ability icons: keys 1–4 come from the first sheet, keys 9–12 from the second (one row per class).
+// Ability icons: keys 1–4 come from the first sheet, keys 9–12 from the second (one row per class),
+// and key 13 (G, learned at level 32) from the first column of the third.
 export function abilityIcon(classId, key) {
   const row = ["warrior", "warlock", "druid", "rogue"].indexOf(classId);
+  if (key === 13) return iconStyle(row * 4, "/art/abilities-3.png");
   return key > 4 ? iconStyle(row * 4 + key - 9, "/art/abilities-2.png") : iconStyle(row * 4 + key - 1);
 }
 export function iconStyle(index, sheet = "/art/abilities.png") {
@@ -268,7 +270,7 @@ export function createHud({
     tip.textContent = view === "world" ? "Open a zone to mark a patch." : "Click a patch to mark it.";
     box.append(tip);
   }
-  // Talents: one of two at levels 10, 20 and 30, chosen in the spellbook.
+  // Talents: one of two at levels 10, 20, 30 and 35, chosen in the spellbook.
   function renderTalents(s) {
     const box = $("talent-list"),
       p = s.self,

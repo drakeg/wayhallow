@@ -138,7 +138,7 @@
   max-width: calc(100vw - 24px);
 }
 #hotbar {
-  grid-template-columns: repeat(12, var(--slot));
+  grid-template-columns: repeat(13, var(--slot));
   gap: 3px;
 }
 #hotbar button {

@@ -20,7 +20,7 @@ const hero = (w, name = "Ringwalker") => {
 test("the Outer Ring: five zones for levels 20–30, each with a town, a dungeon, people and gear", () => {
   assert.equal(RING.length, 5);
   assert.equal(RING.filter((z) => z.pocket).length, 1);
-  assert.equal(MAX_LEVEL, 30);
+  assert.equal(MAX_LEVEL, 35);
   assert.equal(Math.max(...RING.map((z) => z.levels[1])), 30);
   for (const z of RING) {
     const town = TOWNS.find((t) => t.zone === z.id);
@@ -65,13 +65,13 @@ test("Outer Ring creatures come from their zone's table and match its levels", (
   }
 });
 
-test("characters now grow to level 30", () => {
+test("characters now grow to level 35", () => {
   const w = make(),
     { p } = hero(w);
   p.level = 20;
   p.xp = 0;
-  for (let i = 0; i < 40; i++) addExperience(p, 5000);
-  assert.equal(p.level, 30);
+  for (let i = 0; i < 60; i++) addExperience(p, 5000);
+  assert.equal(p.level, 35);
   assert.equal(p.xp, 0);
 });
 

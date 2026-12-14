@@ -693,7 +693,7 @@ function updateHotbar() {
   if (abilityClass !== state.self.classId) {
     abilityClass = state.self.classId;
     $("hotbar").replaceChildren();
-    for (let slot = 0; slot < 12; slot++) {
+    for (let slot = 0; slot < BAR_KEYS.length; slot++) {
       const a = state.abilities.find((a) => a.key === slot + 1),
         b = element("button");
       b.dataset.slot = String(slot);
@@ -1851,7 +1851,7 @@ addEventListener("keydown", (e) => {
   }
   if (/^Digit[1-4]$/.test(e.code) && !e.repeat)
     useAbility(Number(e.code.slice(-1)));
-  const lateKey = { Digit9: 9, Digit0: 10, Minus: 11, Equal: 12 }[e.code];
+  const lateKey = { Digit9: 9, Digit0: 10, Minus: 11, Equal: 12, KeyG: 13 }[e.code];
   if (lateKey && !e.repeat) useAbility(lateKey);
   if (e.code === "KeyU" && !e.repeat) travelAction({ type: "mount" });
   if (e.code === "KeyH" && !e.repeat) useWaystone();

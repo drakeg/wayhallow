@@ -7,8 +7,8 @@ import {
   filterQuests,
   bagCells,
 } from "../public/ui-model.js";
-test("action bar has twelve conventional slots and map coordinates preserve north", () => {
-  assert.equal(BAR_KEYS.length, 12);
+test("action bar has thirteen slots (1–0, −, =, G) and map coordinates preserve north", () => {
+  assert.equal(BAR_KEYS.length, 13);
   assert.deepEqual(mapPoint(0, 0), { x: 50, y: 50 });
   assert.ok(mapPoint(0, -20).y < 50);
   assert.deepEqual(mapPoint(WORLD_HALF, -WORLD_HALF), { x: 100, y: 0 });

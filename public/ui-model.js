@@ -39,6 +39,7 @@ export const BAR_KEYS = [
   "0",
   "-",
   "=",
+  "G",
 ];
 export function mapPoint(x, z) {
   return {
@@ -137,9 +138,10 @@ export function ranked(ability, level) {
   if (!reached.length) return ability;
   const out = { ...ability, rank: 1 + reached.length };
   for (const { set } of reached) {
-    const { dot, ...rest } = set;
+    const { dot, shield, ...rest } = set;
     Object.assign(out, rest);
     if (dot) out.dot = { ...out.dot, ...dot };
+    if (shield) out.shield = { ...out.shield, ...shield };
   }
   return out;
 }

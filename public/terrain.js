@@ -18,8 +18,8 @@
 export const WORLD_HALF = 2000,
   WORLD_LIMIT = 1880,
   WORLD_SIZE = WORLD_HALF * 2;
-// Characters grow to this level in the Outer Ring.
-export const MAX_LEVEL = 30;
+// Characters grow to this level in the Outer Ring and the Shardfields.
+export const MAX_LEVEL = 35;
 
 export const ZONES = {
   stillwood: { id: "stillwood", name: "The Stillwood", levels: [1, 6], color: "#5f8f45" },
