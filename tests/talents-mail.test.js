@@ -17,7 +17,7 @@ const hero = (w, classId = "warrior", level = 30) => {
   return { a, p, act: (x, now = 2000) => w.act(a.token, x, now) };
 };
 
-test("every class has two talents at levels 10, 20 and 30, each a real change", () => {
+test("every class has two talents at levels 10, 20, 30 and 35, each a real change", () => {
   for (const [classId, tiers] of Object.entries(TALENTS))
     for (const tier of TALENT_TIERS) {
       assert.equal(tiers[tier].length, 2, `${classId} ${tier}`);

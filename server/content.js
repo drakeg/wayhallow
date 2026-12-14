@@ -137,6 +137,7 @@ const TOWN_FOLK = [
   ["sunmere", "Zahra Well", "Provisioner", null, "npc-town-f", "Drink before you’re thirsty. That’s the first rule of the dunes."],
   ["starfall", "Edwin Skye", "Provisioner", null, "npc-town", "Supplies for the high Reach. The air’s thin, but the bread’s thick."],
   ["lanternwatch", "Agnes Tallow", "Provisioner", null, "npc-town-f", "Bread, water and candles. Take more candles than you think you need."],
+  ["brightcairn", "Marten Dace", "Provisioner", null, "npc-town", "Water first, then bread. The dust gets into everything else."],
 ].map(([townId, name, role, quest, look, text], i) => {
   const t = town(townId),
     giver = !!quest;

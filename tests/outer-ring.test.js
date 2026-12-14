@@ -8,7 +8,7 @@ import { DUNGEON_LIST, dungeonAt } from "../public/dungeon-layout.js";
 import { ZONES, TOWNS, LAKES, WORLD_HALF, WORLD_LIMIT, MAX_LEVEL, zoneAt, lakeAt, roadDistance, ROADS } from "../public/terrain.js";
 
 // The four quarters of the Outer Ring, plus the Wraithmoor, a pocket zone against the north wall.
-const RING = Object.values(ZONES).filter((z) => z.ring);
+const RING = Object.values(ZONES).filter((z) => z.ring && z.levels[1] <= 30);
 const make = () => new World({}, { combatRandom: () => 0.99 });
 const hero = (w, name = "Ringwalker") => {
   const a = w.join({ name, faction: "dawnward", classId: "warrior" }),

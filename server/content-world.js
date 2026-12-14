@@ -1,4 +1,4 @@
-// Content for the wider world: zone gear tiers, abilities to level 20, the Outer Ring (levels 20–30), and each town's
+// Content for the wider world: zone gear tiers, abilities to level 20, the Outer Ring (levels 20–30), the Shardfields (31–35), and each town's
 // quest givers and quest chains. All names and text are original to Wayhallow.
 import { TOWNS } from "../public/terrain.js";
 import { DUNGEONS } from "../public/dungeon-layout.js";
@@ -78,6 +78,15 @@ const TIERS = [
     names: {
       Uncommon: ["Lanternwatch longsword", "Peatcutter’s jerkin", "Mourner’s candle-charm"],
       Rare: ["Wraithbane blade", "Mistwoven hauberk", "Lantern of the Long Watch"],
+    },
+  },
+  // Past level 30.
+  {
+    zone: "shard",
+    levels: [32, 35],
+    names: {
+      Uncommon: ["Brightcairn warblade", "Shardscale vest", "Rosequartz charm"],
+      Rare: ["Prismfang greatsword", "Glassback carapace", "Heart of the Shardfields"],
     },
   },
 ];
@@ -228,6 +237,17 @@ const FOLK = [
     "Barrow hounds dig at the old graves and drag out what they find. Hunt eight of them.", "barrow-hounds"],
   ["lanternwatch", "lanternwatch-sexton", "Sexton Maud Avery", "Gravekeeper", "npc-town-f", -5.5, 12.5,
     "The peat shamblers rise wherever the bog takes a body. Lay eight of them to rest, and mind the deep pools.", "shambler-rest"],
+  ["lanternwatch", "lanternwatch-courier", "Pip Hartley", "Lamp-runner", "npc-town", 12, -6,
+    "Brightcairn, away south past the Dunes, sends for oil and candles every season and never says why. Take them this crate, and see what they’re fighting.", "crate-brightcairn"],
+  // Brightcairn — the Shardfields (levels 31–35).
+  ["brightcairn", "brightcairn-quest", "Captain Rhosyn Vale", "Captain of the Cairn", "npc-captain", 4, -4,
+    "The crystal grows, and everything that lives near it grows wrong. Cut down eight of the Shardfields’ creatures before they reach our walls.", "shard-wilds"],
+  ["brightcairn", "brightcairn-cutter", "Ilse Varrow", "Crystal cutter", "npc-town-f", -10, -4,
+    "The Prism seers carve shards from the mesas and bind them to their staves. Take six of those shards back before they learn to use them.", "prism-shards"],
+  ["brightcairn", "brightcairn-hunter", "Corin Ashby", "Mesa hunter", "npc-town", 10, 6,
+    "Glassback basilisks bask on the mesa tops, and their hides turn arrows. Hunt eight of them.", "glassback-hunt"],
+  ["brightcairn", "brightcairn-sergeant", "Sergeant Tova Reed", "Wall sergeant", "npc-captain", -5.5, 12.5,
+    "The Shardbound raid our caravans for the crystal they carry. Break eight of them, and the road south stays open.", "shardbound-raiders"],
 ];
 export const WORLD_FOLK = FOLK.map(([townId, id, name, role, look, dx, dz, text, quest]) => {
   const t = town(townId);
@@ -282,6 +302,12 @@ export const WORLD_QUESTS = {
   "lantern-glass": { name: "Broken Lamps", npc: "lanternwatch-keeper", required: 6, reward: 510, xp: 4200, objective: "Recover lantern-glass from Lanternless cultists", area: "The Wraithmoor · around the standing stones", collect: { kinds: ["lanternless"], chance: 0.6, item: "Shard of lantern-glass" } },
   "barrow-hounds": { name: "Diggers in the Dark", npc: "lanternwatch-hunter", required: 8, reward: 530, xp: 4300, objective: "Defeat Barrow hounds", area: "The Wraithmoor · the old graves", requires: "moor-dead", kill: { kind: "barrow-hound" } },
   "shambler-rest": { name: "What the Bog Keeps", npc: "lanternwatch-sexton", required: 8, reward: 540, xp: 4300, objective: "Defeat Peat shamblers", area: "The Wraithmoor · near Greywater Mere", requires: "lantern-glass", kill: { kind: "peat-shambler" } },
+  "crate-brightcairn": { name: "South to the Shardfields", npc: "lanternwatch-courier", required: 1, reward: 300, xp: 4600, objective: "Take Pip’s crate to Captain Rhosyn Vale at Brightcairn", area: "Brightcairn · the far south, past the Sunscar Dunes", deliver: { to: "brightcairn-quest" }, minLevel: 30 },
+  // The Shardfields.
+  "shard-wilds": { name: "Wrong Growth", npc: "brightcairn-quest", required: 8, reward: 600, xp: 5200, objective: "Defeat creatures of the Shardfields", area: "The Shardfields · south · levels 31–35", kill: { zone: "shard" } },
+  "prism-shards": { name: "Stolen Light", npc: "brightcairn-cutter", required: 6, reward: 600, xp: 5200, objective: "Recover bound shards from Prism seers", area: "The Shardfields · the mesa tops", collect: { kinds: ["prism-seer"], chance: 0.6, item: "Bound prism shard" } },
+  "glassback-hunt": { name: "Hides Like Glass", npc: "brightcairn-hunter", required: 8, reward: 620, xp: 5400, objective: "Defeat Glassback basilisks", area: "The Shardfields · the mesas", requires: "shard-wilds", kill: { kind: "glassback" } },
+  "shardbound-raiders": { name: "Keep the Road Open", npc: "brightcairn-sergeant", required: 8, reward: 640, xp: 5600, objective: "Defeat Shardbound marauders", area: "The Shardfields · near the road", requires: "prism-shards", kill: { kind: "shardbound" } },
   "voidmaw-hunt": { name: "Cracks in the Sky", npc: "starfall-sentinel", required: 8, reward: 500, xp: 4000, objective: "Defeat Voidmaws", area: "Starfall Reach", requires: "starstone-shards", kill: { kind: "voidmaw" } },
 };
 
@@ -298,7 +324,7 @@ export const TRAVEL_FOLK = [
     text: "The caravan runs the roads to every town you’ve visited. Pay the fare and sit back." },
   { id: "cinderhold-stable", name: "Hessa Grael", role: "Stablemaster", place: "cinderhold", dx: 8, dz: -12, look: "npc-town-f", stable: true,
     text: "Our foxes are bred for hot ground. I’ll teach you to ride, if you haven’t learned yet." },
-  ...["harrowford", "reedwatch", "hollowfrost", "cragmoor", "cinderhold", "duskhollow", "sunmere", "starfall", "lanternwatch"].map((id, i) => ({
+  ...["harrowford", "reedwatch", "hollowfrost", "cragmoor", "cinderhold", "duskhollow", "sunmere", "starfall", "lanternwatch", "brightcairn"].map((id, i) => ({
     id: `${id}-caravan`,
     name: ["Mabel Thorne", "Gil Pike", "Runa Ashby", "Corin Vale", "Dag Emberly", "Wyn Mallow", "Farah Dunes", "Orrin Skye", "Hettie Graves"][i],
     role: "Caravan master",
