@@ -59,7 +59,7 @@ test("the moor has its own herb and gear", () => {
   assert.equal(Object.values(ITEMS).filter((i) => i.zone === "moor").length, 6);
 });
 
-test("the Gravelight Catacombs: a level-30 dungeon between the Observatory and the raids", () => {
+test("the Gravelight Catacombs: a level 31–33 dungeon between the Observatory and the raids", () => {
   const d = DUNGEONS.gravelight;
   assert.equal(zoneAt(d.door.x, d.door.z), "moor");
   assert.ok(BOSSES.gravelight.mechanics.length >= 3 && BOSSES.gravelight.adds && BOSSES.gravelight.enrage);

@@ -35,6 +35,9 @@ export const THEMES = {
   // The Wraithmoor: cold green grave-candles in old stone.
   catacomb: { tint: "#9aa8a0", floorTint: "#7c8a82", floors: ["floor_tile_large_rocks", "floor_tile_large"], dirt: 0.35, torch: "#8affc0", props: "runes",
     indoor: { bg: "#040806", fog: "#0c1612", density: 0.045, hemi: ["#a8d8c0", "#08120c", 1.05], sun: ["#c8ffe0", 0.6] } },
+  // The Shardfields: red stone split by rose crystal.
+  crystal: { tint: "#b48a8e", floorTint: "#9a6e72", floors: ["floor_tile_large_rocks", "floor_tile_large"], dirt: 0.2, torch: "#ff8ab0", props: "runes", crystal: true,
+    indoor: { bg: "#0e0408", fog: "#200a12", density: 0.04, hemi: ["#ffc0d0", "#1a0610", 1.1], sun: ["#ffd8e0", 0.75] } },
 };
 
 let loaded = null;
@@ -165,6 +168,19 @@ export function createDungeon(scene, d = CRYPT) {
         slag.position.set(r.minX + 2, 0.04, (r.minZ + r.maxZ) / 2);
         group.add(slag);
       }
+    // Clusters of rose crystal along the walls of the larger rooms.
+    if (theme.crystal) {
+      const glass = new THREE.MeshStandardMaterial({ color: "#ff9ab8", emissive: "#ff4a80", emissiveIntensity: 0.6, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.85 });
+      for (const r of d.rooms.filter((r) => r.maxX - r.minX >= 20))
+        for (let i = 0; i < 10; i++) {
+          const left = i % 2 === 0,
+            h = 1.2 + random() * 2.4,
+            spike = new THREE.Mesh(new THREE.ConeGeometry(0.25 + random() * 0.35, h, 5), glass);
+          spike.position.set(left ? r.minX + 0.9 : r.maxX - 0.9, h / 2 - 0.1, r.minZ + 2 + random() * (r.maxZ - r.minZ - 4));
+          spike.rotation.set((random() - 0.5) * 0.5, random() * Math.PI, (left ? -1 : 1) * (0.15 + random() * 0.3));
+          group.add(spike);
+        }
+    }
     if (theme.star) {
       const n = 260,
         pos = new Float32Array(n * 3),

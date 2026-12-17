@@ -348,9 +348,10 @@ const EPIC_NAMES = {
   "sun-tomb": ["Azhar’s sunblade", "Gilded raiment of the Sun-King", "Scarab of the Eternal Noon"],
   observatory: ["Velia’s starcaller", "Robes of the Shattered Sky", "Eye of the Orrery"],
   gravelight: ["Ossian’s gravecleaver", "Shroud of the Lightless Vault", "The Last Candle"],
+  heartglass: ["Corundra’s faceted glaive", "Mantle of the Living Geode", "Heartglass of the Mother"],
 };
-// The Gravelight Catacombs bridge the dungeons and the raids, so their Epics are a step stronger.
-const EPIC_BOOST = { gravelight: 1.75 };
+// The Gravelight Catacombs and the Heartglass Delve lead up to the raids, so their Epics are a step stronger.
+const EPIC_BOOST = { gravelight: 1.75, heartglass: 1.8 };
 // Each boss drops one of its dungeon's three Epics (the Hollow Crypt's are defined in content.js).
 export const DUNGEON_LOOT = { "hollow-crypt": ["ashbound-greatblade", "ashen-mantle", "ember-of-vorlath"] };
 // The Sundered Spire: each of its three bosses has three Epics of its own, stronger than any dungeon's.
@@ -381,7 +382,7 @@ for (const [id, names] of Object.entries(EPIC_NAMES)) {
 }
 for (const [spec, names] of Object.entries(RAID_NAMES)) {
   const id = spec.split(":")[0],
-    level = 30,
+    level = DUNGEONS[id].levels[1],
     boost = 1.95;
   DUNGEON_LOOT[spec] = names.map((name, i) => {
     const key = slug(name),
@@ -424,6 +425,7 @@ const SCOUTS = {
   "sundered-spire": ["spire", "Archon Maelis", "The Spire was built to hold the void shut, and now it has cracked. Gather ten of the bravest you know, climb past the Gatekeeper and the Lightbinder, and close the Heart of the Void before it swallows the Reach."],
   "molten-crown": ["caldera", "Flamewarden Oriel", "Beneath the Emberwaste, Vulcaris has crowned himself in living fire, and every cinder-reaver answers his call. Gather ten who can stand the heat, break the Furnace-Warden and the Flame-Speaker, and topple the Molten King."],
   gravelight: ["gravelight", "Lampwarden Sorcha", "Ossian was the first keeper of the lamps. Now he hoards the dark beneath the moor and drinks the light of anyone who comes down. Gather four friends, go below, and put him out for good."],
+  heartglass: ["heartglass", "Cutter Wenna Hale", "We cut the glass for a hundred years and never asked what it was growing around. Now Corundra wakes in the heart of it, and every crystal in the Shardfields hums her song. Take four friends down and silence her."],
   observatory: ["observatory", "Starwatcher Lune", "Astromancer Velia broke the great lens to call the stars down, and she isn’t finished. Climb to the shattered dome and stop her before the sky comes with them."],
 };
 for (const [id, [short, name, text]] of Object.entries(SCOUTS)) {
