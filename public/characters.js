@@ -112,6 +112,7 @@ export const LOOKS = {
   // The Shardfields' people.
   shardbound: { g: "male", outfit: "ranger", hood: false, cloth: "crimson", pauldron: true, held: ["sword", "shield"], attack: "attack1h" },
   "prism-seer": { g: "female", outfit: "ranger", hood: true, cloth: "violet", held: ["wand", "book"], attack: "castInstant", caster: true },
+  "glass-mother": { g: "female", outfit: "ranger", hair: "hair_long", hairColor: "grey", cloth: "crimson", pauldron: true, held: ["staff"], attack: "castInstant", caster: true, scale: 1.7 },
   "lantern-eater": { g: "male", outfit: "ranger", hood: true, cloth: "mist", pauldron: true, held: ["staff"], attack: "castInstant", caster: true, scale: 1.6 },
   "starfall-sentinel": { g: "female", outfit: "ranger", hair: "hair_buns", hairColor: "grey", cloth: "night", pauldron: true, held: ["sword", "shield"], attack: "attack1h" },
   // Dungeon bosses: larger than life.
@@ -186,7 +187,7 @@ export const CREATURES = {
   // Gharrowmaw, the world boss: a towering, scarred beast.
   colossus: { model: "bear", size: 5.5, tint: "#4b3d33", plate: 8 },
   ...Object.fromEntries(
-    ["gatekeeper", "lightbinder", "void-heart", "furnace-warden", "flame-speaker", "molten-king", "cinder-reaver", "ashbound-zealot", "thornweaver", "gloam-warden", "sandreaver", "dune-mystic", "astral-seeker", "starfall-sentinel", "moor-wraith", "lanternless", "lantern-eater", "shardbound", "prism-seer", "forgelord", "briar-queen", "sun-king", "astromancer"].map((k) => [k, { model: k }]),
+    ["gatekeeper", "lightbinder", "void-heart", "furnace-warden", "flame-speaker", "molten-king", "cinder-reaver", "ashbound-zealot", "thornweaver", "gloam-warden", "sandreaver", "dune-mystic", "astral-seeker", "starfall-sentinel", "moor-wraith", "lanternless", "lantern-eater", "glass-mother", "shardbound", "prism-seer", "forgelord", "briar-queen", "sun-king", "astromancer"].map((k) => [k, { model: k }]),
   ),
 };
 const BEASTS = {

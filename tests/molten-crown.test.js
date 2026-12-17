@@ -15,7 +15,7 @@ let n = 0;
 const hero = (w, classId = "warrior") => {
   const a = w.join({ name: `Emberguard${String.fromCharCode(97 + n++)}`, faction: "dawnward", classId }),
     p = w.players.get(a.id);
-  Object.assign(p, { seen: 1000, level: 30, x: crown.door.x, z: crown.door.z + 1 });
+  Object.assign(p, { seen: 1000, level: 35, x: crown.door.x, z: crown.door.z + 1 });
   return { a, p, act: (x, now = 2000) => w.act(a.token, x, now) };
 };
 
@@ -33,7 +33,7 @@ test("every raid has three bosses with real fights, its own Epics, a scout and i
       for (const k of loot) assert.ok(ITEMS[k].rarity === "Epic" && ITEMS[k].raid && ITEMS[k].dungeon === r.id, k);
     });
     assert.equal(QUESTS[NPCS.find((x) => x.dungeon === r.id).quest].boss, r.id);
-    assert.ok(eligible(30).includes(r.id) && !eligible(27).includes(r.id));
+    assert.ok(eligible(35).includes(r.id) && !eligible(32).includes(r.id));
   }
   // Doors and instance spaces never overlap.
   for (const a of DUNGEON_LIST)

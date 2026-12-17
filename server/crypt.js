@@ -107,6 +107,15 @@ export const BOSSES = {
     adds: { at: 0.5, kind: "moor-wraith", name: "Risen mourner", count: 3, yell: "Ossian snuffs the candles: “Rise, and keep the dark with me.”" },
     enrage: { after: 360000, yell: "The last light gutters out around Ossian! (Enraged)" },
   },
+  heartglass: {
+    mechanics: [
+      { type: "circles", name: "Shardfall", first: 4000, every: 7500, radius: 4, delay: 2300, times: 2.2, count: 4 },
+      { type: "nova", name: "Resonance", first: 8000, every: 12500, radius: 8, delay: 2400, times: 2.9 },
+      { type: "channel", name: "Crystallise", first: 11000, every: 16000, castTime: 3300, times: 3.8, heal: 0.06 },
+    ],
+    adds: { at: 0.5, kind: "glassback", name: "Heartglass basilisk", count: 3, yell: "Corundra sings a note that splits the stone: “Wake, my children. Wake and bite.”" },
+    enrage: { after: 390000, yell: "The Heart of the Glass blazes rose-white around Corundra! (Enraged)" },
+  },
   // The Sundered Spire (raid).
   "sundered-spire:0": {
     hpScale: 16,

@@ -10,7 +10,7 @@ import { DUNGEONS, walkableIn } from "../public/dungeon-layout.js";
 const raid = DUNGEONS["sundered-spire"];
 const make = () => new World({}, { combatRandom: () => 0.99 });
 let n = 0;
-const hero = (w, classId = "warrior", level = 30) => {
+const hero = (w, classId = "warrior", level = 35) => {
   const name = `Raider${String.fromCharCode(97 + (n % 26))}${String.fromCharCode(97 + (Math.floor(n / 26) % 26))}`;
   n++;
   const a = w.join({ name, faction: "dawnward", classId }),
@@ -27,7 +27,7 @@ test("the Sundered Spire: three bosses in order, each with a real fight and its 
     assert.ok(spec.mechanics.length >= 2 && spec.adds && spec.enrage);
     const loot = DUNGEON_LOOT[`sundered-spire:${i}`];
     assert.equal(loot.length, 3);
-    for (const k of loot) assert.ok(ITEMS[k].rarity === "Epic" && ITEMS[k].raid && ITEMS[k].level === 30);
+    for (const k of loot) assert.ok(ITEMS[k].rarity === "Epic" && ITEMS[k].raid && ITEMS[k].level === 35);
   });
   // Raid Epics outclass the best dungeon Epics.
   const best = ITEMS[DUNGEON_LOOT.observatory[0]],
@@ -96,8 +96,8 @@ test("each boss is fought on its own; only the final boss clears the raid", () =
 
 test("the Dungeon Finder fills raids: two tanks, two healers and six damage", () => {
   const w = make();
-  assert.ok(eligible(30).includes("sundered-spire"));
-  assert.ok(!eligible(27).includes("sundered-spire"));
+  assert.ok(eligible(35).includes("sundered-spire"));
+  assert.ok(!eligible(32).includes("sundered-spire"));
   const roles = ["tank", "tank", "healer", "healer", "damage", "damage", "damage", "damage", "damage", "damage"],
     classes = { tank: "warrior", healer: "druid", damage: "rogue" },
     team = roles.map((r) => ({ h: hero(w, classes[r]), r }));

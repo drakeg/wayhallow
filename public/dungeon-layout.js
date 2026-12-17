@@ -257,7 +257,7 @@ export const DUNGEONS = {
     bossLevel: 31,
     theme: "astral",
   },
-  // The Wraithmoor: a level-30 dungeon that bridges the Observatory and the raids.
+  // The Wraithmoor: a dungeon for levels 31–33 that bridges the Observatory and the Shardfields (HW-162).
   gravelight: {
     id: "gravelight",
     name: "The Gravelight Catacombs",
@@ -282,9 +282,38 @@ export const DUNGEONS = {
     ],
     boss: { kind: "lantern-eater", name: "Ossian the Lightless", x: -8, z: -86 },
     sanctum: { minX: -24, maxX: 8, minZ: -98, maxZ: -70 },
-    levels: [30, 30],
-    bossLevel: 31,
+    levels: [31, 32],
+    bossLevel: 33,
     theme: "catacomb",
+  },
+  // The Shardfields: the last dungeon before the raids, for levels 33–35 (HW-161).
+  heartglass: {
+    id: "heartglass",
+    name: "The Heartglass Delve",
+    zone: "shard",
+    origin: { x: 16000, z: 0 },
+    door: { x: 100, z: 1600 },
+    entry: { x: 0, z: 2 },
+    exit: { x: 0, z: 4.5 },
+    rooms: [
+      { name: "Cairn stair", minX: -6, maxX: 6, minZ: -6, maxZ: 6 },
+      { name: "Rose seam", minX: -2, maxX: 2, minZ: -18, maxZ: -6 },
+      { name: "Hall of Facets", minX: -14, maxX: 14, minZ: -34, maxZ: -18 },
+      { name: "Glass passage", minX: 6, maxX: 10, minZ: -46, maxZ: -34 },
+      { name: "The Geode", minX: -2, maxX: 22, minZ: -62, maxZ: -46 },
+      { name: "Heartglass stair", minX: 6, maxX: 10, minZ: -70, maxZ: -62 },
+      { name: "The Heart of the Glass", minX: -10, maxX: 26, minZ: -98, maxZ: -70 },
+    ],
+    packs: [
+      [["shardbound", -6, -24], ["shardfang", 6, -25]],
+      [["prism-seer", -8, -30], ["glassback", 4, -29], ["shardbound", 10, -31]],
+      [["glassback", 2, -52], ["prism-seer", 12, -54], ["shardfang", 18, -50]],
+    ],
+    boss: { kind: "glass-mother", name: "Corundra, the Glass Mother", x: 8, z: -86 },
+    sanctum: { minX: -10, maxX: 26, minZ: -98, maxZ: -70 },
+    levels: [33, 34],
+    bossLevel: 35,
+    theme: "crystal",
   },
   // ---------- Raids: ten adventurers, three bosses ----------
   "sundered-spire": {
@@ -311,15 +340,16 @@ export const DUNGEONS = {
     ],
     // Fought in order; the last is the raid's final boss.
     bosses: [
-      { kind: "gatekeeper", name: "Grimward the Gatekeeper", x: 0, z: -28, level: 31 },
-      { kind: "lightbinder", name: "Seraphel the Lightbinder", x: 0, z: -76, level: 31 },
-      { kind: "void-heart", name: "Nythera, Heart of the Void", x: 0, z: -128, level: 32 },
+      { kind: "gatekeeper", name: "Grimward the Gatekeeper", x: 0, z: -28, level: 36 },
+      { kind: "lightbinder", name: "Seraphel the Lightbinder", x: 0, z: -76, level: 36 },
+      { kind: "void-heart", name: "Nythera, Heart of the Void", x: 0, z: -128, level: 37 },
     ],
     boss: { kind: "void-heart", name: "Nythera, Heart of the Void", x: 0, z: -128 },
     sanctum: { minX: -26, maxX: 26, minZ: -142, maxZ: -102 },
-    levels: [30, 30],
-    bossLevel: 32,
-    minLevel: 28,
+    // Tuned for level 35 (HW-162): trash at 35, bosses at 36 and 37.
+    levels: [35, 35],
+    bossLevel: 37,
+    minLevel: 33,
     theme: "astral",
   },
   "molten-crown": {
@@ -346,15 +376,16 @@ export const DUNGEONS = {
     ],
     // Fought in order; the last is the raid's final boss.
     bosses: [
-      { kind: "furnace-warden", name: "Emberjaw the Furnace-Warden", x: 0, z: -30, level: 31 },
-      { kind: "flame-speaker", name: "Cindra the Flame-Speaker", x: 0, z: -78, level: 31 },
-      { kind: "molten-king", name: "Vulcaris, the Molten King", x: 0, z: -132, level: 32 },
+      { kind: "furnace-warden", name: "Emberjaw the Furnace-Warden", x: 0, z: -30, level: 36 },
+      { kind: "flame-speaker", name: "Cindra the Flame-Speaker", x: 0, z: -78, level: 36 },
+      { kind: "molten-king", name: "Vulcaris, the Molten King", x: 0, z: -132, level: 37 },
     ],
     boss: { kind: "molten-king", name: "Vulcaris, the Molten King", x: 0, z: -132 },
     sanctum: { minX: -28, maxX: 28, minZ: -146, maxZ: -104 },
-    levels: [30, 30],
-    bossLevel: 32,
-    minLevel: 28,
+    // Tuned for level 35 (HW-162): trash at 35, bosses at 36 and 37.
+    levels: [35, 35],
+    bossLevel: 37,
+    minLevel: 33,
     theme: "forge",
   },
 };

@@ -1,3 +1,9 @@
+## 0.32.0 — The Heartglass Delve (Sprint 22)
+
+- **A new dungeon, the Heartglass Delve** (HW-161): five players, levels 33–35, beneath the Shardfields east of Brightcairn. Go down the Rose seam, through the Hall of Facets and the Geode, to **Corundra, the Glass Mother**, who rains shards on the floor, rings out a resonance around herself, crystallises one of you to heal, and wakes three Heartglass basilisks at half health. Cutter Wenna Hale waits at the door with the quest. Her three Epics are stronger than the Catacombs' and weaker than the raids'. Rose crystal grows along the walls of the larger rooms.
+- **The raids and the Gravelight Catacombs are retuned for the new cap** (HW-162). Both raids now have level-35 trash and bosses at levels 36 and 37, open at level 33 (was 28), and their Epics are level 35. The Catacombs move up to levels 31–33, a step between the Wraithmoor and the Delve, and their Epics grow with them.
+- A hundred and seventy-three checks, including new tests for the Delve and the retuning.
+
 ## 0.31.0 — Past level 30 (Sprint 21)
 
 - **The level cap is now 35** (HW-159). Each class learns a new ability at level 32, on the new action bar key **G**: the warrior's **Earthsplitter** (strikes every enemy within 7 paces), the warlock's **Soul rend** (a hit, then damage every 2 seconds), the druid's **Moonfall** (a heavy 1.8-second cast) and the rogue's **Fan of blades** (knives at every enemy within 6 paces). Shields (Shield wall, Bone ward, Oakhide, Smoke veil) reach Rank II at level 34, and a fourth talent tier opens at level 35, with two new talents per class.
