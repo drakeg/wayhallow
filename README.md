@@ -60,8 +60,8 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
   | The Heartglass Delve | The Shardfields | 33–35 |
 
 - **Raids** (level 33+, tuned for level 35, up to ten players, three bosses each): **The Sundered Spire** in Starfall Reach and **The Molten Crown** in the Emberwaste. Type `/raid` to turn your group into a raid, or queue in the Dungeon Finder.
-- **World boss:** **Gharrowmaw, the Wandering Colossus**, roams the Outer Ring. Everyone online hears when it wakes, and everyone who helps bring it down earns an Epic.
-- **Professions:** at Wayfarer’s Camp, Herbalist Mira teaches **Herbalism** and **Alchemy**, and Smith Bran Hollis teaches **Mining** and **Blacksmithing**. Every zone has its own herb, and most have an ore; turn on **Herbs & ore** on the map (**M**) to find them. Brew potions and forge Rare gear in Professions (**K**).
+- **World boss:** **Gharrowmaw, the Wandering Colossus**, roams the Outer Ring. It is tuned for a level-35 group. Everyone online hears when it wakes, and everyone who helps bring it down earns an Epic.
+- **Professions:** at Wayfarer’s Camp, Herbalist Mira teaches **Herbalism** and **Alchemy**, and Smith Bran Hollis teaches **Mining** and **Blacksmithing**. Every zone has its own herb, and most have an ore (the Shardfields’ Rosecore makes the best forged gear, at Blacksmithing 95); turn on **Herbs & ore** on the map (**M**) to find them. Brew potions and forge Rare gear in Professions (**K**).
 - **Together:**
   - **groups** of five (`/invite Name`, `/p` for party chat);
   - **guilds** (charter from Registrar Corwin Hale; **J** for the roster, `/g` for guild chat);

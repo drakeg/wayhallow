@@ -1,3 +1,9 @@
+## 0.33.0 — Loose ends of the new cap (Sprint 23)
+
+- **Gharrowmaw is tuned for level 35** (HW-163): the Wandering Colossus is now level 37 (was 32), its stomp hits harder, and its three Epics are level 35, between the Heartglass Delve's and the raids'.
+- **A new ore, Rosecore** (HW-164): rose-veined rock that only the Shardfields hold (Starmetal stays in Starfall Reach and the Wraithmoor). At Blacksmithing 95 and level 34 it forges the **Rosecore warblade** and the **Rosecore carapace**, the best crafted gear in the game.
+- A hundred and seventy-six checks, including new tests for the world boss and Rosecore.
+
 ## 0.32.0 — The Heartglass Delve (Sprint 22)
 
 - **A new dungeon, the Heartglass Delve** (HW-161): five players, levels 33–35, beneath the Shardfields east of Brightcairn. Go down the Rose seam, through the Hall of Facets and the Geode, to **Corundra, the Glass Mother**, who rains shards on the floor, rings out a resonance around herself, crystallises one of you to heal, and wakes three Heartglass basilisks at half health. Cutter Wenna Hale waits at the door with the quest. Her three Epics are stronger than the Catacombs' and weaker than the raids'. Rose crystal grows along the walls of the larger rooms.

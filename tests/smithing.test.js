@@ -68,6 +68,6 @@ test("mining needs the trade; Smith Bran teaches it; ore becomes Rare gear at th
 test("every forge recipe names real ores and a sensible level", () => {
   for (const r of Object.values(SMITH_RECIPES)) {
     for (const o of Object.keys(r.ores)) assert.ok(isOre(o), o);
-    assert.ok(r.level >= 6 && r.level <= 30);
+    assert.ok(r.level >= 6 && r.level <= 35);
   }
 });

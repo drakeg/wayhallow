@@ -10,7 +10,8 @@ export const WORLD_BOSS = {
   id: "world-boss",
   name: "Gharrowmaw, the Wandering Colossus",
   kind: "colossus",
-  level: 32,
+  // Tuned for a group at the level cap of 35 (HW-163; was 32).
+  level: 37,
   hpScale: 60,
   damageScale: 2.4,
   // It wakes this long after the server starts, then again this long after it falls.
@@ -18,7 +19,7 @@ export const WORLD_BOSS = {
   respawn: 45 * 60000,
   walkSpeed: 1.6,
   // Every so often it rears and stomps: anyone inside the ring when it lands is hurt.
-  stomp: { name: "Earthshaker Stomp", radius: 10, delay: 2600, every: 11000, first: 6000, damage: 160 },
+  stomp: { name: "Earthshaker Stomp", radius: 10, delay: 2600, every: 11000, first: 6000, damage: 210 },
   zones: ["ember", "gloam", "dunes", "reach"],
   coins: 220,
 };
