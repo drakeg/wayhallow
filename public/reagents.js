@@ -19,7 +19,8 @@ export const REAGENTS = {
   emberite: { name: "Emberite", type: "ore", zones: ["ember"], leaf: "#3a2c28", bud: "#ff6a2a", glow: "#ff3a00", value: 6 },
   duskiron: { name: "Duskiron", type: "ore", zones: ["gloam"], leaf: "#3c4442", bud: "#7fd6b0", glow: "#2f8a6a", value: 7 },
   sunsteel: { name: "Sunsteel ore", type: "ore", zones: ["dunes"], leaf: "#8a7a5a", bud: "#ffe48a", glow: "#e0a020", value: 8 },
-  starmetal: { name: "Starmetal", type: "ore", zones: ["reach", "moor", "shard"], leaf: "#4c4866", bud: "#d8ccff", glow: "#8f7aff", value: 9 },
+  starmetal: { name: "Starmetal", type: "ore", zones: ["reach", "moor"], leaf: "#4c4866", bud: "#d8ccff", glow: "#8f7aff", value: 9 },
+  rosecore: { name: "Rosecore", type: "ore", zones: ["shard"], leaf: "#6a3e46", bud: "#ff9ab8", glow: "#ff4a80", value: 11 },
 };
 export const REAGENT_IDS = Object.keys(REAGENTS);
 // How many herb patches grow out in each zone (the Stillwood keeps its own 32 Starleaf patches).

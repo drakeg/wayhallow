@@ -399,10 +399,10 @@ for (const [spec, names] of Object.entries(RAID_NAMES)) {
 }
 DUNGEON_LOOT["sundered-spire"] = DUNGEON_LOOT["sundered-spire:2"];
 DUNGEON_LOOT["molten-crown"] = DUNGEON_LOOT["molten-crown:2"];
-// Gharrowmaw, the world boss that roams the Outer Ring, carries Epics of its own.
+// Gharrowmaw, the world boss that roams the Outer Ring, carries Epics of its own, tuned for level 35 (HW-163).
 DUNGEON_LOOT["world-boss"] = ["Colossus-bone maul", "Hide of the Wanderer", "Gharrowmaw’s tusk"].map((name, i) => {
   const key = slug(name),
-    level = 30,
+    level = 35,
     boost = 1.8,
     slot = ["weapon", "chest", "charm"][i];
   GEAR[key] =
@@ -492,6 +492,8 @@ const SMITH_TIERS = [
   { ore: "duskiron", level: 24, skill: 55, extra: ["emberite", 2], names: ["Duskiron sabre", "Duskiron mail"] },
   { ore: "sunsteel", level: 27, skill: 70, extra: ["duskiron", 2], names: ["Sunsteel glaive", "Sunsteel cuirass"] },
   { ore: "starmetal", level: 30, skill: 85, extra: ["sunsteel", 2], names: ["Starmetal greatsword", "Starmetal aegis"] },
+  // The Shardfields (HW-164): the last tier, for the level cap.
+  { ore: "rosecore", level: 34, skill: 95, extra: ["starmetal", 2], names: ["Rosecore warblade", "Rosecore carapace"] },
 ];
 export const SMITH_RECIPES = {};
 for (const t of SMITH_TIERS)
