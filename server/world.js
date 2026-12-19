@@ -14,6 +14,8 @@ import {
   ABILITIES,
   abilityFor,
   addExperience,
+  refreshDailies,
+  questDay,
 } from "./content.js";
 import { commerce, PRICES, RECIPES } from "./commerce.js";
 import { createHerbs, respawnHerbs, HERB_RESPAWN } from "./resources.js";
@@ -32,6 +34,7 @@ import { TITLES } from "../public/achievements.js";
 import { WorldBoss, WORLD_BOSS } from "./worldboss.js";
 import { REAGENTS, POUCH_LIMIT } from "../public/reagents.js";
 import { TALENTS } from "../public/talents.js";
+const WHO_LIMIT = 40;
 const talentResetCost = (p) => 5 * (p.level ?? 1);
 import {
   MELEE_RANGE,
@@ -219,6 +222,31 @@ export class World {
     p.messages.push({ id: ++this.sequence, from: "", channel: "system", text, time: now });
     if (p.messages.length > 80) p.messages.shift();
   }
+  // /who: the adventurers of your faction online now (HW-167).
+  who(p, now) {
+    const list = [...this.players.values()]
+      .filter((q) => q.faction === p.faction && now - q.seen < 15000)
+      .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
+    const shown = list.slice(0, WHO_LIMIT);
+    this.system(p, `${list.length} ${list.length === 1 ? "adventurer" : "adventurers"} of your faction online:`, now);
+    for (const q of shown) this.system(p, `${q.name} · level ${q.level} ${CLASSES[q.classId]?.name ?? ""} · ${this.zoneName(q)}`, now);
+    if (list.length > shown.length) this.system(p, `…and ${list.length - shown.length} more.`, now);
+    return { players: shown.map((q) => ({ name: q.name, level: q.level, classId: q.classId, zone: this.zoneName(q) })), total: list.length };
+  }
+  // /roll [max]: the server rolls, and your group (or those near you, alone) sees it (HW-166).
+  rollDice(p, a, now, fail) {
+    const max = a.max === undefined ? 100 : a.max;
+    fail(!Number.isInteger(max) || max < 2 || max > 1000000, "Roll between 2 and 1,000,000.");
+    fail(now - (p.lastRoll ?? -Infinity) < 1500, "Please wait a moment before rolling again.", 429);
+    p.lastRoll = now;
+    const result = 1 + Math.floor(this.random() * max),
+      text = `${p.name} rolls ${result} (1–${max}).`,
+      recipients = this.parties.of(p)
+        ? this.parties.members(p).filter((q) => now - q.seen < 15000)
+        : [...this.players.values()].filter((q) => q.faction === p.faction && now - q.seen < 15000 && zoneOf(q) === zoneOf(p) && distance(q, p) <= 18);
+    for (const q of new Set([p, ...recipients])) this.system(q, text, now);
+    return { result, max };
+  }
   // Damage from encounter mechanics (Ashfall, Soul Drain) rather than melee swings.
   // A damage shield soaks up hits before health does.
   absorb(p, damage, now, source) {
@@ -344,6 +372,7 @@ export class World {
     const p = this.authenticate(token);
     const returning = now - p.seen >= 15000;
     p.seen = now;
+    refreshDailies(p, now);
     if (returning) this.guilds.cameOnline(p, now);
     if (p.instance && !this.crypts.instances.has(p.instance)) {
       // The dungeon copy reset while they were away.
@@ -450,6 +479,7 @@ export class World {
     const p = this.authenticate(token);
     reject(!a || typeof a !== "object" || Array.isArray(a), "Invalid action.");
     p.seen = now;
+    refreshDailies(p, now);
     reject(
       p.dead && !["chat", "leave", "release"].includes(a.type),
       "You are dead. Release your spirit to return to the nearest graveyard.",
@@ -479,6 +509,8 @@ export class World {
     if (a.type === "mail") return this.mail.act(p, a, now, reject);
     if (a.type === "trade") return this.trades.act(p, a, now, reject);
     if (a.type === "title") return chooseTitle(p, a, reject);
+    if (a.type === "who") return this.who(p, now);
+    if (a.type === "roll") return this.rollDice(p, a, now, reject);
     if (a.type === "guild") return this.guilds.act(p, a, now, reject);
     if (a.type === "release") {
       reject(!p.dead, "You are not dead.");
@@ -636,8 +668,13 @@ export class World {
           p.materials.starleaf -= 4;
         }
         progress.status = "complete";
+        if (quest.daily) {
+          progress.day = questDay(now);
+          tally(p, quest.id === "cairn-watch" ? "cairnWatch" : "dailies");
+        }
         p.coins += quest.reward;
-        addExperience(p, quest.xp ?? 60, this.levelCap);
+        const spare = addExperience(p, quest.xp ?? 60, this.levelCap);
+        if (spare) this.system(p, `At the level cap, your experience becomes ${spare} gold.`, now);
       } else throw new GameError("Choose accept or complete.");
       return;
     }
@@ -878,8 +915,9 @@ export class World {
         // Groups split kill experience, with a bonus for grouping.
         xp = Math.round((killExperience(e.level ?? 1, q.level) * (e.boss ? 8 : 1) * (share > 1 ? 1.25 : 1)) / share);
       q.kills++;
-      addExperience(q, xp, this.levelCap);
-      if (xp) this.event("xp", { to: q.id, amount: xp, name: e.name, x: e.x, z: e.z, zone: zoneOf(e) }, now);
+      const capped = this.levelCap >= MAX_LEVEL && q.level >= this.levelCap,
+        gold = addExperience(q, xp, this.levelCap);
+      if (xp) this.event("xp", { to: q.id, amount: xp, name: e.name, x: e.x, z: e.z, zone: zoneOf(e), ...(capped && { capped, gold }) }, now);
       const items = e.boss
         ? [{ id: randomUUID(), template: ((list) => list[Math.floor(this.random() * list.length)])(DUNGEON_LOOT[e.spec] ?? DUNGEON_LOOT[dungeonOf(e.instance)?.id] ?? DUNGEON_LOOT["hollow-crypt"]) }]
         : e.summoned
@@ -940,8 +978,8 @@ export class World {
           if (!q || q.instance !== inst.id) continue;
           const bonus = FINDER.bonus(inst.dungeon.bossLevel);
           q.coins = (q.coins ?? 0) + bonus.coins;
-          addExperience(q, bonus.xp, this.levelCap);
-          this.system(q, `Dungeon Finder satchel: ${bonus.coins} gold and ${bonus.xp} experience.`, now);
+          const spare = addExperience(q, bonus.xp, this.levelCap);
+          this.system(q, spare ? `Dungeon Finder satchel: ${bonus.coins} gold, and ${spare} more for experience you can't use at the cap.` : `Dungeon Finder satchel: ${bonus.coins} gold and ${bonus.xp} experience.`, now);
         }
       }
       if (inst) {
@@ -1073,8 +1111,9 @@ export class World {
       p.explored.push(place);
       if (place === "The Stillwood" || place === "Wayfarer’s Camp") continue;
       const xp = 25 + p.level * 15;
-      addExperience(p, xp, this.levelCap);
-      this.system(p, `Discovered: ${place} (+${xp} experience)`, now);
+      const capped = this.levelCap >= MAX_LEVEL && p.level >= this.levelCap,
+        gold = addExperience(p, xp, this.levelCap);
+      this.system(p, capped ? `Discovered: ${place}${gold ? ` (+${gold} gold)` : ""}` : `Discovered: ${place} (+${xp} experience)`, now);
     }
   }
   knownStop(p, s) {

@@ -509,7 +509,17 @@ export const abilityFor = (p, ability) => withTalents(ranked(ability, p.level ??
 for (const item of Object.values(ITEMS))
   if (item.slot && item.slot !== "consumable" && item.level === undefined)
     item.level = item.rarity === "Epic" ? 6 : item.rarity === "Rare" ? 3 : 1;
+// At the true level cap, experience that would be wasted becomes gold instead (HW-168).
+// The free edition's cap of 10 doesn't convert: it's a stopping point, not the end of the road.
+export const XP_PER_GOLD = 100;
 export function addExperience(p, amount, cap = MAX_LEVEL) {
+  if (cap >= MAX_LEVEL && p.level >= cap) {
+    const gold = Math.floor(((p.xpSpare ?? 0) + amount) / XP_PER_GOLD);
+    p.xpSpare = ((p.xpSpare ?? 0) + amount) % XP_PER_GOLD;
+    p.coins = (p.coins ?? 0) + gold;
+    p.xp = 0;
+    return gold;
+  }
   p.xp += amount;
   while (p.level < cap && p.xp >= p.level * 100) {
     p.xp -= p.level * 100;
@@ -518,4 +528,12 @@ export function addExperience(p, amount, cap = MAX_LEVEL) {
     p.power = 100;
   }
   if (p.level >= cap) p.xp = 0;
+  return 0;
+}
+// A daily quest finished on an earlier day is offered again (HW-169).
+export const questDay = (now) => new Date(now).toDateString();
+export function refreshDailies(p, now) {
+  for (const [id, q] of Object.entries(QUESTS))
+    if (q.daily && p.quests[id]?.status === "complete" && p.quests[id].day !== questDay(now))
+      p.quests[id] = { status: "offered", progress: 0 };
 }

@@ -226,6 +226,10 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
         float(`+${e.amount}`, e.x, gy + 2.6, e.z, "heal");
       else if (e.kind === "evade") {
         float("Evade", e.x, gy + 2.4, e.z, "miss");
+      } else if (e.kind === "xp" && e.to === me && e.capped) {
+        // At the level cap experience turns into gold, a little at a time.
+        if (e.gold) float(`+${e.gold} gold`, state.self.x, height(state.self.x, state.self.z) + 3, state.self.z, "xp");
+        systemChat(`${e.name} dies.${e.gold ? ` Your spare experience becomes ${e.gold} gold.` : ""}`, "xp");
       } else if (e.kind === "xp" && e.to === me) {
         float(`+${e.amount} XP`, state.self.x, height(state.self.x, state.self.z) + 3, state.self.z, "xp");
         systemChat(`${e.name} dies. You gain ${e.amount} experience.`, "xp");

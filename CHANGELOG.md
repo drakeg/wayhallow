@@ -1,3 +1,12 @@
+## 0.34.0 — Life at the level cap (Sprint 24)
+
+- **Daily quests** (HW-169, HW-171): two new folk in Brightcairn have work you can do once a day at level 35. Watch-warden Ebba Lusk's **Cairn’s Watch** asks for ten Shardfields creatures; Cutter Aldo Penn's **Cut Back the Glass** asks you to bring down Corundra in the Heartglass Delve. Each is offered again the next day (by the host computer's date).
+- **Experience becomes gold at the cap** (HW-168): at level 35, experience from creatures, quests, discoveries and the Dungeon Finder turns into gold, 1 gold for every 100 experience, with the remainder carried over. The free edition's cap of 10 is unchanged.
+- **`/who` and `/roll`** (HW-167, HW-166): `/who` lists the adventurers of your faction who are online, with level, class and where they are. `/roll` rolls 1–100 (or `/roll 20` for 1–20); the server rolls, and your group sees it, or the people near you when you're alone.
+- **Three new achievements** (HW-165): *Shard-Tempered* (reach level 35, title “the Tempered”), *Every Root and Branch* (a talent at all four tiers) and *Friend of the Cairn* (Brightcairn's four quests and a day of the Watch).
+- **Fix** (HW-170): Brightcairn's caravan master had no name. She is Sella Brack.
+- A hundred and eighty-four checks, including new tests for the dailies, the cap's gold, `/who`, `/roll` and the achievements.
+
 ## 0.33.0 — Loose ends of the new cap (Sprint 23)
 
 - **Gharrowmaw is tuned for level 35** (HW-163): the Wandering Colossus is now level 37 (was 32), its stomp hits harder, and its three Epics are level 35, between the Heartglass Delve's and the raids'.

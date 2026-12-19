@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 21](docs/agile/sprints/sprint-21.md)
+## Current sprint: [Sprint 24](docs/agile/sprints/sprint-24.md)
 
-HW-158 Past level 30 (split into HW-159 Level cap 35, abilities and talents · HW-160 The Shardfields)
+Life at the level cap: HW-165 to HW-171
 
 ## Priorities (updated 2026-12-10)
 
@@ -22,8 +22,15 @@ HW-158 Past level 30 (split into HW-159 Level cap 35, abilities and talents · H
 | HW-100 | Story | **A hosted server you can leave running**, updated from each release, with HTTPS. *Decided 2026-11-14: start with a small cloud server (about $5–12 a month). Still to settle when it's planned: a domain name, who it's for (invite-only or open), and the budget.* | Server & Hosting | 8 | Backlog (later) |
 | HW-161 | Story | **A dungeon for levels 33–35** in the Shardfields, so the new levels end in a group fight | Dungeons & Raids | 5 | Done (Sprint 22) |
 | HW-162 | Chore | **Retune the raids and the Catacombs for level 35:** they were built for level 30, so a level-35 group will find them easier | Dungeons & Raids | 3 | Done (Sprint 22) |
-| HW-163 | Chore | **Retune Gharrowmaw for level 35:** the world boss was level 32 with level-30 Epics | Dungeons & Raids | 2 | In review (Sprint 23) |
-| HW-164 | Story | **Rosecore**, a Shardfields ore, and a level-34 Blacksmithing tier, so crafting reaches the new cap | Professions | 3 | In review (Sprint 23) |
+| HW-163 | Chore | **Retune Gharrowmaw for level 35:** the world boss was level 32 with level-30 Epics | Dungeons & Raids | 2 | Done (Sprint 23) |
+| HW-164 | Story | **Rosecore**, a Shardfields ore, and a level-34 Blacksmithing tier, so crafting reaches the new cap | Professions | 3 | Done (Sprint 23) |
+| HW-165 | Story | **Achievements for the cap:** level 35 (with a title), all four talent tiers, Friend of the Cairn | Achievements | 1 | In review (Sprint 24) |
+| HW-166 | Story | **`/roll`:** server-rolled dice shown to your group | Social | 2 | In review (Sprint 24) |
+| HW-167 | Story | **`/who`:** your faction's adventurers online | Social | 2 | In review (Sprint 24) |
+| HW-168 | Story | **Experience becomes gold at the cap** (1 gold per 100) | Gameplay | 2 | In review (Sprint 24) |
+| HW-169 | Story | **The Cairn’s Watch:** a daily quest in Brightcairn at level 35 | World | 3 | In review (Sprint 24) |
+| HW-170 | Bug | Brightcairn's caravan master had no name | World | 1 | In review (Sprint 24) |
+| HW-171 | Story | **Cut Back the Glass:** a daily Heartglass Delve quest | Dungeons & Raids | 2 | In review (Sprint 24) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)
