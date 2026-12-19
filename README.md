@@ -27,7 +27,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 ## The game
 
 - **Accounts and characters:** make an account with a username and password, then up to twelve characters, each a **Warrior**, **Rogue**, **Warlock** or **Druid** of the **Dawnward** or the **Mossbound**. Each class has its own abilities, a spellbook (**P**), talents at levels 10, 20, 30 and 35, Rank II abilities from level 22, and a new ability at level 32.
-- **The world:** about 4 km across. The Stillwood (levels 1–6) is in the middle, with four zones around it the Outer Ring (levels 20–30) beyond, and the Shardfields (levels 31–35) against the south wall. Every zone has a town with a provisioner, a quest giver and a graveyard. Get around on foot, by **riding** (from level 10), on **caravans** between towns, or with your **waystone** (**H**).
+- **The world:** about 4 km across. The Stillwood (levels 1–6) is in the middle, with four zones around it, the Outer Ring (levels 20–30) beyond, and the Shardfields (levels 31–35) against the south wall. Every zone has a town with a provisioner, a quest giver and a graveyard. Get around on foot, by **riding** (from level 10), on **caravans** between towns, or with your **waystone** (**H**).
 
   | Zone | Levels | Town |
   |---|---|---|
@@ -67,9 +67,11 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
   - **guilds** (charter from Registrar Corwin Hale; **J** for the roster, `/g` for guild chat);
   - **mail** at any provisioner's mailbox;
   - **face-to-face trading** (right-click a player, or `/trade Name`);
-  - **chat** that only your own faction can read.
+  - **chat** that only your own faction can read;
+  - `/who` lists your faction's adventurers online, and `/roll` (or `/roll 6`) rolls dice for your group.
 - **Sound:** music written by the game as you play, with its own mood in every zone and a drumbeat that rises in combat, plus ambient sound and effects. Set the volumes in the game menu (**Esc**).
-- **Achievements (Y):** 25 goals across the whole game. Ten of them unlock a **title** for your nameplate.
+- **At the level cap:** experience you can no longer use turns into gold, and Brightcairn has two **daily quests** that can be done once a day: the Cairn’s Watch (ten Shardfields creatures) and Cut Back the Glass (Corundra in the Heartglass Delve).
+- **Achievements (Y):** 28 goals across the whole game. Eleven of them unlock a **title** for your nameplate.
 
 ## Controls
 

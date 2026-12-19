@@ -248,6 +248,10 @@ const FOLK = [
     "Glassback basilisks bask on the mesa tops, and their hides turn arrows. Hunt eight of them.", "glassback-hunt"],
   ["brightcairn", "brightcairn-sergeant", "Sergeant Tova Reed", "Wall sergeant", "npc-captain", -5.5, 12.5,
     "The Shardbound raid our caravans for the crystal they carry. Break eight of them, and the road south stays open.", "shardbound-raiders"],
+  ["brightcairn", "brightcairn-watch", "Watch-warden Ebba Lusk", "Keeper of the daily watch", "npc-town-f", 12, -6,
+    "The crystal never stops growing, so the watch never stops either. Once a day, cut down ten of the Shardfields’ creatures and report back. The Cairn pays well for steady hands.", "cairn-watch"],
+  ["brightcairn", "brightcairn-delver", "Cutter Aldo Penn", "Delve-cutter", "npc-town", -12, 8,
+    "Corundra grows her glass back every night. Bring her down once a day and the seam stays safe to cut. Take friends: she doesn’t fall to one blade.", "glass-mother-daily"],
 ];
 export const WORLD_FOLK = FOLK.map(([townId, id, name, role, look, dx, dz, text, quest]) => {
   const t = town(townId);
@@ -308,6 +312,9 @@ export const WORLD_QUESTS = {
   "prism-shards": { name: "Stolen Light", npc: "brightcairn-cutter", required: 6, reward: 600, xp: 5200, objective: "Recover bound shards from Prism seers", area: "The Shardfields · the mesa tops", collect: { kinds: ["prism-seer"], chance: 0.6, item: "Bound prism shard" } },
   "glassback-hunt": { name: "Hides Like Glass", npc: "brightcairn-hunter", required: 8, reward: 620, xp: 5400, objective: "Defeat Glassback basilisks", area: "The Shardfields · the mesas", requires: "shard-wilds", kill: { kind: "glassback" } },
   "shardbound-raiders": { name: "Keep the Road Open", npc: "brightcairn-sergeant", required: 8, reward: 640, xp: 5600, objective: "Defeat Shardbound marauders", area: "The Shardfields · near the road", requires: "prism-shards", kill: { kind: "shardbound" } },
+  // A daily quest for the level cap: it can be done again each day (server's local date).
+  "cairn-watch": { name: "The Cairn’s Watch", npc: "brightcairn-watch", required: 10, reward: 450, xp: 6000, objective: "Defeat creatures of the Shardfields (daily)", area: "The Shardfields · south · resets each day", kill: { zone: "shard" }, minLevel: 35, daily: true },
+  "glass-mother-daily": { name: "Cut Back the Glass", npc: "brightcairn-delver", required: 1, reward: 600, xp: 9000, objective: "Defeat Corundra, the Glass Mother, in the Heartglass Delve (daily)", area: "The Heartglass Delve · east of Brightcairn · resets each day", boss: "heartglass", minLevel: 35, daily: true },
   "voidmaw-hunt": { name: "Cracks in the Sky", npc: "starfall-sentinel", required: 8, reward: 500, xp: 4000, objective: "Defeat Voidmaws", area: "Starfall Reach", requires: "starstone-shards", kill: { kind: "voidmaw" } },
 };
 
@@ -326,7 +333,7 @@ export const TRAVEL_FOLK = [
     text: "Our foxes are bred for hot ground. I’ll teach you to ride, if you haven’t learned yet." },
   ...["harrowford", "reedwatch", "hollowfrost", "cragmoor", "cinderhold", "duskhollow", "sunmere", "starfall", "lanternwatch", "brightcairn"].map((id, i) => ({
     id: `${id}-caravan`,
-    name: ["Mabel Thorne", "Gil Pike", "Runa Ashby", "Corin Vale", "Dag Emberly", "Wyn Mallow", "Farah Dunes", "Orrin Skye", "Hettie Graves"][i],
+    name: ["Mabel Thorne", "Gil Pike", "Runa Ashby", "Corin Vale", "Dag Emberly", "Wyn Mallow", "Farah Dunes", "Orrin Skye", "Hettie Graves", "Sella Brack"][i],
     role: "Caravan master",
     place: id,
     dx: 1,

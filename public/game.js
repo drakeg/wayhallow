@@ -1023,7 +1023,9 @@ function showConversation(data) {
         : data.progress.status === "ready"
           ? "Complete quest"
           : data.progress.status === "complete"
-            ? "Already completed"
+            ? data.quest.daily
+              ? "Done for today · back tomorrow"
+              : "Already completed"
             : "Quest in progress";
     $("quest-action").disabled = !["offered", "ready"].includes(
       data.progress.status,
@@ -1605,7 +1607,7 @@ $("channel").onchange = () => {
       ? "Private · An online adventurer of your faction only"
       : "Same faction only · Nearby reaches 18 paces";
 };
-// MMO slash commands: /invite, /leave, /kick, /promote, /p, /w, /s.
+// Slash commands: /invite, /leave, /kick, /promote, /p, /w, /s, /who, /roll.
 async function slashCommand(text) {
   const [cmd, ...rest] = text.slice(1).trim().split(/\s+/),
     arg = rest.join(" "),
@@ -1615,6 +1617,11 @@ async function slashCommand(text) {
   if (["kick", "uninvite"].includes(c)) return partyAction({ op: "kick", name: arg });
   if (["raid", "convertraid", "makeraid"].includes(c)) return partyAction({ op: "raid" });
   if (c === "trade") return tradeUi.request(arg);
+  if (c === "who") return api("/api/actions", { type: "who" }).catch((e) => uiError(e.message));
+  if (["roll", "random", "rnd"].includes(c)) {
+    const max = arg ? Number(arg) : undefined;
+    return api("/api/actions", { type: "roll", ...(max !== undefined && { max }) }).catch((e) => uiError(e.message));
+  }
   if (["promote", "pl"].includes(c)) return partyAction({ op: "promote", name: arg });
   const send = (channel, body, to) =>
     api("/api/actions", { type: "chat", channel, text: body, to }).catch((e) => uiError(e.message));
@@ -1629,7 +1636,7 @@ async function slashCommand(text) {
   if (["s", "say"].includes(c)) return send("nearby", arg);
   if (["f", "faction"].includes(c)) return send("faction", arg);
   if (["w", "whisper", "tell", "t"].includes(c)) return send("whisper", rest.slice(1).join(" "), rest[0]);
-  uiError(`Unknown command /${cmd}. Try /invite, /trade, /leave, /p, /g, /o, /ginvite, /w or /s.`);
+  uiError(`Unknown command /${cmd}. Try /invite, /trade, /leave, /p, /g, /o, /ginvite, /w, /s, /who or /roll.`);
 }
 $("chat-form").onsubmit = async (e) => {
   e.preventDefault();
