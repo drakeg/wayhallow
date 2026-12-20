@@ -237,6 +237,8 @@ const FOLK = [
     "Barrow hounds dig at the old graves and drag out what they find. Hunt eight of them.", "barrow-hounds"],
   ["lanternwatch", "lanternwatch-sexton", "Sexton Maud Avery", "Gravekeeper", "npc-town-f", -5.5, 12.5,
     "The peat shamblers rise wherever the bog takes a body. Lay eight of them to rest, and mind the deep pools.", "shambler-rest"],
+  ["lanternwatch", "lanternwatch-lamplighter", "Lamplighter Bess Carrow", "Keeper of the nightly lamps", "npc-town-f", -12, 8,
+    "Every night the dead creep closer to the lamps. Once a day, thin them out on the moor: ten of them, and I can keep the wicks burning.", "lamps-lit"],
   ["lanternwatch", "lanternwatch-courier", "Pip Hartley", "Lamp-runner", "npc-town", 12, -6,
     "Brightcairn, away south past the Dunes, sends for oil and candles every season and never says why. Take them this crate, and see what they’re fighting.", "crate-brightcairn"],
   // Brightcairn — the Shardfields (levels 31–35).
@@ -252,6 +254,10 @@ const FOLK = [
     "The crystal never stops growing, so the watch never stops either. Once a day, cut down ten of the Shardfields’ creatures and report back. The Cairn pays well for steady hands.", "cairn-watch"],
   ["brightcairn", "brightcairn-delver", "Cutter Aldo Penn", "Delve-cutter", "npc-town", -12, 8,
     "Corundra grows her glass back every night. Bring her down once a day and the seam stays safe to cut. Take friends: she doesn’t fall to one blade.", "glass-mother-daily"],
+  ["brightcairn", "brightcairn-raidwarden", "Raid-warden Hollis Crane", "Keeper of the weekly tithe", "npc-captain", 9, 8,
+    "The Molten Crown wakes again every week, and every week the Cairn pays for it to sleep. Gather a raid, bring its king down, and the tithe is yours.", "crown-tithe"],
+  ["brightcairn", "brightcairn-spirescout", "Spire-scout Neve Holt", "Watcher of the Spire", "npc-town-f", -3, -10,
+    "The Sundered Spire rebuilds itself stone by stone. Once a week, climb it with a full company and break whatever sits at the top.", "spire-due"],
 ];
 export const WORLD_FOLK = FOLK.map(([townId, id, name, role, look, dx, dz, text, quest]) => {
   const t = town(townId);
@@ -315,6 +321,10 @@ export const WORLD_QUESTS = {
   // A daily quest for the level cap: it can be done again each day (server's local date).
   "cairn-watch": { name: "The Cairn’s Watch", npc: "brightcairn-watch", required: 10, reward: 450, xp: 6000, objective: "Defeat creatures of the Shardfields (daily)", area: "The Shardfields · south · resets each day", kill: { zone: "shard" }, minLevel: 35, daily: true },
   "glass-mother-daily": { name: "Cut Back the Glass", npc: "brightcairn-delver", required: 1, reward: 600, xp: 9000, objective: "Defeat Corundra, the Glass Mother, in the Heartglass Delve (daily)", area: "The Heartglass Delve · east of Brightcairn · resets each day", boss: "heartglass", minLevel: 35, daily: true },
+  // Sprint 25: a Wraithmoor daily, and weekly raid quests that reset each Monday (HW-176, HW-177).
+  "lamps-lit": { name: "Keep the Lamps Lit", npc: "lanternwatch-lamplighter", required: 10, reward: 380, xp: 5000, objective: "Defeat creatures of the Wraithmoor (daily)", area: "The Wraithmoor · north · resets each day", kill: { zone: "moor" }, minLevel: 35, daily: true },
+  "crown-tithe": { name: "The Crown’s Tithe", npc: "brightcairn-raidwarden", required: 1, reward: 1500, xp: 15000, objective: "Defeat the final boss of the Molten Crown (weekly)", area: "The Molten Crown · raid · resets each Monday", boss: "molten-crown", minLevel: 35, weekly: true },
+  "spire-due": { name: "The Spire’s Due", npc: "brightcairn-spirescout", required: 1, reward: 1400, xp: 14000, objective: "Defeat the final boss of the Sundered Spire (weekly)", area: "The Sundered Spire · raid · resets each Monday", boss: "sundered-spire", minLevel: 35, weekly: true },
   "voidmaw-hunt": { name: "Cracks in the Sky", npc: "starfall-sentinel", required: 8, reward: 500, xp: 4000, objective: "Defeat Voidmaws", area: "Starfall Reach", requires: "starstone-shards", kill: { kind: "voidmaw" } },
 };
 

@@ -1,3 +1,16 @@
+## 0.35.0 — Friends, foes and the weekly raid (Sprint 25)
+
+- **Weekly raid quests** (HW-177): two new folk in Brightcairn pay out once a week at level 35. Raid-warden Hollis Crane's **Crown’s Tithe** asks for the Molten Crown's final boss (1,500 gold); Spire-scout Neve Holt's **Spire’s Due** asks for the Sundered Spire's (1,400 gold). Both reset at midnight going into Monday, by the host computer's clock.
+- **A Wraithmoor daily** (HW-176): Lamplighter Bess Carrow in Lanternwatch offers **Keep the Lamps Lit** once a day at level 35: ten creatures of the moor for 380 gold.
+- **`/ignore` and `/unignore`** (HW-172): hide someone's chat, whispers and rolls. `/ignore` on its own lists who you're ignoring (up to 50).
+- **`/afk` and `/dnd`** (HW-173): mark yourself away or busy, with an optional message. Whispers still arrive, and the sender is told you're away. `/who` shows `<Away>` or `<Busy>`. Away ends when you move or speak; busy stays until you type `/dnd` again.
+- **`/r`** (HW-174): reply to whoever whispered you last.
+- **`/played`** (HW-175): your time in the world, in total and at your current level.
+- **`/help`** (HW-179): every slash command in one list; an unknown command now points to it.
+- **A new achievement** (HW-178): *Steady Hands*, for ten daily or weekly quests.
+- **Fix** (HW-180): experience saved up toward the next gold at the cap was lost when the server restarted. It's kept now, along with ignore lists and time played.
+- A hundred and ninety-three checks, including new tests for every item above.
+
 ## 0.34.0 — Life at the level cap (Sprint 24)
 
 - **Daily quests** (HW-169, HW-171): two new folk in Brightcairn have work you can do once a day at level 35. Watch-warden Ebba Lusk's **Cairn’s Watch** asks for ten Shardfields creatures; Cutter Aldo Penn's **Cut Back the Glass** asks you to bring down Corundra in the Heartglass Delve. Each is offered again the next day (by the host computer's date).

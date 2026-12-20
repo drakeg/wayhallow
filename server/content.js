@@ -524,6 +524,7 @@ export function addExperience(p, amount, cap = MAX_LEVEL) {
   while (p.level < cap && p.xp >= p.level * 100) {
     p.xp -= p.level * 100;
     p.level++;
+    p.levelPlayed = 0;
     p.hp = stats(p).maxHp;
     p.power = 100;
   }
@@ -532,8 +533,16 @@ export function addExperience(p, amount, cap = MAX_LEVEL) {
 }
 // A daily quest finished on an earlier day is offered again (HW-169).
 export const questDay = (now) => new Date(now).toDateString();
+// Weekly quests reset at midnight going into Monday, host computer's local time (HW-177).
+export function questWeek(now) {
+  const d = new Date(now);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return `week of ${d.toDateString()}`;
+}
+export const questPeriod = (q, now) => (q.weekly ? questWeek(now) : questDay(now));
 export function refreshDailies(p, now) {
   for (const [id, q] of Object.entries(QUESTS))
-    if (q.daily && p.quests[id]?.status === "complete" && p.quests[id].day !== questDay(now))
+    if ((q.daily || q.weekly) && p.quests[id]?.status === "complete" && p.quests[id].day !== questPeriod(q, now))
       p.quests[id] = { status: "offered", progress: 0 };
 }

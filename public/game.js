@@ -453,6 +453,7 @@ function notice(text) {
 }
 // Failed actions appear as red text near the top of the screen.
 const uiError = (text) => combatUi.error(text);
+const localSystem = (text) => combatUi.systemChat(text, "system");
 function npcModel(n) {
   const g = avatar(
     { ...n, faction: n.id === "warden" ? "dawnward" : "mossbound" },
@@ -1025,7 +1026,9 @@ function showConversation(data) {
           : data.progress.status === "complete"
             ? data.quest.daily
               ? "Done for today · back tomorrow"
-              : "Already completed"
+              : data.quest.weekly
+                ? "Done this week · back on Monday"
+                : "Already completed"
             : "Quest in progress";
     $("quest-action").disabled = !["offered", "ready"].includes(
       data.progress.status,
@@ -1607,7 +1610,17 @@ $("channel").onchange = () => {
       ? "Private · An online adventurer of your faction only"
       : "Same faction only · Nearby reaches 18 paces";
 };
-// Slash commands: /invite, /leave, /kick, /promote, /p, /w, /s, /who, /roll.
+// Slash commands (HW-179 lists them all in /help).
+const SLASH_HELP = [
+  "/s message · say to those nearby   /f message · your faction",
+  "/w name message · whisper   /r message · reply to the last whisper",
+  "/p, /g, /o message · group, guild and officer chat",
+  "/invite name, /kick name, /promote name, /leave, /raid · your group",
+  "/ginvite, /gkick, /gpromote, /gdemote, /gleader, /gquit, /gmotd, /groster · your guild",
+  "/trade name · trade   /who · who’s online   /roll [max] · roll dice",
+  "/ignore [name], /unignore name · hide someone’s chat   /afk, /dnd [message] · away or busy",
+  "/played · time played   /help · this list",
+];
 async function slashCommand(text) {
   const [cmd, ...rest] = text.slice(1).trim().split(/\s+/),
     arg = rest.join(" "),
@@ -1623,6 +1636,13 @@ async function slashCommand(text) {
     return api("/api/actions", { type: "roll", ...(max !== undefined && { max }) }).catch((e) => uiError(e.message));
   }
   if (["promote", "pl"].includes(c)) return partyAction({ op: "promote", name: arg });
+  const act = (a) => api("/api/actions", a).catch((e) => uiError(e.message));
+  if (c === "ignore") return act({ type: "ignore", name: arg });
+  if (["unignore", "delignore"].includes(c)) return act({ type: "ignore", name: arg, remove: true });
+  if (["afk", "away"].includes(c)) return act({ type: "away", kind: "afk", message: arg });
+  if (["dnd", "busy"].includes(c)) return act({ type: "away", kind: "dnd", message: arg });
+  if (c === "played") return act({ type: "played" });
+  if (["help", "?", "commands"].includes(c)) return SLASH_HELP.forEach((line) => localSystem(line));
   const send = (channel, body, to) =>
     api("/api/actions", { type: "chat", channel, text: body, to }).catch((e) => uiError(e.message));
   if (["p", "party"].includes(c)) return send("party", arg);
@@ -1636,7 +1656,9 @@ async function slashCommand(text) {
   if (["s", "say"].includes(c)) return send("nearby", arg);
   if (["f", "faction"].includes(c)) return send("faction", arg);
   if (["w", "whisper", "tell", "t"].includes(c)) return send("whisper", rest.slice(1).join(" "), rest[0]);
-  uiError(`Unknown command /${cmd}. Try /invite, /trade, /leave, /p, /g, /o, /ginvite, /w, /s, /who or /roll.`);
+  if (["r", "reply"].includes(c))
+    return api("/api/actions", { type: "chat", channel: "whisper", text: arg, reply: true }).catch((e) => uiError(e.message));
+  uiError(`Unknown command /${cmd}. Type /help for the list.`);
 }
 $("chat-form").onsubmit = async (e) => {
   e.preventDefault();
