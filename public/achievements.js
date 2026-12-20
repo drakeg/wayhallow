@@ -26,6 +26,7 @@ export const ACHIEVEMENTS = [
   { id: "talents", category: "Adventure", name: "Making Choices", text: "Choose a talent at levels 10, 20 and 30.", points: 10, goal: 3, progress: (p) => Object.keys(p.talents ?? {}).length },
   { id: "talents-35", category: "Adventure", name: "Every Root and Branch", text: "Choose a talent at all four tiers: levels 10, 20, 30 and 35.", points: 10, goal: 4, progress: (p) => Object.keys(p.talents ?? {}).length },
   { id: "cairn-friend", category: "Adventure", name: "Friend of the Cairn", text: "Complete Brightcairn’s four quests and stand one day of the Cairn’s Watch.", points: 10, goal: 5, progress: (p) => ["shard-wilds", "prism-shards", "glassback-hunt", "shardbound-raiders"].filter((id) => p.quests?.[id]?.status === "complete").length + Math.min(1, t(p, "cairnWatch")) },
+  { id: "steady-hands", category: "Adventure", name: "Steady Hands", text: "Complete 10 daily or weekly quests.", points: 10, goal: 10, progress: (p) => t(p, "cairnWatch") + t(p, "dailies") + t(p, "weeklies") },
   { id: "gold-1000", category: "Adventure", name: "Well-Off", text: "Hold 1,000 gold at once.", points: 10, goal: 1000, progress: (p) => p.coins ?? 0 },
   // Dungeons & Raids
   { id: "first-dungeon", category: "Dungeons & Raids", name: "Into the Dark", text: "Defeat the final boss of any dungeon.", points: 10, goal: 1, progress: (p) => DUNGEONS.filter((id) => cleared(p, id)).length },

@@ -15,7 +15,7 @@ import {
   abilityFor,
   addExperience,
   refreshDailies,
-  questDay,
+  questPeriod,
 } from "./content.js";
 import { commerce, PRICES, RECIPES } from "./commerce.js";
 import { createHerbs, respawnHerbs, HERB_RESPAWN } from "./resources.js";
@@ -35,6 +35,20 @@ import { WorldBoss, WORLD_BOSS } from "./worldboss.js";
 import { REAGENTS, POUCH_LIMIT } from "../public/reagents.js";
 import { TALENTS } from "../public/talents.js";
 const WHO_LIMIT = 40;
+const IGNORE_LIMIT = 50;
+const AWAY_TAG = { afk: "<Away>", dnd: "<Busy>" };
+// "2 days, 3 hours, 4 minutes, 5 seconds", leaving out the leading zeros (HW-175).
+export function playedText(ms) {
+  let s = Math.floor((ms ?? 0) / 1000);
+  const parts = [["day", 86400], ["hour", 3600], ["minute", 60], ["second", 1]].map(([unit, size]) => {
+    const n = Math.floor(s / size);
+    s -= n * size;
+    return [n, unit];
+  });
+  const first = parts.findIndex(([n]) => n > 0),
+    shown = first < 0 ? [[0, "second"]] : parts.slice(first);
+  return shown.map(([n, unit]) => `${n} ${unit}${n === 1 ? "" : "s"}`).join(", ");
+}
 const talentResetCost = (p) => 5 * (p.level ?? 1);
 import {
   MELEE_RANGE,
@@ -229,9 +243,12 @@ export class World {
       .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
     const shown = list.slice(0, WHO_LIMIT);
     this.system(p, `${list.length} ${list.length === 1 ? "adventurer" : "adventurers"} of your faction online:`, now);
-    for (const q of shown) this.system(p, `${q.name} · level ${q.level} ${CLASSES[q.classId]?.name ?? ""} · ${this.zoneName(q)}`, now);
+    for (const q of shown) this.system(p, `${q.name}${q.away ? ` ${AWAY_TAG[q.away.kind]}` : ""} · level ${q.level} ${CLASSES[q.classId]?.name ?? ""} · ${this.zoneName(q)}`, now);
     if (list.length > shown.length) this.system(p, `…and ${list.length - shown.length} more.`, now);
-    return { players: shown.map((q) => ({ name: q.name, level: q.level, classId: q.classId, zone: this.zoneName(q) })), total: list.length };
+    return { players: shown.map((q) => ({ name: q.name, level: q.level, classId: q.classId, zone: this.zoneName(q), ...(q.away && { away: q.away.kind }) })), total: list.length };
+  }
+  ignores(q, p) {
+    return !!q.ignored?.includes(p.name.toLowerCase());
   }
   // /roll [max]: the server rolls, and your group (or those near you, alone) sees it (HW-166).
   rollDice(p, a, now, fail) {
@@ -244,8 +261,67 @@ export class World {
       recipients = this.parties.of(p)
         ? this.parties.members(p).filter((q) => now - q.seen < 15000)
         : [...this.players.values()].filter((q) => q.faction === p.faction && now - q.seen < 15000 && zoneOf(q) === zoneOf(p) && distance(q, p) <= 18);
-    for (const q of new Set([p, ...recipients])) this.system(q, text, now);
+    for (const q of new Set([p, ...recipients])) if (q === p || !this.ignores(q, p)) this.system(q, text, now);
     return { result, max };
+  }
+  // /ignore and /unignore: hide someone's chat, whispers and rolls (HW-172).
+  ignore(p, a, now, fail) {
+    p.ignored ??= [];
+    if (a.name === undefined || a.name === "") {
+      this.system(p, p.ignored.length ? `Ignoring: ${p.ignored.map((n) => [...this.players.values()].find((q) => q.name.toLowerCase() === n)?.name ?? n).join(", ")}.` : "You aren’t ignoring anyone.", now);
+      return { ignored: [...p.ignored] };
+    }
+    fail(typeof a.name !== "string" || a.name.length > 40, "Name an adventurer.");
+    const name = a.name.trim().toLowerCase(),
+      q = [...this.players.values()].find((x) => x.name.toLowerCase() === name);
+    if (a.remove) {
+      fail(!p.ignored.includes(name), "You aren’t ignoring that adventurer.");
+      p.ignored = p.ignored.filter((n) => n !== name);
+      this.system(p, `You stop ignoring ${q?.name ?? a.name.trim()}.`, now);
+    } else {
+      fail(!q, "No adventurer by that name.");
+      fail(q === p, "You can’t ignore yourself.");
+      fail(p.ignored.includes(name), `You’re already ignoring ${q.name}.`);
+      fail(p.ignored.length >= IGNORE_LIMIT, `You can ignore up to ${IGNORE_LIMIT} adventurers.`);
+      p.ignored.push(name);
+      this.system(p, `You are now ignoring ${q.name}.`, now);
+    }
+    return { ignored: [...p.ignored] };
+  }
+  // /afk and /dnd: mark yourself away or busy, with an optional message (HW-173).
+  setAway(p, a, now, fail) {
+    fail(!["afk", "dnd"].includes(a.kind), "Choose afk or dnd.");
+    const message = typeof a.message === "string" ? a.message.trim() : "";
+    fail(message.length > 120 || /[\x00-\x1f\x7f]/.test(message), "Keep the message under 120 characters.");
+    if (p.away?.kind === a.kind && !message) {
+      p.away = null;
+      this.system(p, a.kind === "afk" ? "You are no longer away." : "You are no longer busy.", now);
+      return { away: null };
+    }
+    p.away = { kind: a.kind, message: message || (a.kind === "afk" ? "Away from keyboard" : "Do not disturb") };
+    this.system(p, a.kind === "afk" ? `You are now away: ${p.away.message}.` : `You are now busy: ${p.away.message}.`, now);
+    return { away: { ...p.away } };
+  }
+  // AFK ends when you move or speak; busy stays until you turn it off.
+  back(p, now) {
+    if (p.away?.kind !== "afk") return;
+    p.away = null;
+    this.system(p, "You are no longer away.", now);
+  }
+  // /played: time spent in the world, in total and at this level (HW-175).
+  played(p, now) {
+    this.system(p, `Total time played: ${playedText(p.played)}.`, now);
+    this.system(p, `Time played this level: ${playedText(p.levelPlayed)}.`, now);
+    return { played: p.played ?? 0, level: p.levelPlayed ?? 0 };
+  }
+  // Counts the time between requests from a connected player; gaps of 15 seconds or more are time away.
+  clock(p, now) {
+    const gap = now - p.seen;
+    if (gap > 0 && gap < 15000) {
+      p.played = (p.played ?? 0) + gap;
+      p.levelPlayed = (p.levelPlayed ?? 0) + gap;
+    }
+    p.seen = now;
   }
   // Damage from encounter mechanics (Ashfall, Soul Drain) rather than melee swings.
   // A damage shield soaks up hits before health does.
@@ -371,7 +447,8 @@ export class World {
   state(token, after = 0, now = Date.now(), known = null, herbs = null) {
     const p = this.authenticate(token);
     const returning = now - p.seen >= 15000;
-    p.seen = now;
+    this.clock(p, now);
+    if (returning && p.away?.kind === "afk") p.away = null;
     refreshDailies(p, now);
     if (returning) this.guilds.cameOnline(p, now);
     if (p.instance && !this.crypts.instances.has(p.instance)) {
@@ -478,7 +555,7 @@ export class World {
   act(token, a, now = Date.now()) {
     const p = this.authenticate(token);
     reject(!a || typeof a !== "object" || Array.isArray(a), "Invalid action.");
-    p.seen = now;
+    this.clock(p, now);
     refreshDailies(p, now);
     reject(
       p.dead && !["chat", "leave", "release"].includes(a.type),
@@ -511,6 +588,9 @@ export class World {
     if (a.type === "title") return chooseTitle(p, a, reject);
     if (a.type === "who") return this.who(p, now);
     if (a.type === "roll") return this.rollDice(p, a, now, reject);
+    if (a.type === "ignore") return this.ignore(p, a, now, reject);
+    if (a.type === "away") return this.setAway(p, a, now, reject);
+    if (a.type === "played") return this.played(p, now);
     if (a.type === "guild") return this.guilds.act(p, a, now, reject);
     if (a.type === "release") {
       reject(!p.dead, "You are not dead.");
@@ -549,6 +629,7 @@ export class World {
       p.inputAt = now;
       if (p.eating && Math.hypot(a.x, a.z) > 0.01) p.eating = null;
       if (Math.hypot(a.x, a.z) > 0.01) this.breakRecall(p, now, "you moved");
+      if (Math.hypot(a.x, a.z) > 0.01) this.back(p, now);
       return;
     }
     if (a.type === "riding") {
@@ -668,9 +749,9 @@ export class World {
           p.materials.starleaf -= 4;
         }
         progress.status = "complete";
-        if (quest.daily) {
-          progress.day = questDay(now);
-          tally(p, quest.id === "cairn-watch" ? "cairnWatch" : "dailies");
+        if (quest.daily || quest.weekly) {
+          progress.day = questPeriod(quest, now);
+          tally(p, quest.id === "cairn-watch" ? "cairnWatch" : quest.weekly ? "weeklies" : "dailies");
         }
         p.coins += quest.reward;
         const spare = addExperience(p, quest.xp ?? 60, this.levelCap);
@@ -806,18 +887,23 @@ export class World {
       "Please slow down before speaking again.",
       429,
     );
-    let recipients;
+    let recipients, whisperTo;
     if (a.channel === "whisper") {
-      const to =
-        typeof a.to === "string"
+      // /r answers whoever whispered you last (HW-174).
+      if (a.reply) reject(!p.replyTo, "No one has whispered you yet.");
+      const target = a.reply ? p.replyTo : a.to,
+        to =
+        typeof target === "string"
           ? [...this.players.values()].find(
-              (q) => q.name.toLowerCase() === a.to.trim().toLowerCase(),
+              (q) => q.name.toLowerCase() === target.trim().toLowerCase(),
             )
           : null;
       reject(
         !to || to.faction !== p.faction || now - to.seen >= 15000,
         "Whisper to an online adventurer of the same faction.",
       );
+      reject(this.ignores(to, p), `${to.name} isn’t accepting your whispers.`);
+      whisperTo = to;
       recipients = [...new Set([p, to])];
     } else if (a.channel === "guild" || a.channel === "officer") {
       const g = this.guilds.of(p);
@@ -842,13 +928,20 @@ export class World {
       faction: p.faction,
       channel: a.channel,
       text: a.text.trim(),
-      to: a.channel === "whisper" ? a.to.trim() : undefined,
+      to: whisperTo?.name,
       time: now,
     };
     p.lastChat = now;
+    if (whisperTo !== p) this.back(p, now);
     for (const q of recipients) {
+      if (q !== p && this.ignores(q, p)) continue;
       q.messages.push(m);
       if (q.messages.length > 80) q.messages.shift();
+    }
+    if (whisperTo && whisperTo !== p) {
+      whisperTo.replyTo = p.name;
+      if (whisperTo.away)
+        this.system(p, whisperTo.away.kind === "afk" ? `${whisperTo.name} is away: ${whisperTo.away.message}` : `${whisperTo.name} does not wish to be disturbed: ${whisperTo.away.message}`, now);
     }
   }
   event(kind, fields, now) {
@@ -1471,6 +1564,10 @@ export class World {
         tally: p.tally ?? {},
         title: p.title ?? null,
         mail: p.mail ?? [],
+        ignored: p.ignored ?? [],
+        played: p.played ?? 0,
+        levelPlayed: p.levelPlayed ?? 0,
+        xpSpare: p.xpSpare ?? 0,
         materials: p.materials,
         xp: p.xp,
         power: p.power,

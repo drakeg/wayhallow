@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 24](docs/agile/sprints/sprint-24.md)
+## Current sprint: [Sprint 25](docs/agile/sprints/sprint-25.md)
 
-Life at the level cap: HW-165 to HW-171
+Friends, foes and the weekly raid: HW-172 to HW-180
 
 ## Priorities (updated 2026-12-10)
 
@@ -24,13 +24,22 @@ Life at the level cap: HW-165 to HW-171
 | HW-162 | Chore | **Retune the raids and the Catacombs for level 35:** they were built for level 30, so a level-35 group will find them easier | Dungeons & Raids | 3 | Done (Sprint 22) |
 | HW-163 | Chore | **Retune Gharrowmaw for level 35:** the world boss was level 32 with level-30 Epics | Dungeons & Raids | 2 | Done (Sprint 23) |
 | HW-164 | Story | **Rosecore**, a Shardfields ore, and a level-34 Blacksmithing tier, so crafting reaches the new cap | Professions | 3 | Done (Sprint 23) |
-| HW-165 | Story | **Achievements for the cap:** level 35 (with a title), all four talent tiers, Friend of the Cairn | Achievements | 1 | In review (Sprint 24) |
-| HW-166 | Story | **`/roll`:** server-rolled dice shown to your group | Social | 2 | In review (Sprint 24) |
-| HW-167 | Story | **`/who`:** your faction's adventurers online | Social | 2 | In review (Sprint 24) |
-| HW-168 | Story | **Experience becomes gold at the cap** (1 gold per 100) | Gameplay | 2 | In review (Sprint 24) |
-| HW-169 | Story | **The Cairn’s Watch:** a daily quest in Brightcairn at level 35 | World | 3 | In review (Sprint 24) |
-| HW-170 | Bug | Brightcairn's caravan master had no name | World | 1 | In review (Sprint 24) |
-| HW-171 | Story | **Cut Back the Glass:** a daily Heartglass Delve quest | Dungeons & Raids | 2 | In review (Sprint 24) |
+| HW-165 | Story | **Achievements for the cap:** level 35 (with a title), all four talent tiers, Friend of the Cairn | Achievements | 1 | Done (Sprint 24) |
+| HW-166 | Story | **`/roll`:** server-rolled dice shown to your group | Social | 2 | Done (Sprint 24) |
+| HW-167 | Story | **`/who`:** your faction's adventurers online | Social | 2 | Done (Sprint 24) |
+| HW-168 | Story | **Experience becomes gold at the cap** (1 gold per 100) | Gameplay | 2 | Done (Sprint 24) |
+| HW-169 | Story | **The Cairn’s Watch:** a daily quest in Brightcairn at level 35 | World | 3 | Done (Sprint 24) |
+| HW-170 | Bug | Brightcairn's caravan master had no name | World | 1 | Done (Sprint 24) |
+| HW-171 | Story | **Cut Back the Glass:** a daily Heartglass Delve quest | Dungeons & Raids | 2 | Done (Sprint 24) |
+| HW-172 | Story | **`/ignore` and `/unignore`:** hide someone's chat, whispers and rolls | Social | 2 | In review (Sprint 25) |
+| HW-173 | Story | **`/afk` and `/dnd`:** away or busy, with an auto-reply to whispers and a tag in `/who` | Social | 2 | In review (Sprint 25) |
+| HW-174 | Story | **`/r`:** reply to your last whisper | Social | 1 | In review (Sprint 25) |
+| HW-175 | Story | **`/played`:** time played, in total and at this level | Social | 2 | In review (Sprint 25) |
+| HW-176 | Story | **Keep the Lamps Lit:** a Wraithmoor daily quest at level 35 | World | 2 | In review (Sprint 25) |
+| HW-177 | Story | **Weekly raid quests:** the Crown’s Tithe and the Spire’s Due, reset each Monday | Dungeons & Raids | 3 | In review (Sprint 25) |
+| HW-178 | Story | **Steady Hands:** an achievement for ten daily or weekly quests | Achievements | 1 | In review (Sprint 25) |
+| HW-179 | Story | **`/help`:** every slash command in one list | Social | 1 | In review (Sprint 25) |
+| HW-180 | Bug | Spare experience at the cap was lost on a server restart | Gameplay | 1 | In review (Sprint 25) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)
