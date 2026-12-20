@@ -69,10 +69,10 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
   - **face-to-face trading** (right-click a player, or `/trade Name`);
   - **chat** that only your own faction can read;
   - `/who` lists your faction's adventurers online, and `/roll` (or `/roll 6`) rolls dice for your group;
-  - `/r` replies to your last whisper, `/ignore` hides someone, `/afk` and `/dnd` mark you away or busy, and `/played` shows your time played. `/help` lists every command.
+  - `/r` replies to your last whisper, `/ignore` hides someone, `/afk` and `/dnd` mark you away or busy, and `/played` shows your time played. `/friend` keeps a friends list, `/me` sends an emote, `/inspect` shows someone's level and gear, and `/reset` says when dailies and weeklies come back. `/help` lists every command.
 - **Sound:** music written by the game as you play, with its own mood in every zone and a drumbeat that rises in combat, plus ambient sound and effects. Set the volumes in the game menu (**Esc**).
-- **At the level cap:** experience you can no longer use turns into gold, and there are three **daily quests** (the Cairn’s Watch and Cut Back the Glass in Brightcairn, Keep the Lamps Lit in Lanternwatch) and two **weekly raid quests** that reset each Monday (the Crown’s Tithe and the Spire’s Due).
-- **Achievements (Y):** 29 goals across the whole game. Eleven of them unlock a **title** for your nameplate.
+- **At the level cap:** experience you can no longer use turns into gold, and there are five **daily quests** (the Cairn’s Watch and Cut Back the Glass in Brightcairn, Keep the Lamps Lit and Douse the Dark in Lanternwatch, Hold the Reach at Starfall Rest) and three **weekly quests** that reset each Monday (the Crown’s Tithe and the Spire’s Due for the raids, and the Colossus Bounty for Gharrowmaw).
+- **Achievements (Y):** 30 goals across the whole game. Eleven of them unlock a **title** for your nameplate.
 
 ## Controls
 

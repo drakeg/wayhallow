@@ -226,6 +226,8 @@ const FOLK = [
     "The Voidmaws come through the cracks in the sky. Close them for good — eight should do.", "voidmaw-hunt"],
   ["starfall", "starfall-archivist", "Archivist Wend", "Keeper of the lens-glass", "npc-town", -5.5, 12.5,
     "The Astral seekers carry fragments of the great lens they broke. Bring me six, and perhaps one day we can mend it.", "lens-fragments"],
+  ["starfall", "starfall-skywarden", "Skywarden Corin Ashby", "Watcher of the wells", "npc-captain", -12, 8,
+    "The sky keeps cracking, and the Reach keeps filling. Once a day, clear ten of the things that come through and tell me the wells still stand.", "hold-the-reach"],
   ["starfall", "starfall-runner", "Bram Ollery", "Lamp-oil runner", "npc-town", 4, 9,
     "West along the north road, where the mist sits on the moor, Lanternwatch keeps its lamps lit against the dead. Take them this oil?", "oil-lanternwatch"],
   // Lanternwatch — the Wraithmoor (levels 28–30).
@@ -239,6 +241,8 @@ const FOLK = [
     "The peat shamblers rise wherever the bog takes a body. Lay eight of them to rest, and mind the deep pools.", "shambler-rest"],
   ["lanternwatch", "lanternwatch-lamplighter", "Lamplighter Bess Carrow", "Keeper of the nightly lamps", "npc-town-f", -12, 8,
     "Every night the dead creep closer to the lamps. Once a day, thin them out on the moor: ten of them, and I can keep the wicks burning.", "lamps-lit"],
+  ["lanternwatch", "lanternwatch-candlewright", "Candlewright Orla Venn", "Maker of the long candles", "npc-town-f", 0, 14,
+    "Ossian drinks the light below the moor, and every candle I make burns shorter for it. Once a day, take four friends into the Catacombs and douse him.", "douse-dark"],
   ["lanternwatch", "lanternwatch-courier", "Pip Hartley", "Lamp-runner", "npc-town", 12, -6,
     "Brightcairn, away south past the Dunes, sends for oil and candles every season and never says why. Take them this crate, and see what they’re fighting.", "crate-brightcairn"],
   // Brightcairn — the Shardfields (levels 31–35).
@@ -256,6 +260,8 @@ const FOLK = [
     "Corundra grows her glass back every night. Bring her down once a day and the seam stays safe to cut. Take friends: she doesn’t fall to one blade.", "glass-mother-daily"],
   ["brightcairn", "brightcairn-raidwarden", "Raid-warden Hollis Crane", "Keeper of the weekly tithe", "npc-captain", 9, 8,
     "The Molten Crown wakes again every week, and every week the Cairn pays for it to sleep. Gather a raid, bring its king down, and the tithe is yours.", "crown-tithe"],
+  ["brightcairn", "brightcairn-bounty", "Bounty-keeper Rhea Morrow", "Keeper of the Colossus bounty", "npc-captain", 12, -2,
+    "Gharrowmaw walks the roads and flattens whatever it finds. The towns pool a bounty each week for anyone who helps bring it down. Find it, fight it, and come back.", "colossus-bounty"],
   ["brightcairn", "brightcairn-spirescout", "Spire-scout Neve Holt", "Watcher of the Spire", "npc-town-f", -3, -10,
     "The Sundered Spire rebuilds itself stone by stone. Once a week, climb it with a full company and break whatever sits at the top.", "spire-due"],
 ];
@@ -325,6 +331,10 @@ export const WORLD_QUESTS = {
   "lamps-lit": { name: "Keep the Lamps Lit", npc: "lanternwatch-lamplighter", required: 10, reward: 380, xp: 5000, objective: "Defeat creatures of the Wraithmoor (daily)", area: "The Wraithmoor · north · resets each day", kill: { zone: "moor" }, minLevel: 35, daily: true },
   "crown-tithe": { name: "The Crown’s Tithe", npc: "brightcairn-raidwarden", required: 1, reward: 1500, xp: 15000, objective: "Defeat the final boss of the Molten Crown (weekly)", area: "The Molten Crown · raid · resets each Monday", boss: "molten-crown", minLevel: 35, weekly: true },
   "spire-due": { name: "The Spire’s Due", npc: "brightcairn-spirescout", required: 1, reward: 1400, xp: 14000, objective: "Defeat the final boss of the Sundered Spire (weekly)", area: "The Sundered Spire · raid · resets each Monday", boss: "sundered-spire", minLevel: 35, weekly: true },
+  // Sprint 26: two more dailies and a weekly world-boss bounty at the cap (HW-181, HW-182, HW-183).
+  "douse-dark": { name: "Douse the Dark", npc: "lanternwatch-candlewright", required: 1, reward: 550, xp: 8000, objective: "Defeat Ossian in the Gravelight Catacombs (daily)", area: "The Gravelight Catacombs · beneath the Wraithmoor · resets each day", boss: "gravelight", minLevel: 35, daily: true },
+  "hold-the-reach": { name: "Hold the Reach", npc: "starfall-skywarden", required: 10, reward: 400, xp: 5500, objective: "Defeat creatures of Starfall Reach (daily)", area: "Starfall Reach · north-east · resets each day", kill: { zone: "reach" }, minLevel: 35, daily: true },
+  "colossus-bounty": { name: "The Colossus Bounty", npc: "brightcairn-bounty", required: 1, reward: 1200, xp: 12000, objective: "Help defeat Gharrowmaw, the Wandering Colossus (weekly)", area: "Gharrowmaw · roams the Outer Ring · resets each Monday", worldBoss: true, minLevel: 35, weekly: true },
   "voidmaw-hunt": { name: "Cracks in the Sky", npc: "starfall-sentinel", required: 8, reward: 500, xp: 4000, objective: "Defeat Voidmaws", area: "Starfall Reach", requires: "starstone-shards", kill: { kind: "voidmaw" } },
 };
 
