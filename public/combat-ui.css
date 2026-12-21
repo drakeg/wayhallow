@@ -1230,3 +1230,7 @@ body.is-dead #world {
 @media (max-width: 700px) { .demo-banner { white-space: normal; text-align: center; max-width: calc(100vw - 32px); } }
 
 .legal-links { display: block; margin-top: 4px; font-size: 12px; opacity: 0.85; }
+#messages p.emote {
+  color: #ffb070;
+  font-style: italic;
+}

@@ -8,19 +8,20 @@ Sprints are one week. Each has a goal, committed stories from the [backlog](BACK
 
 | Sprint | Goal | Release | Status |
 |---|---|---|---|
-| [25](docs/agile/sprints/sprint-25.md) | Friends, foes and the weekly raid: weekly raid quests, a Wraithmoor daily, `/ignore`, `/afk`, `/r`, `/played`, `/help` | 0.35.0 | In review |
+| [26](docs/agile/sprints/sprint-26.md) | Old haunts at the cap: two dailies, a world-boss bounty, friends, `/me`, `/reset`, `/inspect` | 0.36.0 | In review |
 
 ## Planned
 
 | Sprint | Goal (draft, ordered by the Product Owner) |
 |---|---|
-| 26 | More game, as the Product Owner picks; a real playtest of the level-35 raids (HW-104) is next in the backlog |
+| 27 | More game, as the Product Owner picks; a real playtest of the level-35 raids (HW-104) is next in the backlog |
 | Later | **Store launch** (HW-124, HW-139) and name follow-ups (HW-147), only once the Product Owner says the game is ready |
 
 ## Done
 
 | Sprint | Goal | Release |
 |---|---|---|
+| [25](docs/agile/sprints/sprint-25.md) | Friends, foes and the weekly raid: weekly raid quests, a Wraithmoor daily, `/ignore`, `/afk`, `/r`, `/played`, `/help` | 0.35.0 |
 | [24](docs/agile/sprints/sprint-24.md) | Life at the level cap: daily quests, experience to gold, `/who`, `/roll`, achievements | 0.34.0 |
 | [23](docs/agile/sprints/sprint-23.md) | Loose ends of the new cap: the world boss and the last forge tier for level 35 | 0.33.0 |
 | [22](docs/agile/sprints/sprint-22.md) | The Heartglass Delve: a Shardfields dungeon, and the raids retuned for level 35 | 0.32.0 |

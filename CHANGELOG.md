@@ -1,3 +1,15 @@
+## 0.36.0 — Old haunts at the cap (Sprint 26)
+
+- **Two more daily quests** (HW-181, HW-182): Candlewright Orla Venn in Lanternwatch offers **Douse the Dark** (bring down Ossian in the Gravelight Catacombs, 550 gold), and Skywarden Corin Ashby at Starfall Rest offers **Hold the Reach** (ten creatures of Starfall Reach, 400 gold). Both are once a day at level 35.
+- **A weekly world-boss bounty** (HW-183): Bounty-keeper Rhea Morrow in Brightcairn pays **the Colossus Bounty** (1,200 gold) once a week to anyone who earns credit when Gharrowmaw falls. It resets with the raid quests, at midnight going into Monday.
+- **A new achievement** (HW-184): *Tithes Paid*, for completing all three weekly quests.
+- **Friends** (HW-185): `/friend name` adds an adventurer of your faction, `/friends` shows who's online (with level, class and where they are), and `/unfriend name` removes them. Friends are told when you come online. Up to 50, saved with the world.
+- **`/me`** (HW-186): an emote for those nearby, such as `/me waves.`
+- **`/reset`** (HW-187): how long until daily and weekly quests are offered again, by the host computer's clock.
+- **`/inspect name`** (HW-188): a nearby adventurer's level, class, title, guild and equipped gear.
+- **Fix** (HW-189): the quest log offered “Find a brambleling” for every quest in progress, and said “at camp” for quest givers in every town. It now offers the nearest target for hunts, and says where to go for dungeons, the world boss and deliveries.
+- Two hundred and one checks, including new tests for every item above.
+
 ## 0.35.0 — Friends, foes and the weekly raid (Sprint 25)
 
 - **Weekly raid quests** (HW-177): two new folk in Brightcairn pay out once a week at level 35. Raid-warden Hollis Crane's **Crown’s Tithe** asks for the Molten Crown's final boss (1,500 gold); Spire-scout Neve Holt's **Spire’s Due** asks for the Sundered Spire's (1,400 gold). Both reset at midnight going into Monday, by the host computer's clock.

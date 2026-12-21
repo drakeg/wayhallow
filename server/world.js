@@ -16,6 +16,7 @@ import {
   addExperience,
   refreshDailies,
   questPeriod,
+  questWeek,
 } from "./content.js";
 import { commerce, PRICES, RECIPES } from "./commerce.js";
 import { createHerbs, respawnHerbs, HERB_RESPAWN } from "./resources.js";
@@ -36,6 +37,8 @@ import { REAGENTS, POUCH_LIMIT } from "../public/reagents.js";
 import { TALENTS } from "../public/talents.js";
 const WHO_LIMIT = 40;
 const IGNORE_LIMIT = 50;
+const FRIEND_LIMIT = 50;
+const INSPECT_RANGE = 18;
 const AWAY_TAG = { afk: "<Away>", dnd: "<Busy>" };
 // "2 days, 3 hours, 4 minutes, 5 seconds", leaving out the leading zeros (HW-175).
 export function playedText(ms) {
@@ -314,6 +317,77 @@ export class World {
     this.system(p, `Time played this level: ${playedText(p.levelPlayed)}.`, now);
     return { played: p.played ?? 0, level: p.levelPlayed ?? 0 };
   }
+  // /friend, /unfriend and /friends: a list of adventurers of your faction, with who's online (HW-185).
+  friend(p, a, now, fail) {
+    p.friends ??= [];
+    const byName = (n) => [...this.players.values()].find((q) => q.name.toLowerCase() === n);
+    if (a.name === undefined || a.name === "") {
+      if (!p.friends.length) this.system(p, "Your friends list is empty. Add someone with /friend name.", now);
+      const list = p.friends.map((n) => {
+        const q = byName(n),
+          online = !!q && now - q.seen < 15000;
+        return { name: q?.name ?? n, online, ...(online && { level: q.level, classId: q.classId, zone: this.zoneName(q), ...(q.away && { away: q.away.kind }) }) };
+      });
+      if (list.length) this.system(p, `Friends (${list.filter((f) => f.online).length} of ${list.length} online):`, now);
+      for (const f of [...list].sort((x, y) => y.online - x.online || x.name.localeCompare(y.name)))
+        this.system(p, f.online ? `${f.name}${f.away ? ` ${AWAY_TAG[f.away]}` : ""} · level ${f.level} ${CLASSES[f.classId]?.name ?? ""} · ${f.zone}` : `${f.name} · offline`, now);
+      return { friends: list };
+    }
+    fail(typeof a.name !== "string" || a.name.length > 40, "Name an adventurer.");
+    const name = a.name.trim().toLowerCase(),
+      q = byName(name);
+    if (a.remove) {
+      fail(!p.friends.includes(name), "That adventurer isn’t on your friends list.");
+      p.friends = p.friends.filter((n) => n !== name);
+      this.system(p, `${q?.name ?? a.name.trim()} is no longer on your friends list.`, now);
+    } else {
+      fail(!q, "No adventurer by that name.");
+      fail(q === p, "You can’t add yourself.");
+      fail(q.faction !== p.faction, "You can only add adventurers of your faction.");
+      fail(p.friends.includes(name), `${q.name} is already on your friends list.`);
+      fail(p.friends.length >= FRIEND_LIMIT, `You can have up to ${FRIEND_LIMIT} friends.`);
+      p.friends.push(name);
+      this.system(p, `${q.name} is now on your friends list.`, now);
+    }
+    return { friends: p.friends.map((n) => byName(n)?.name ?? n) };
+  }
+  // Friends hear when you come online, unless your guild already told them (HW-185).
+  friendsOnline(p, now) {
+    const g = this.guilds.of(p),
+      me = p.name.toLowerCase();
+    for (const q of this.players.values())
+      if (q !== p && now - q.seen < 15000 && q.friends?.includes(me) && !(g && this.guilds.of(q) === g) && !this.ignores(q, p))
+        this.system(q, `Your friend ${p.name} has come online.`, now);
+  }
+  // /reset: when daily and weekly quests are next offered again, by the host computer's clock (HW-187).
+  resets(p, now) {
+    const day = new Date(now);
+    day.setHours(24, 0, 0, 0);
+    let week = day.getTime();
+    while (questWeek(week) === questWeek(now)) week += 24 * 3600 * 1000;
+    week = new Date(week).setHours(0, 0, 0, 0);
+    const until = (t) => playedText(Math.max(60000, t - now) - (Math.max(60000, t - now) % 60000));
+    this.system(p, `Daily quests reset in ${until(day.getTime())} (at midnight, host time).`, now);
+    this.system(p, `Weekly quests reset in ${until(week)} (at midnight going into Monday).`, now);
+    return { daily: day.getTime(), weekly: week };
+  }
+  // /inspect name: a nearby adventurer's level, class, title, guild and equipped gear (HW-188).
+  inspect(p, a, now, fail) {
+    fail(typeof a.name !== "string" || !a.name.trim() || a.name.length > 40, "Name an adventurer to inspect.");
+    const q = [...this.players.values()].find((x) => x.name.toLowerCase() === a.name.trim().toLowerCase());
+    fail(!q || now - q.seen >= 15000, "No adventurer by that name is online.");
+    fail(q !== p && (zoneOf(q) !== zoneOf(p) || distance(q, p) > INSPECT_RANGE), `Get within ${INSPECT_RANGE} paces to inspect ${q.name}.`);
+    const title = TITLES[q.title] ?? null,
+      guild = this.guilds.nameOf(q),
+      gear = ["weapon", "chest", "charm"].map((slot) => {
+        const def = ITEMS[q.inventory.find((i) => i.id === q.equipment?.[slot])?.template];
+        return { slot, name: def?.name ?? null, rarity: def?.rarity ?? null, level: def?.level ?? null };
+      });
+    this.system(p, `${q.name}${title ? ` ${title}` : ""} · level ${q.level} ${CLASSES[q.classId]?.name ?? ""}${guild ? ` · <${guild}>` : ""}`, now);
+    for (const g of gear)
+      this.system(p, `${g.slot[0].toUpperCase()}${g.slot.slice(1)}: ${g.name ? `${g.name}${g.rarity ? ` (${g.rarity}${g.level ? `, level ${g.level}` : ""})` : ""}` : "nothing"}`, now);
+    return { name: q.name, level: q.level, classId: q.classId, title: q.title ?? null, guild, gear };
+  }
   // Counts the time between requests from a connected player; gaps of 15 seconds or more are time away.
   clock(p, now) {
     const gap = now - p.seen;
@@ -451,6 +525,7 @@ export class World {
     if (returning && p.away?.kind === "afk") p.away = null;
     refreshDailies(p, now);
     if (returning) this.guilds.cameOnline(p, now);
+    if (returning) this.friendsOnline(p, now);
     if (p.instance && !this.crypts.instances.has(p.instance)) {
       // The dungeon copy reset while they were away.
       this.crypts.leave(p);
@@ -591,6 +666,9 @@ export class World {
     if (a.type === "ignore") return this.ignore(p, a, now, reject);
     if (a.type === "away") return this.setAway(p, a, now, reject);
     if (a.type === "played") return this.played(p, now);
+    if (a.type === "friend") return this.friend(p, a, now, reject);
+    if (a.type === "resets") return this.resets(p, now);
+    if (a.type === "inspect") return this.inspect(p, a, now, reject);
     if (a.type === "guild") return this.guilds.act(p, a, now, reject);
     if (a.type === "release") {
       reject(!p.dead, "You are not dead.");
@@ -752,6 +830,7 @@ export class World {
         if (quest.daily || quest.weekly) {
           progress.day = questPeriod(quest, now);
           tally(p, quest.id === "cairn-watch" ? "cairnWatch" : quest.weekly ? "weeklies" : "dailies");
+          if (quest.weekly) tally(p, `weekly:${quest.id}`);
         }
         p.coins += quest.reward;
         const spare = addExperience(p, quest.xp ?? 60, this.levelCap);
@@ -872,8 +951,8 @@ export class World {
     }
     reject(a.type !== "chat", "Unknown action.");
     reject(
-      !["nearby", "faction", "whisper", "party", "guild", "officer"].includes(a.channel),
-      "Choose nearby, faction, party, guild, officer or whisper chat.",
+      !["nearby", "emote", "faction", "whisper", "party", "guild", "officer"].includes(a.channel),
+      "Choose nearby, emote, faction, party, guild, officer or whisper chat.",
     );
     reject(
       typeof a.text !== "string" ||
@@ -1057,6 +1136,10 @@ export class World {
     }
     if (e.worldBoss) {
       for (const q of eligible) tally(q, "worldBoss");
+      // The Colossus Bounty is ready for everyone who earned credit for the kill (HW-183).
+      for (const q of eligible)
+        for (const [id, def] of Object.entries(QUESTS))
+          if (def.worldBoss && q.quests[id]?.status === "active") Object.assign(q.quests[id], { progress: 1, status: "ready" });
       this.worldBoss.fallen(e, now);
     }
     if (e.boss && this.crypts.instances.get(e.instance)?.boss === e) {
@@ -1565,6 +1648,7 @@ export class World {
         title: p.title ?? null,
         mail: p.mail ?? [],
         ignored: p.ignored ?? [],
+        friends: p.friends ?? [],
         played: p.played ?? 0,
         levelPlayed: p.levelPlayed ?? 0,
         xpSpare: p.xpSpare ?? 0,

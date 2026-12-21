@@ -627,6 +627,14 @@ function element(tag, text, className) {
   if (className) e.className = className;
   return e;
 }
+// What the quest log's button offers for a quest in progress (HW-189).
+function questHint(id, def) {
+  if (id === "wildgrowth") return { label: "Find a brambleling", target: true };
+  if (def.deliver) return { label: "Where do I take it?", text: def.objective };
+  if (def.boss) return { label: "Where is it?", text: `${def.objective}. ${def.area}.` };
+  if (def.worldBoss) return { label: "Where is it?", text: `${def.objective}. ${def.area}.` };
+  return { label: "Find the nearest target", target: true };
+}
 function updateQuests() {
   const fingerprint = JSON.stringify(state.self.quests);
   if (fingerprint === questFingerprint) return;
@@ -641,7 +649,7 @@ function updateQuests() {
       element(
         "p",
         q.status === "offered"
-          ? `Speak to ${npc.name} at camp.`
+          ? `Speak to ${npc?.name ?? "the quest giver"}.`
           : `${def.objective}: ${q.progress} / ${def.required}`,
       ),
       element("small", def.area),
@@ -649,9 +657,9 @@ function updateQuests() {
     const button = element(
       "button",
       q.status === "offered"
-        ? `Talk to ${npc.name}`
+        ? `Talk to ${npc?.name ?? "the quest giver"}`
         : q.status === "ready"
-          ? `Return to ${npc.name}`
+          ? `Return to ${npc?.name ?? "the quest giver"}`
           : q.status === "complete"
             ? "Quest complete"
             : id === "starleaf"
@@ -660,13 +668,13 @@ function updateQuests() {
                 ? state.self.instance
                   ? "Find Vorlath in the Sanctum"
                   : "Go to the Hollow Crypt"
-                : "Find a brambleling",
+                : questHint(id, def).label,
     );
     button.disabled = q.status === "complete";
     button.onclick = () => {
       keys.clear();
       queuedAbility = null;
-      if (q.status === "offered" || q.status === "ready")
+      if ((q.status === "offered" || q.status === "ready") && npc)
         queueInteraction({ type: "talk", target: npc.id });
       else if (id === "crypt") {
         if (state.self.instance) notice("Vorlath waits in the Warden’s Sanctum at the far end of the crypt.");
@@ -681,10 +689,10 @@ function updateQuests() {
           )[0];
         if (r) queueInteraction({ type: "gather", target: r.id });
         else notice("Starleaf is regrowing. Try again shortly.");
-      } else {
+      } else if (questHint(id, def).target) {
         selected = nearest()?.id;
-        notice("Target found. Use abilities 1–4.");
-      }
+        notice(selected ? "Target found. Use abilities 1–4." : "Nothing to fight nearby.");
+      } else notice(questHint(id, def).text);
       canvas.focus();
     };
     row.append(button);
@@ -1510,10 +1518,10 @@ function updateModels() {
       const author = document.createElement("span");
       author.className = "message-author";
       author.textContent =
-        m.channel === "system"
+        m.channel === "system" || m.channel === "emote"
           ? ""
           : `[${{ nearby: "Say", party: "Party", faction: "Faction", guild: "Guild", officer: "Officer" }[m.channel] ?? "Whisper"}${m.to ? ` → ${m.to}` : ""}] ${m.from}: `;
-      line.append(author, document.createTextNode(m.text));
+      line.append(author, document.createTextNode(m.channel === "emote" ? `${m.from} ${m.text}` : m.text));
       $("messages").append(line);
     }
     while ($("messages").children.length > 80)
@@ -1619,7 +1627,9 @@ const SLASH_HELP = [
   "/ginvite, /gkick, /gpromote, /gdemote, /gleader, /gquit, /gmotd, /groster · your guild",
   "/trade name · trade   /who · who’s online   /roll [max] · roll dice",
   "/ignore [name], /unignore name · hide someone’s chat   /afk, /dnd [message] · away or busy",
-  "/played · time played   /help · this list",
+  "/friend [name], /unfriend name · your friends list   /friends · who’s on it",
+  "/me action · an emote for those nearby   /inspect name · someone’s level and gear",
+  "/played · time played   /reset · when dailies and weeklies reset   /help · this list",
 ];
 async function slashCommand(text) {
   const [cmd, ...rest] = text.slice(1).trim().split(/\s+/),
@@ -1642,6 +1652,11 @@ async function slashCommand(text) {
   if (["afk", "away"].includes(c)) return act({ type: "away", kind: "afk", message: arg });
   if (["dnd", "busy"].includes(c)) return act({ type: "away", kind: "dnd", message: arg });
   if (c === "played") return act({ type: "played" });
+  if (["friend", "addfriend"].includes(c)) return act({ type: "friend", name: arg });
+  if (c === "friends") return act({ type: "friend", name: "" });
+  if (["unfriend", "removefriend", "delfriend"].includes(c)) return act({ type: "friend", name: arg, remove: true });
+  if (["reset", "resets"].includes(c)) return act({ type: "resets" });
+  if (["inspect", "ins"].includes(c)) return act({ type: "inspect", name: arg });
   if (["help", "?", "commands"].includes(c)) return SLASH_HELP.forEach((line) => localSystem(line));
   const send = (channel, body, to) =>
     api("/api/actions", { type: "chat", channel, text: body, to }).catch((e) => uiError(e.message));
@@ -1654,6 +1669,7 @@ async function slashCommand(text) {
   if (c === "gmotd") return guildAction({ op: "motd", text: arg });
   if (["groster", "guildroster"].includes(c)) return guildUi.open();
   if (["s", "say"].includes(c)) return send("nearby", arg);
+  if (["me", "e", "emote"].includes(c)) return send("emote", arg);
   if (["f", "faction"].includes(c)) return send("faction", arg);
   if (["w", "whisper", "tell", "t"].includes(c)) return send("whisper", rest.slice(1).join(" "), rest[0]);
   if (["r", "reply"].includes(c))

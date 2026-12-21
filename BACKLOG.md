@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 25](docs/agile/sprints/sprint-25.md)
+## Current sprint: [Sprint 26](docs/agile/sprints/sprint-26.md)
 
-Friends, foes and the weekly raid: HW-172 to HW-180
+Old haunts at the cap: HW-181 to HW-189
 
 ## Priorities (updated 2026-12-10)
 
@@ -31,15 +31,24 @@ Friends, foes and the weekly raid: HW-172 to HW-180
 | HW-169 | Story | **The Cairn’s Watch:** a daily quest in Brightcairn at level 35 | World | 3 | Done (Sprint 24) |
 | HW-170 | Bug | Brightcairn's caravan master had no name | World | 1 | Done (Sprint 24) |
 | HW-171 | Story | **Cut Back the Glass:** a daily Heartglass Delve quest | Dungeons & Raids | 2 | Done (Sprint 24) |
-| HW-172 | Story | **`/ignore` and `/unignore`:** hide someone's chat, whispers and rolls | Social | 2 | In review (Sprint 25) |
-| HW-173 | Story | **`/afk` and `/dnd`:** away or busy, with an auto-reply to whispers and a tag in `/who` | Social | 2 | In review (Sprint 25) |
-| HW-174 | Story | **`/r`:** reply to your last whisper | Social | 1 | In review (Sprint 25) |
-| HW-175 | Story | **`/played`:** time played, in total and at this level | Social | 2 | In review (Sprint 25) |
-| HW-176 | Story | **Keep the Lamps Lit:** a Wraithmoor daily quest at level 35 | World | 2 | In review (Sprint 25) |
-| HW-177 | Story | **Weekly raid quests:** the Crown’s Tithe and the Spire’s Due, reset each Monday | Dungeons & Raids | 3 | In review (Sprint 25) |
-| HW-178 | Story | **Steady Hands:** an achievement for ten daily or weekly quests | Achievements | 1 | In review (Sprint 25) |
-| HW-179 | Story | **`/help`:** every slash command in one list | Social | 1 | In review (Sprint 25) |
-| HW-180 | Bug | Spare experience at the cap was lost on a server restart | Gameplay | 1 | In review (Sprint 25) |
+| HW-172 | Story | **`/ignore` and `/unignore`:** hide someone's chat, whispers and rolls | Social | 2 | Done (Sprint 25) |
+| HW-173 | Story | **`/afk` and `/dnd`:** away or busy, with an auto-reply to whispers and a tag in `/who` | Social | 2 | Done (Sprint 25) |
+| HW-174 | Story | **`/r`:** reply to your last whisper | Social | 1 | Done (Sprint 25) |
+| HW-175 | Story | **`/played`:** time played, in total and at this level | Social | 2 | Done (Sprint 25) |
+| HW-176 | Story | **Keep the Lamps Lit:** a Wraithmoor daily quest at level 35 | World | 2 | Done (Sprint 25) |
+| HW-177 | Story | **Weekly raid quests:** the Crown’s Tithe and the Spire’s Due, reset each Monday | Dungeons & Raids | 3 | Done (Sprint 25) |
+| HW-178 | Story | **Steady Hands:** an achievement for ten daily or weekly quests | Achievements | 1 | Done (Sprint 25) |
+| HW-179 | Story | **`/help`:** every slash command in one list | Social | 1 | Done (Sprint 25) |
+| HW-180 | Bug | Spare experience at the cap was lost on a server restart | Gameplay | 1 | Done (Sprint 25) |
+| HW-181 | Story | **Douse the Dark:** a Gravelight Catacombs daily at level 35 | World | 2 | In review (Sprint 26) |
+| HW-182 | Story | **Hold the Reach:** a Starfall Reach daily at level 35 | World | 2 | In review (Sprint 26) |
+| HW-183 | Story | **The Colossus Bounty:** a weekly quest for Gharrowmaw | Dungeons & Raids | 3 | In review (Sprint 26) |
+| HW-184 | Story | **Tithes Paid:** an achievement for all three weekly quests | Achievements | 1 | In review (Sprint 26) |
+| HW-185 | Story | **`/friend`, `/friends`, `/unfriend`:** a friends list with an online notice | Social | 3 | In review (Sprint 26) |
+| HW-186 | Story | **`/me`:** emotes for those nearby | Social | 1 | In review (Sprint 26) |
+| HW-187 | Story | **`/reset`:** when daily and weekly quests reset | Social | 1 | In review (Sprint 26) |
+| HW-188 | Story | **`/inspect`:** a nearby adventurer's level, class and gear | Social | 2 | In review (Sprint 26) |
+| HW-189 | Bug | The quest log offered “Find a brambleling” for every quest in progress | Client | 1 | In review (Sprint 26) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)
