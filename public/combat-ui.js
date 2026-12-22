@@ -56,6 +56,18 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
   decline.onclick = () => act?.({ type: "party", op: "decline" });
   invite.append(el("strong", "", "Group invitation"), inviteText, accept, decline);
   root.append(invite);
+  // Ready check popup (HW-194).
+  const ready = el("div", "cui-popup cui-invite");
+  ready.hidden = true;
+  const readyText = el("p"),
+    readyYes = el("button", "cui-button", "Ready"),
+    readyNo = el("button", "cui-button cui-secondary", "Not ready");
+  readyYes.onclick = () => act?.({ type: "party", op: "ready" });
+  readyNo.onclick = () => act?.({ type: "party", op: "ready", answer: false });
+  ready.append(el("strong", "", "Ready check"), readyText, readyYes, readyNo);
+  root.append(ready);
+  // Named creatures already announced this visit.
+  const seenNamed = new Set();
   // Boss yells and big announcements.
   const yell = el("div", "cui-yell");
   root.append(yell);
@@ -110,6 +122,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
 
   // ---------- XP bar ----------
   const xp = el("div", "cui-xp"),
+    xpRest = el("i", "rest"),
     xpFill = el("i"),
     xpText = el("b");
   for (let i = 1; i < 20; i++) {
@@ -117,7 +130,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
     tick.style.left = `${i * 5}%`;
     xp.append(tick);
   }
-  xp.append(xpFill, xpText);
+  xp.append(xpRest, xpFill, xpText);
   document.querySelector("#hud .bottom")?.append(xp);
 
   // ---------- Death popup ----------
@@ -232,7 +245,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
         systemChat(`${e.name} dies.${e.gold ? ` Your spare experience becomes ${e.gold} gold.` : ""}`, "xp");
       } else if (e.kind === "xp" && e.to === me) {
         float(`+${e.amount} XP`, state.self.x, height(state.self.x, state.self.z) + 3, state.self.z, "xp");
-        systemChat(`${e.name} dies. You gain ${e.amount} experience.`, "xp");
+        systemChat(`${e.name} dies. You gain ${e.amount} experience${e.rested ? ` (${e.rested} from being rested)` : ""}.`, "xp");
       } else if (e.kind === "interrupt" && e.to === me) {
         castFlash = { text: "Interrupted", kind: "interrupted", until: performance.now() + 900 };
       } else if (e.kind === "emote") {
@@ -293,7 +306,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
     target.root.hidden = !e;
     if (e) {
       const color = levelColor(e.level ?? 1, p.level);
-      target.glyph.textContent = e.boss ? "☠" : "❂";
+      target.glyph.textContent = e.boss ? "☠" : e.named ? "★" : "❂";
       target.level.textContent = e.boss ? "??" : e.level ?? 1;
       target.level.style.color = e.boss ? "#ff2020" : color;
       target.root.classList.toggle("boss", !!e.boss);
@@ -360,9 +373,22 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
       }
     invite.hidden = !p.partyInvite;
     if (p.partyInvite) inviteText.textContent = `${p.partyInvite.from} invites you to join their group.`;
+    const check = p.party?.ready;
+    ready.hidden = !check || check.answered;
+    if (check) readyText.textContent = `Are you ready? ${Math.max(0, Math.ceil((check.until - serverNow()) / 1000))} seconds left.`;
+    for (const e of state.enemies) {
+      if (!e.named) continue;
+      if (e.hp <= 0) seenNamed.delete(e.id);
+      else if (!seenNamed.has(e.id) && Math.hypot(e.x - p.x, e.z - p.z) < 80) {
+        seenNamed.add(e.id);
+        systemChat(`${e.name} is nearby.`, "levelup");
+      }
+    }
+    // The pale stretch ahead of the bar is rested experience (HW-193).
+    xpRest.style.width = p.level >= MAX_LEVEL ? "0" : `${Math.min(100, ((p.xp + (p.rested ?? 0)) / p.xpNeeded) * 100)}%`;
     xpFill.style.width = `${(p.xp / p.xpNeeded) * 100}%`;
     xpText.textContent =
-      p.level >= MAX_LEVEL ? "Maximum level" : `Level ${p.level} · XP ${p.xp} / ${p.xpNeeded}`;
+      p.level >= MAX_LEVEL ? "Maximum level" : `Level ${p.level} · XP ${p.xp} / ${p.xpNeeded}${p.rested ? ` · Rested +${p.rested}` : ""}`;
   }
 
   function update(next) {
@@ -449,6 +475,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
       plate.node.classList.toggle("selected", e.id === selected);
       plate.node.classList.toggle("engaged", !!e.engaged);
       plate.node.classList.toggle("boss", !!e.boss);
+      plate.node.classList.toggle("named", !!e.named);
       plate.node.classList.toggle("evading", !!e.evading);
       const scale = Math.max(0.7, Math.min(1, 18 / Math.max(dist, 1)));
       plate.node.style.transform = `translate(${pos.x}px, ${pos.y}px) translate(-50%, -100%) scale(${e.id === selected ? 1.12 : scale})`;

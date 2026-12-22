@@ -451,6 +451,10 @@
   background: linear-gradient(#b25cff, #6a1fae);
   transition: width 0.4s;
 }
+.cui-xp i.rest {
+  background: linear-gradient(#5f8fd8, #2c4f8c);
+  opacity: 0.75;
+}
 .cui-xp b {
   position: absolute;
   inset: 0;
@@ -1058,6 +1062,14 @@ body.is-dead #world {
 }
 .cui-plate.boss .cui-plate-name {
   font-size: 12.5px;
+}
+
+.cui-plate.named .cui-plate-name {
+  color: #e8ecf4;
+  font-size: 12px;
+}
+.cui-plate.named .cui-plate-name::before {
+  content: "★ ";
 }
 
 /* ----- Dungeon Finder ----- */

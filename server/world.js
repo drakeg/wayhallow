@@ -35,6 +35,12 @@ import { TITLES } from "../public/achievements.js";
 import { WorldBoss, WORLD_BOSS } from "./worldboss.js";
 import { REAGENTS, POUCH_LIMIT } from "../public/reagents.js";
 import { TALENTS } from "../public/talents.js";
+import { createNamed, namedDelay, NAMED_RULES } from "./named.js";
+import { NAMED } from "../public/named.js";
+import { TROPHIES } from "./content-world.js";
+// Rested experience (HW-193): a full pool is a level and a half of experience. It takes 24 hours in
+// a town or at camp (online or not) to fill, and four times that logged out in the wilds.
+export const RESTED = { levels: 1.5, fillTime: 24 * 3600 * 1000, wild: 0.25 };
 const WHO_LIMIT = 40;
 const IGNORE_LIMIT = 50;
 const FRIEND_LIMIT = 50;
@@ -144,7 +150,7 @@ export class World {
     this.events = [];
     this.eventSequence = 0;
     this.resources = createHerbs(this.random, saved.resources);
-    this.enemies = createMonsters(this.random, saved.enemies);
+    this.enemies = [...createMonsters(this.random, saved.enemies), ...createNamed(saved.enemies)];
     this.enemyGrid = new Grid(100).build(this.enemies);
     this.playerGrid = new Grid(100);
     // Content that never changes is sent once per client (and again only if it changes).
@@ -391,11 +397,28 @@ export class World {
   // Counts the time between requests from a connected player; gaps of 15 seconds or more are time away.
   clock(p, now) {
     const gap = now - p.seen;
+    this.rest(p, now, gap >= 15000);
     if (gap > 0 && gap < 15000) {
       p.played = (p.played ?? 0) + gap;
       p.levelPlayed = (p.levelPlayed ?? 0) + gap;
     }
     p.seen = now;
+  }
+  // Rest builds up in towns and at camp, and more slowly while logged out elsewhere (HW-193).
+  rest(p, now, away) {
+    const since = now - (p.restAt ?? now),
+      full = p.level * 100 * RESTED.levels,
+      rate = !p.instance && inSanctuary(p) ? 1 : away ? RESTED.wild : 0;
+    p.restAt = now;
+    if (p.level >= this.levelCap) p.rested = 0;
+    else if (since > 0 && rate) p.rested = Math.min(full, (p.rested ?? 0) + (full * rate * since) / RESTED.fillTime);
+  }
+  // /named: the named creatures of each zone, and which ones you've brought down (HW-190).
+  namedList(p, now) {
+    const list = NAMED.map((n) => ({ name: n.name, level: n.level, zone: ZONES[n.zone].name, defeated: (p.tally?.[`named:${n.id}`] ?? 0) > 0 }));
+    this.system(p, `Named creatures (${list.filter((n) => n.defeated).length} of ${list.length} defeated):`, now);
+    for (const n of list) this.system(p, `${n.defeated ? "✓" : "–"} ${n.name} · level ${n.level} · ${n.zone}`, now);
+    return { named: list };
   }
   // Damage from encounter mechanics (Ashfall, Soul Drain) rather than melee swings.
   // A damage shield soaks up hits before health does.
@@ -542,7 +565,9 @@ export class World {
       content,
       self: {
         ...this.pub(p),
-        inventory: p.inventory.map(describeItem),
+        // `sell` is what a merchant pays; the shop list only covers what merchants stock (HW-197).
+        inventory: p.inventory.map((i) => ({ ...describeItem(i), sell: PRICES[i.template]?.[1] ?? null })),
+        rested: Math.floor(p.rested ?? 0),
         professions: p.professions,
         buyback: p.buyback.map(describeItem),
         potionReadyAt: p.potionReadyAt,
@@ -668,6 +693,7 @@ export class World {
     if (a.type === "played") return this.played(p, now);
     if (a.type === "friend") return this.friend(p, a, now, reject);
     if (a.type === "resets") return this.resets(p, now);
+    if (a.type === "named") return this.namedList(p, now);
     if (a.type === "inspect") return this.inspect(p, a, now, reject);
     if (a.type === "guild") return this.guilds.act(p, a, now, reject);
     if (a.type === "release") {
@@ -802,9 +828,15 @@ export class World {
           : null;
       reject(!quest, "Unknown quest.");
       reject(this.demoQuests && !this.demoQuests.has(quest.id), "That quest is part of the full game.");
-      const progress = p.quests[quest.id],
-        // Deliveries are handed in to the person they're addressed to.
-        npc = this.npcs.find((n) => n.id === (a.operation === "complete" && quest.deliver ? quest.deliver.to : quest.npc));
+      const progress = p.quests[quest.id];
+      // Abandoning works from anywhere, and the quest can be taken again (HW-196).
+      if (a.operation === "abandon") {
+        reject(!["active", "ready"].includes(progress.status), "You don’t have that quest.");
+        p.quests[quest.id] = { status: "offered", progress: 0 };
+        return { message: `Abandoned “${quest.name}”. You can take it again.` };
+      }
+      // Deliveries are handed in to the person they're addressed to.
+      const npc = this.npcs.find((n) => n.id === (a.operation === "complete" && quest.deliver ? quest.deliver.to : quest.npc));
       reject(distance(p, npc) > 4.5, "Move closer to the quest giver.");
       reject(p.talkedNpc !== npc.id, "Talk to the quest giver first.");
       if (a.operation === "accept") {
@@ -999,7 +1031,8 @@ export class World {
         (q) =>
           q.faction === p.faction &&
           now - q.seen < 15000 &&
-          (a.channel === "faction" || distance(q, p) <= 18),
+          // Copies of a dungeon share the same ground, so nearby also means the same copy (HW-199).
+          (a.channel === "faction" || (zoneOf(q) === zoneOf(p) && distance(q, p) <= 18)),
       );
     const m = {
       id: ++this.sequence,
@@ -1067,7 +1100,7 @@ export class World {
     if (e.hp === 0) this.defeat(e, now);
   }
   defeat(e, now) {
-    e.respawnAt = e.instance ? Infinity : now + monsterDelay(this.random);
+    e.respawnAt = e.instance ? Infinity : now + (e.named ? namedDelay : monsterDelay)(this.random);
     e.threat.clear();
     e.evading = false;
     e.casting = null;
@@ -1085,13 +1118,23 @@ export class World {
     for (const q of eligible) {
       const template = this.rollLoot(e),
         // Groups split kill experience, with a bonus for grouping.
-        xp = Math.round((killExperience(e.level ?? 1, q.level) * (e.boss ? 8 : 1) * (share > 1 ? 1.25 : 1)) / share);
+        base = Math.round((killExperience(e.level ?? 1, q.level) * (e.boss ? 8 : e.named ? NAMED_RULES.xpScale : 1) * (share > 1 ? 1.25 : 1)) / share),
+        // Rested characters earn double for kills until the pool runs dry (HW-193).
+        rested = q.level < this.levelCap ? Math.min(base, Math.floor(q.rested ?? 0)) : 0,
+        xp = base + rested;
+      if (rested) q.rested -= rested;
+      if (e.named) {
+        tally(q, `named:${e.named}`);
+        this.system(q, `You have brought down ${e.name}!`, now);
+      }
       q.kills++;
       const capped = this.levelCap >= MAX_LEVEL && q.level >= this.levelCap,
         gold = addExperience(q, xp, this.levelCap);
-      if (xp) this.event("xp", { to: q.id, amount: xp, name: e.name, x: e.x, z: e.z, zone: zoneOf(e), ...(capped && { capped, gold }) }, now);
+      if (xp) this.event("xp", { to: q.id, amount: xp, name: e.name, x: e.x, z: e.z, zone: zoneOf(e), ...(rested && { rested }), ...(capped && { capped, gold }) }, now);
       const items = e.boss
         ? [{ id: randomUUID(), template: ((list) => list[Math.floor(this.random() * list.length)])(DUNGEON_LOOT[e.spec] ?? DUNGEON_LOOT[dungeonOf(e.instance)?.id] ?? DUNGEON_LOOT["hollow-crypt"]) }]
+        : e.named
+          ? [{ id: randomUUID(), template: this.random() < NAMED_RULES.trophyChance ? TROPHIES[e.named] : this.zoneRare(e) }]
         : e.summoned
           ? []
           : template
@@ -1102,7 +1145,7 @@ export class World {
         ownerId: q.id,
         x: e.x,
         z: e.z,
-        coins: e.worldBoss ? WORLD_BOSS.coins : e.boss ? (dungeonOf(e.instance)?.raid ? 150 : 60) : this.rollCoins(e),
+        coins: e.worldBoss ? WORLD_BOSS.coins : e.boss ? (dungeonOf(e.instance)?.raid ? 150 : 60) : this.rollCoins(e) * (e.named ? 4 : 1),
         items,
         expiresAt: now + 300000,
         zone: zoneOf(e),
@@ -1164,6 +1207,13 @@ export class World {
         inst.enemies = inst.enemies.filter((o) => !o.summoned || o.hp > 0);
       }
     }
+  }
+  // A named creature that keeps its trophy still gives up a Rare fit for its level.
+  zoneRare(e) {
+    const rares = Object.keys(ITEMS).filter((k) => ITEMS[k].rarity === "Rare" && ITEMS[k].slot !== "consumable" && !ITEMS[k].crafted && ITEMS[k].level <= e.level),
+      best = Math.max(...rares.map((k) => ITEMS[k].level)),
+      list = rares.filter((k) => ITEMS[k].level === best);
+    return list[Math.floor(this.random() * list.length)];
   }
   // Every kill rolls its own loot: often just coin, sometimes gear or a draught.
   rollLoot(e) {
@@ -1444,7 +1494,7 @@ export class World {
         if (this.demo && !this.demo.zones.includes(zoneAt(nx, nz))) {
           if (p.demoEdgeAt === undefined || now - p.demoEdgeAt > 8000) {
             p.demoEdgeAt = now;
-            this.system(p, `The free edition ends here: ${this.demo.zoneNames} are yours to explore. Get the full game for all nine zones.`, now);
+            this.system(p, `The free edition ends here: ${this.demo.zoneNames} are yours to explore. Get the full game for all ${Object.keys(ZONES).length} zones.`, now);
           }
           (nx = p.x), (nz = p.z);
         }
@@ -1464,6 +1514,7 @@ export class World {
       this.finderAt = now;
       this.finder.tick(now);
       this.trades.tick(now);
+      this.parties.tick(now);
       for (const p of online) award(this, p, now);
     }
     this.playerGrid.build(online.filter((p) => !p.instance && !p.dead));
@@ -1652,6 +1703,8 @@ export class World {
         played: p.played ?? 0,
         levelPlayed: p.levelPlayed ?? 0,
         xpSpare: p.xpSpare ?? 0,
+        rested: p.rested ?? 0,
+        restAt: p.restAt,
         materials: p.materials,
         xp: p.xp,
         power: p.power,

@@ -94,6 +94,8 @@ export const ZONE_CREATURES = {
 };
 // Level, health and creature type follow where a creature (re)spawns.
 export function applyLevel(e) {
+  // Named creatures keep their own level, health and name wherever they stand (HW-190).
+  if (e.named) return e;
   e.level = levelAt(e.x, e.z);
   e.maxHp = mobStats(e.level).maxHp;
   const parts = String(e.id ?? "").split("-"),

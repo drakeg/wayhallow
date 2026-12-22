@@ -6,6 +6,7 @@ export const PARTY_SIZE = 5,
 // How many a group can hold: five, or ten once it has become a raid.
 export const sizeOf = (party) => (party?.raid ? RAID_SIZE : PARTY_SIZE);
 const INVITE_TTL = 60000;
+export const READY_TIME = 30000;
 
 export class Parties {
   constructor(world) {
@@ -104,7 +105,46 @@ export class Parties {
       this.notify(party, `${p.name} has made the group a raid: up to ${RAID_SIZE} can join.`, now);
       return { message: "Your group is now a raid." };
     }
-    fail(true, "Choose invite, accept, decline, leave, kick, promote or raid.");
+    if (a.op === "ready") return this.readyCheck(p, a, now, fail);
+    fail(true, "Choose invite, accept, decline, leave, kick, promote, raid or ready.");
+  }
+  // Ready check (HW-194): the leader asks, everyone answers, and the group hears the result.
+  readyCheck(p, a, now, fail) {
+    const party = this.of(p);
+    fail(!party, "You aren’t in a group.");
+    const check = party.ready;
+    if (!check) {
+      fail(a.answer === false, "There’s no ready check to answer.");
+      fail(party.leader !== p.id, "Only the group leader can start a ready check.");
+      party.ready = { until: now + READY_TIME, answers: new Map([[p.id, true]]) };
+      this.notify(party, `${p.name} starts a ready check. Answer with /ready or /notready.`, now);
+      this.settleReady(party, now);
+      return { ready: true };
+    }
+    check.answers.set(p.id, a.answer !== false);
+    this.settleReady(party, now);
+    return { ready: a.answer !== false };
+  }
+  // Ends the check once everyone online has answered, or time is up.
+  settleReady(party, now) {
+    const check = party?.ready;
+    if (!check) return;
+    const members = [...party.members].map((id) => this.world.players.get(id)).filter(Boolean),
+      silent = members.filter((q) => !check.answers.has(q.id));
+    if (now < check.until && silent.some((q) => now - q.seen < 15000)) return;
+    party.ready = null;
+    const no = members.filter((q) => check.answers.get(q.id) === false),
+      names = (list) => list.map((q) => q.name).join(", ");
+    this.notify(
+      party,
+      no.length || silent.length
+        ? `Ready check: ${[no.length && `not ready: ${names(no)}`, silent.length && `no answer: ${names(silent)}`].filter(Boolean).join(" · ")}.`
+        : "Ready check: everyone is ready!",
+      now,
+    );
+  }
+  tick(now) {
+    for (const party of this.byId.values()) this.settleReady(party, now);
   }
   remove(p, now, message) {
     const party = this.of(p);
@@ -141,6 +181,7 @@ export class Parties {
       leader: party.leader,
       raid: !!party.raid,
       size: sizeOf(party),
+      ready: party.ready ? { until: party.ready.until, answered: party.ready.answers.has(p.id) } : null,
       members: [...party.members]
         .map((id) => this.world.players.get(id))
         .filter(Boolean)

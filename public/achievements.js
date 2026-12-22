@@ -3,6 +3,7 @@
 // `tally` holds counters the server keeps for things not otherwise recorded.
 import { DUNGEON_LIST } from "./dungeon-layout.js";
 import { ZONES } from "./terrain.js";
+import { NAMED, namedDefeated } from "./named.js";
 
 const DUNGEONS = DUNGEON_LIST.filter((d) => !d.raid).map((d) => d.id),
   RAIDS = DUNGEON_LIST.filter((d) => d.raid).map((d) => d.id),
@@ -28,6 +29,8 @@ export const ACHIEVEMENTS = [
   { id: "cairn-friend", category: "Adventure", name: "Friend of the Cairn", text: "Complete Brightcairn’s four quests and stand one day of the Cairn’s Watch.", points: 10, goal: 5, progress: (p) => ["shard-wilds", "prism-shards", "glassback-hunt", "shardbound-raiders"].filter((id) => p.quests?.[id]?.status === "complete").length + Math.min(1, t(p, "cairnWatch")) },
   { id: "steady-hands", category: "Adventure", name: "Steady Hands", text: "Complete 10 daily or weekly quests.", points: 10, goal: 10, progress: (p) => t(p, "cairnWatch") + t(p, "dailies") + t(p, "weeklies") },
   { id: "tithes-paid", category: "Adventure", name: "Tithes Paid", text: "Complete the Crown’s Tithe, the Spire’s Due and the Colossus Bounty.", points: 10, goal: 3, progress: (p) => ["crown-tithe", "spire-due", "colossus-bounty"].filter((id) => t(p, `weekly:${id}`) > 0).length },
+  { id: "named-3", category: "Adventure", name: "Name-Taker", text: "Bring down 3 different named creatures.", points: 10, goal: 3, progress: (p) => namedDefeated(p).length },
+  { id: "named-all", category: "Adventure", name: "Struck from the List", text: `Bring down all ${NAMED.length} named creatures.`, points: 25, title: "the Name-Taker", goal: NAMED.length, progress: (p) => namedDefeated(p).length },
   { id: "gold-1000", category: "Adventure", name: "Well-Off", text: "Hold 1,000 gold at once.", points: 10, goal: 1000, progress: (p) => p.coins ?? 0 },
   // Dungeons & Raids
   { id: "first-dungeon", category: "Dungeons & Raids", name: "Into the Dark", text: "Defeat the final boss of any dungeon.", points: 10, goal: 1, progress: (p) => DUNGEONS.filter((id) => cleared(p, id)).length },

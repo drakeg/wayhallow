@@ -63,6 +63,25 @@ export function filterQuests(
       `${d.name} ${d.objective} ${d.area}`.toLowerCase().includes(q),
   );
 }
+// Which creatures count for a quest (HW-198).
+export const questCounts = (def, e) =>
+  !!((def.kill && (def.kill.zone ? e.zoneId === def.kill.zone : e.kind === def.kill.kind)) || def.collect?.kinds.includes(e.kind));
+// Where a quest's next step is, for the map and the quest log: a place or creature, or null when
+// nothing for it is close enough to see (HW-198).
+export function questPoint(s, def, progress) {
+  const npc = (id) => s.npcs.find((n) => n.id === id) ?? null,
+    { x, z } = s.self,
+    nearest = (list) => list.reduce((best, o) => (!best || Math.hypot(o.x - x, o.z - z) < Math.hypot(best.x - x, best.z - z) ? o : best), null);
+  if (def.deliver && progress.status === "ready") return npc(def.deliver.to);
+  if (["ready", "offered"].includes(progress.status)) return npc(def.npc);
+  if (def.id === "starleaf") return nearest(s.resources.filter((r) => r.available && (r.kind ?? "starleaf") === "starleaf"));
+  if (def.worldBoss) return s.worldBoss ?? null;
+  if (def.boss && s.self.instance) return s.enemies.find((e) => e.boss && e.hp > 0) ?? null;
+  if (def.boss) return s.portals.find((p) => p.type === "enter" && p.id === `${def.boss}-door`) ?? null;
+  const alive = s.enemies.filter((e) => e.hp > 0);
+  if (def.kill || def.collect) return nearest(alive.filter((e) => questCounts(def, e)));
+  return nearest(alive);
+}
 export function bagCells(items, query = "", capacity = 60) {
   const q = query.trim().toLowerCase(),
     filtered = items.filter((i) =>

@@ -63,7 +63,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **World boss:** **Gharrowmaw, the Wandering Colossus**, roams the Outer Ring. It is tuned for a level-35 group. Everyone online hears when it wakes, and everyone who helps bring it down earns an Epic.
 - **Professions:** at Wayfarer’s Camp, Herbalist Mira teaches **Herbalism** and **Alchemy**, and Smith Bran Hollis teaches **Mining** and **Blacksmithing**. Every zone has its own herb, and most have an ore (the Shardfields’ Rosecore makes the best forged gear, at Blacksmithing 95); turn on **Herbs & ore** on the map (**M**) to find them. Brew potions and forge Rare gear in Professions (**K**).
 - **Together:**
-  - **groups** of five (`/invite Name`, `/p` for party chat);
+  - **groups** of five (`/invite Name`, `/p` for party chat, `/ready` for a ready check);
   - **guilds** (charter from Registrar Corwin Hale; **J** for the roster, `/g` for guild chat);
   - **mail** at any provisioner's mailbox;
   - **face-to-face trading** (right-click a player, or `/trade Name`);
@@ -71,8 +71,10 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
   - `/who` lists your faction's adventurers online, and `/roll` (or `/roll 6`) rolls dice for your group;
   - `/r` replies to your last whisper, `/ignore` hides someone, `/afk` and `/dnd` mark you away or busy, and `/played` shows your time played. `/friend` keeps a friends list, `/me` sends an emote, `/inspect` shows someone's level and gear, and `/reset` says when dailies and weeklies come back. `/help` lists every command.
 - **Sound:** music written by the game as you play, with its own mood in every zone and a drumbeat that rises in combat, plus ambient sound and effects. Set the volumes in the game menu (**Esc**).
-- **At the level cap:** experience you can no longer use turns into gold, and there are five **daily quests** (the Cairn’s Watch and Cut Back the Glass in Brightcairn, Keep the Lamps Lit and Douse the Dark in Lanternwatch, Hold the Reach at Starfall Rest) and three **weekly quests** that reset each Monday (the Crown’s Tithe and the Spire’s Due for the raids, and the Colossus Bounty for Gharrowmaw).
-- **Achievements (Y):** 30 goals across the whole game. Eleven of them unlock a **title** for your nameplate.
+- **At the level cap:** experience you can no longer use turns into gold, and there are five **daily quests** (the Cairn’s Watch and Cut Back the Glass in Brightcairn, Keep the Lamps Lit and Douse the Dark in Lanternwatch, Hold the Reach at Starfall Rest; three more in Harrowford, Hollowfrost Lodge and Duskhollow open from levels 7, 13 and 22) and three **weekly quests** that reset each Monday (the Crown’s Tithe and the Spire’s Due for the raids, and the Colossus Bounty for Gharrowmaw).
+- **Named creatures:** every zone has one, with its own lair and an Epic trophy. `/named` lists them and marks the ones you have brought down.
+- **Rested experience:** time in town or logged out builds up rest, and kills give double experience while it lasts.
+- **Achievements (Y):** 32 goals across the whole game. Twelve of them unlock a **title** for your nameplate.
 
 ## Controls
 

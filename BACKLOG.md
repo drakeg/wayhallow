@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 26](docs/agile/sprints/sprint-26.md)
+## Current sprint: [Sprint 27](docs/agile/sprints/sprint-27.md)
 
-Old haunts at the cap: HW-181 to HW-189
+Names on the list: HW-190 to HW-199
 
 ## Priorities (updated 2026-12-10)
 
@@ -40,15 +40,25 @@ Old haunts at the cap: HW-181 to HW-189
 | HW-178 | Story | **Steady Hands:** an achievement for ten daily or weekly quests | Achievements | 1 | Done (Sprint 25) |
 | HW-179 | Story | **`/help`:** every slash command in one list | Social | 1 | Done (Sprint 25) |
 | HW-180 | Bug | Spare experience at the cap was lost on a server restart | Gameplay | 1 | Done (Sprint 25) |
-| HW-181 | Story | **Douse the Dark:** a Gravelight Catacombs daily at level 35 | World | 2 | In review (Sprint 26) |
-| HW-182 | Story | **Hold the Reach:** a Starfall Reach daily at level 35 | World | 2 | In review (Sprint 26) |
-| HW-183 | Story | **The Colossus Bounty:** a weekly quest for Gharrowmaw | Dungeons & Raids | 3 | In review (Sprint 26) |
-| HW-184 | Story | **Tithes Paid:** an achievement for all three weekly quests | Achievements | 1 | In review (Sprint 26) |
-| HW-185 | Story | **`/friend`, `/friends`, `/unfriend`:** a friends list with an online notice | Social | 3 | In review (Sprint 26) |
-| HW-186 | Story | **`/me`:** emotes for those nearby | Social | 1 | In review (Sprint 26) |
-| HW-187 | Story | **`/reset`:** when daily and weekly quests reset | Social | 1 | In review (Sprint 26) |
-| HW-188 | Story | **`/inspect`:** a nearby adventurer's level, class and gear | Social | 2 | In review (Sprint 26) |
-| HW-189 | Bug | The quest log offered “Find a brambleling” for every quest in progress | Client | 1 | In review (Sprint 26) |
+| HW-181 | Story | **Douse the Dark:** a Gravelight Catacombs daily at level 35 | World | 2 | Done (Sprint 26) |
+| HW-182 | Story | **Hold the Reach:** a Starfall Reach daily at level 35 | World | 2 | Done (Sprint 26) |
+| HW-183 | Story | **The Colossus Bounty:** a weekly quest for Gharrowmaw | Dungeons & Raids | 3 | Done (Sprint 26) |
+| HW-184 | Story | **Tithes Paid:** an achievement for all three weekly quests | Achievements | 1 | Done (Sprint 26) |
+| HW-185 | Story | **`/friend`, `/friends`, `/unfriend`:** a friends list with an online notice | Social | 3 | Done (Sprint 26) |
+| HW-186 | Story | **`/me`:** emotes for those nearby | Social | 1 | Done (Sprint 26) |
+| HW-187 | Story | **`/reset`:** when daily and weekly quests reset | Social | 1 | Done (Sprint 26) |
+| HW-188 | Story | **`/inspect`:** a nearby adventurer's level, class and gear | Social | 2 | Done (Sprint 26) |
+| HW-189 | Bug | The quest log offered “Find a brambleling” for every quest in progress | Client | 1 | Done (Sprint 26) |
+| HW-190 | Story | **Named creatures:** one per zone, with its own lair, trophy Epic and `/named` | World | 5 | In review (Sprint 27) |
+| HW-191 | Story | **Dailies on the road up:** Walk the Hedges, Fresh Tracks and Count the Lanterns, from levels 7, 13 and 22 | World | 2 | In review (Sprint 27) |
+| HW-192 | Story | **Name-Taker** and **Struck from the List:** achievements for named creatures | Achievements | 1 | In review (Sprint 27) |
+| HW-193 | Story | **Rested experience:** double experience for kills after time in town or logged out | Gameplay | 3 | In review (Sprint 27) |
+| HW-194 | Story | **`/ready`:** a ready check for groups and raids | Social | 3 | In review (Sprint 27) |
+| HW-195 | Story | **Sell all spare Uncommon gear** in one go | Professions | 2 | In review (Sprint 27) |
+| HW-196 | Story | **Abandon a quest** from the quest log | Client | 2 | In review (Sprint 27) |
+| HW-197 | Bug | Merchants showed no price for most gear, and wouldn't buy the Hollow Crypt's Epics | Client | 1 | In review (Sprint 27) |
+| HW-198 | Bug | The quest log tracked any creature, showed 60 XP for every quest, and couldn't find the Hollow Crypt | Client | 2 | In review (Sprint 27) |
+| HW-199 | Bug | Nearby chat leaked between copies of a dungeon; two pairs of townsfolk shared a name; the free edition said nine zones | World | 1 | In review (Sprint 27) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)

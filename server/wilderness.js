@@ -9,7 +9,7 @@ export const monsterDelay = (random) =>
   Math.floor(random() * (MONSTER_RESPAWN.max - MONSTER_RESPAWN.min + 1));
 import { DUNGEON_LIST } from "../public/dungeon-layout.js";
 // Keep towns and the ground in front of dungeon doors clear of wandering creatures.
-const nearTown = (x, z) =>
+export const nearTown = (x, z) =>
   TOWNS.some((t) => Math.hypot(x - t.x, z - t.z) < t.r + 30) ||
   DUNGEON_LIST.some((d) => d.zone && Math.hypot(x - d.door.x, z - d.door.z) < 22);
 export function monsterPosition(random, others = [], players = [], old = null, cell = null) {
