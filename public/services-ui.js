@@ -223,8 +223,15 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
           ],
         );
       }
+      const spare = p.inventory.filter((i) => i.rarity === "Uncommon" && i.slot !== "consumable" && i.sell != null && !Object.values(p.equipment).includes(i.id));
+      if (spare.length > 1) {
+        const total = spare.reduce((n, i) => n + i.sell, 0);
+        row(`Spare Uncommon gear ×${spare.length}`, "Everything Uncommon you aren’t wearing. You can buy it back.", [
+          button(`Sell all · ${total}g`, { type: "sell", vendor, spare: true }),
+        ]);
+      }
       for (const item of p.inventory) {
-        const price = s.shop.find((i) => i.template === item.template)?.sell,
+        const price = item.sell,
           worn = Object.values(p.equipment).includes(item.id);
         row(
           item.name,
@@ -248,7 +255,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
         body.append(
           el(
             "p",
-            "The last ten items you sell appear here for buyback at the price paid to you.",
+            "The last things you sell (ten or more) appear here for buyback at the price paid to you.",
           ),
         );
       for (const i of p.buyback)

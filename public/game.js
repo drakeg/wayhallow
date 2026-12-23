@@ -8,7 +8,7 @@ import { REAGENTS, REAGENT_IDS } from "./reagents.js";
 import { withTalents } from "./talents.js";
 import { characterUi } from "./character-ui.js";
 import { accountUi } from "./accounts-ui.js";
-import { BAR_KEYS, bagCells, bagItems, questMarker, stackConsumables, itemIconStyle } from "./ui-model.js";
+import { BAR_KEYS, bagCells, bagItems, questMarker, stackConsumables, itemIconStyle, questPoint } from "./ui-model.js";
 import { createHud, iconStyle, abilityIcon } from "./hud.js";
 import { createCombatUi } from "./combat-ui.js";
 import { createGuildUi } from "./guild-ui.js";
@@ -257,7 +257,9 @@ function avatar(p, modelKey = heroLook(p.classId, p.gender)) {
 }
 function enemy(e) {
   const type = CREATURES[e.kind] ?? CREATURES.brambleling,
-    rig = createRig(type.model, { tint: type.tint, size: type.size ?? 1 });
+    // Named creatures stand a third taller than their kin.
+    grown = e.named ? 1.35 : 1,
+    rig = createRig(type.model, { tint: type.tint, size: (type.size ?? 1) * grown });
   let g;
   if (rig) {
     g = new THREE.Group();
@@ -266,7 +268,7 @@ function enemy(e) {
   } else g = createCreature();
   g.userData.enemy = e.id;
   g.userData.kind = e.kind;
-  g.userData.plateY = type.plate ?? (e.boss ? 2.9 : type.model === "fox" ? 1.4 * (type.size ?? 1) : 1.95);
+  g.userData.plateY = (type.plate ?? (e.boss ? 2.9 : type.model === "fox" ? 1.4 * (type.size ?? 1) : 1.95)) * grown;
   scene.add(g);
   return g;
 }
@@ -678,7 +680,7 @@ function updateQuests() {
         queueInteraction({ type: "talk", target: npc.id });
       else if (id === "crypt") {
         if (state.self.instance) notice("Vorlath waits in the Warden’s Sanctum at the far end of the crypt.");
-        else queueInteraction({ type: "enter", target: "crypt-door" });
+        else queueInteraction({ type: "enter", target: "hollow-crypt-door" });
       } else if (id === "starleaf") {
         const r = [...state.resources]
           .filter((r) => r.available && (r.kind ?? "starleaf") === "starleaf")
@@ -690,8 +692,9 @@ function updateQuests() {
         if (r) queueInteraction({ type: "gather", target: r.id });
         else notice("Starleaf is regrowing. Try again shortly.");
       } else if (questHint(id, def).target) {
-        selected = nearest()?.id;
-        notice(selected ? "Target found. Use abilities 1–4." : "Nothing to fight nearby.");
+        const found = questPoint(state, def, q);
+        if (found) selected = found.id;
+        notice(found ? `Target found: ${found.name}. Use abilities 1–4.` : `Nothing for this quest nearby. Look in: ${def.area}.`);
       } else notice(questHint(id, def).text);
       canvas.focus();
     };
@@ -1129,7 +1132,7 @@ $("quest-action").onclick = async () => {
     $("dialogue").close();
     notice(
       q.status === "offered"
-        ? "Quest accepted. Objectives are in the Stillwood."
+        ? `Quest accepted. ${state.questDefinitions[dialogueNpc.quest].objective}.`
         : "Quest complete. Gold and experience received.",
     );
   } catch (e) {
@@ -1623,13 +1626,13 @@ const SLASH_HELP = [
   "/s message · say to those nearby   /f message · your faction",
   "/w name message · whisper   /r message · reply to the last whisper",
   "/p, /g, /o message · group, guild and officer chat",
-  "/invite name, /kick name, /promote name, /leave, /raid · your group",
+  "/invite name, /kick name, /promote name, /leave, /raid, /ready, /notready · your group",
   "/ginvite, /gkick, /gpromote, /gdemote, /gleader, /gquit, /gmotd, /groster · your guild",
   "/trade name · trade   /who · who’s online   /roll [max] · roll dice",
   "/ignore [name], /unignore name · hide someone’s chat   /afk, /dnd [message] · away or busy",
   "/friend [name], /unfriend name · your friends list   /friends · who’s on it",
   "/me action · an emote for those nearby   /inspect name · someone’s level and gear",
-  "/played · time played   /reset · when dailies and weeklies reset   /help · this list",
+  "/played · time played   /reset · when dailies and weeklies reset   /named · named creatures   /help · this list",
 ];
 async function slashCommand(text) {
   const [cmd, ...rest] = text.slice(1).trim().split(/\s+/),
@@ -1639,6 +1642,9 @@ async function slashCommand(text) {
   if (["leave", "leaveparty", "leavegroup"].includes(c)) return partyAction({ op: "leave" });
   if (["kick", "uninvite"].includes(c)) return partyAction({ op: "kick", name: arg });
   if (["raid", "convertraid", "makeraid"].includes(c)) return partyAction({ op: "raid" });
+  if (["ready", "readycheck", "rc"].includes(c)) return partyAction({ op: "ready" });
+  if (["notready", "nr"].includes(c)) return partyAction({ op: "ready", answer: false });
+  if (c === "named") return api("/api/actions", { type: "named" }).catch((e) => uiError(e.message));
   if (c === "trade") return tradeUi.request(arg);
   if (c === "who") return api("/api/actions", { type: "who" }).catch((e) => uiError(e.message));
   if (["roll", "random", "rnd"].includes(c)) {

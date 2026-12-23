@@ -1,3 +1,15 @@
+## 0.37.0 — Names on the list (Sprint 27)
+
+- **Named creatures** (HW-190): every zone has one, from Old Snaggletusk in the Stillwood to Facet-King Orrim in the Shardfields. Each keeps to its own lair, is much tougher than its kin, and comes back 20 to 40 minutes after it falls. It always drops a Rare or better, with about a one-in-three chance of a trophy: an Epic only it carries, which can be traded and mailed. You're told when one is near, it shows on the map, and `/named` lists them all.
+- **Dailies on the road up** (HW-191): Reeve Linnet Oakes in Harrowford (level 7, and in the free edition), Snow-warden Kettil Arn at Hollowfrost Lodge (level 13) and Isaura Finch in Duskhollow (level 22) each have a daily quest.
+- **Rested experience** (HW-193): time in a town or at camp, or logged out, builds up rest. While it lasts, kills give double experience. The blue stretch of the experience bar shows how much you have.
+- **Ready checks** (HW-194): a group leader types `/ready`, everyone gets a Ready / Not ready box (or `/ready` and `/notready`), and the group hears the result within 30 seconds.
+- **Sell spare gear in one go** (HW-195): one button at any merchant for all the Uncommon gear you aren't wearing. It can all be bought back.
+- **Abandon a quest** (HW-196) from the quest log, and take it again whenever you like.
+- **Two new achievements** (HW-192): *Name-Taker* (three named creatures) and *Struck from the List* (all eleven, title “the Name-Taker”).
+- **Fixes:** merchants now show a price for all gear, and buy the Hollow Crypt's Epics (HW-197). The quest log targets and tracks the right creature, dungeon door or person, shows the real experience reward, and its Hollow Crypt button works (HW-198). Nearby chat and emotes no longer reach other groups' copies of a dungeon, two townsfolk who shared a name have new ones, and the free edition's border message gives the right number of zones (HW-199).
+- Two hundred and fifteen checks, including new tests for every item above.
+
 ## 0.36.0 — Old haunts at the cap (Sprint 26)
 
 - **Two more daily quests** (HW-181, HW-182): Candlewright Orla Venn in Lanternwatch offers **Douse the Dark** (bring down Ossian in the Gravelight Catacombs, 550 gold), and Skywarden Corin Ashby at Starfall Rest offers **Hold the Reach** (ten creatures of Starfall Reach, 400 gold). Both are once a day at level 35.

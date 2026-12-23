@@ -92,7 +92,7 @@ test("the free edition offers only its own zones' quests", () => {
   const w = new World({}, { demo: true }),
     h = hero(w),
     quests = Object.keys(w.state(h.a.token, 0, 2000).self.quests).sort();
-  assert.deepEqual(quests, ["barrow-boss", "bristle-tusks", "crypt", "harrow", "seed-grain", "starleaf", "wildgrowth"]);
+  assert.deepEqual(quests, ["barrow-boss", "bristle-tusks", "crypt", "harrow", "seed-grain", "starleaf", "walk-the-hedges", "wildgrowth"]);
   // A letter for Reedwatch, in the Marsh, can't be delivered in the free edition.
   assert.ok(!quests.includes("letter-reedwatch"));
   assert.throws(() => h.act({ type: "quest", operation: "accept", quest: "letter-reedwatch" }), /full game/);

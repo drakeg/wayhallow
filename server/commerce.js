@@ -41,6 +41,13 @@ export const RECIPES = {
 const requireThat = (ok, message) => {
   if (!ok) throw Object.assign(new Error(message), { status: 400 });
 };
+const BUYBACK = 10;
+// Uncommon weapons, armour and charms in the bags that aren't being worn (HW-195).
+export const spareGear = (p) =>
+  p.inventory.filter((i) => {
+    const def = ITEMS[i.template];
+    return def?.rarity === "Uncommon" && def.slot !== "consumable" && Object.hasOwn(PRICES, i.template) && !Object.values(p.equipment).includes(i.id);
+  });
 // Herbs free to sell or brew: four Starleaf stay reserved while the gathering quest is active.
 export function surplus(p, kind = "starleaf") {
   return Math.max(
@@ -91,6 +98,18 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
     p.inventory.push({ id: randomUUID(), template: a.template });
     return { message: `Bought ${ITEMS[a.template].name} for ${price} gold.` };
   }
+  // Sell every spare piece of Uncommon gear at once (HW-195). All of it can be bought back.
+  if (a.type === "sell" && a.spare) {
+    const spare = spareGear(p);
+    requireThat(spare.length, "You have no spare Uncommon gear to sell.");
+    const sold = spare.map((i) => ({ ...i, price: PRICES[i.template][1] })),
+      total = sold.reduce((n, i) => n + i.price, 0),
+      gone = new Set(sold.map((i) => i.id));
+    p.inventory = p.inventory.filter((i) => !gone.has(i.id));
+    p.coins += total;
+    p.buyback = [...sold, ...p.buyback].slice(0, Math.max(BUYBACK, sold.length));
+    return { message: `Sold ${sold.length} Uncommon ${sold.length === 1 ? "item" : "items"} for ${total} gold.` };
+  }
   if (a.type === "sell") {
     const kind = typeof a.item === "string" && a.item.startsWith("reagent-") ? a.item.slice(8) : null;
     if (kind) {
@@ -122,7 +141,7 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
     p.inventory = p.inventory.filter((i) => i.id !== item.id);
     p.coins += price;
     p.buyback.unshift({ ...item, price });
-    p.buyback = p.buyback.slice(0, 10);
+    p.buyback = p.buyback.slice(0, BUYBACK);
     return { message: `Sold ${ITEMS[item.template].name} for ${price} gold.` };
   }
   if (a.type === "buyback") {

@@ -1,7 +1,7 @@
 import { CRYPT, DUNGEON_LIST, dungeonOf } from "./dungeon-layout.js";
 import { WORLD_HALF, WORLD_SIZE, WORLD_LIMIT, ZONES, TOWNS } from "./world-config.js";
 import { zoneWeights, zoneAt, terrainHeight, lakeAt, ROADS, HOUSES, LAKES } from "./terrain.js";
-import { mapPoint, filterQuests, questMarker, zoneBounds, RANK_NAMES } from "./ui-model.js";
+import { mapPoint, filterQuests, questMarker, questPoint, zoneBounds, RANK_NAMES } from "./ui-model.js";
 import { REAGENTS, REAGENT_IDS } from "./reagents.js";
 import { TALENTS, TALENT_TIERS } from "./talents.js";
 const $ = (id) => document.getElementById(id);
@@ -520,6 +520,8 @@ export function createHud({
     for (const m of s.self.party?.members ?? []) if (m.id !== s.self.id && !m.instance) marker(m, "#6fa0ff", mini ? 3 : 5);
     for (const p of s.players) if (p.id !== s.self.id) marker(p, p.faction === s.self.faction ? "#93c9dc" : "#ce705e", mini ? 2.5 : 3.5);
     for (const l of s.loot) marker(l, "#ffe284", mini ? 3 : 4);
+    // A named creature close enough to see (HW-190).
+    if (!s.self.instance) for (const e of s.enemies) if (e.named && e.hp > 0) marker(e, "#e8ecf4", mini ? 4 : 6);
     // The roaming world boss shows on every big map while it's awake.
     const wb = s.worldBoss;
     if (wb && !s.self.instance && (!mini || inView(wb.x, wb.z))) {
@@ -600,7 +602,7 @@ export function createHud({
       ["p", npc.text],
       ["p", `${q.objective}: ${progress.progress} / ${q.required}`],
       ["small", q.area],
-      ["strong", `Rewards: ${q.reward} gold · 60 XP`],
+      ["strong", `Rewards: ${q.reward} gold · ${q.xp ?? 60} XP`],
     ]) {
       const e = document.createElement(tag);
       e.textContent = text;
@@ -609,12 +611,11 @@ export function createHud({
     const b = document.createElement("button");
     b.textContent = "Track on map";
     b.onclick = () => {
-      waypoint =
-        progress.status === "ready" || progress.status === "offered"
-          ? npc
-          : q.id === "starleaf"
-            ? s.resources.find((r) => r.available)
-            : s.enemies.find((e) => e.hp > 0);
+      waypoint = questPoint(getState(), q, progress);
+      if (!waypoint) {
+        b.textContent = "Nothing close by · see the area above";
+        return;
+      }
       $("atlas").classList.remove("journal-mode");
       $("atlas-title").textContent = "Map & Quest Log";
       update();
@@ -631,6 +632,17 @@ export function createHud({
       guide(q.id);
     };
     $("quest-detail").append(action);
+    // Abandoning asks once more before it throws away progress (HW-196).
+    if (["active", "ready"].includes(progress.status)) {
+      const drop = document.createElement("button");
+      drop.textContent = "Abandon quest";
+      drop.onclick = () => {
+        if (drop.dataset.sure) return act({ type: "quest", quest: q.id, operation: "abandon" });
+        drop.dataset.sure = "1";
+        drop.textContent = "Really abandon? Progress is lost";
+      };
+      $("quest-detail").append(drop);
+    }
   }
   function update() {
     const s = getState();

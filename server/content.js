@@ -288,6 +288,7 @@ export function initAdventure(p) {
   };
   for (const id of Object.keys(QUESTS)) p.quests[id] ??= { status: "offered", progress: 0 };
   p.explored ??= [];
+  p.rested ??= 0;
   if (["active", "ready"].includes(p.quests.starleaf?.status)) {
     p.quests.starleaf.progress = Math.min(4, p.materials.starleaf);
     p.quests.starleaf.status = p.materials.starleaf >= 4 ? "ready" : "active";

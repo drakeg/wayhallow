@@ -2,6 +2,7 @@
 // quest givers and quest chains. All names and text are original to Wayhallow.
 import { TOWNS } from "../public/terrain.js";
 import { DUNGEONS } from "../public/dungeon-layout.js";
+import { NAMED } from "../public/named.js";
 
 // ---------- Gear ----------
 // Each zone has an Uncommon and a Rare tier of weapon, chest and charm. Stats follow the
@@ -161,6 +162,8 @@ const FOLK = [
     "Those Bristlebacks are tearing up the fields. Bring me their tusks and I’ll make it worth your while.", "bristle-tusks"],
   ["harrowford", "harrowford-courier", "Pell Ashby", "Courier", "npc-town", -12, -2,
     "I’ve a sealed letter for Warden Isolde Fen at Reedwatch, but my knees won’t take the marsh road. Would you carry it south?", "letter-reedwatch"],
+  ["harrowford", "harrowford-reeve", "Reeve Linnet Oakes", "Reeve of the hedges", "npc-town-f", 12, -6,
+    "The hedges need walking every day, or the hounds are in the barley by nightfall. Clear eight of whatever you find out there and I’ll see you paid. Come back tomorrow and I’ll say the same.", "walk-the-hedges"],
   // Reedwatch — Saltreed Marsh (levels 9–13).
   ["reedwatch", "reedwatch-quest", "Warden Isolde Fen", "Keeper of the marsh road", "npc-captain", 4, -4,
     "Something stirs in the Blackwater Pools. Cultists chant in the fog and the lurkers grow bold. Drive back eight of them.", "fog"],
@@ -179,6 +182,8 @@ const FOLK = [
     "The Frostfang alphas lead the packs. Fell four of them and the packs will scatter for a season.", "alpha-hunt"],
   ["hollowfrost", "hollowfrost-courier", "Brin Halloway", "Trapper", "npc-town", -5.5, 12.5,
     "Captain Hedda Stone at Cragmoor Hold needs to hear what we’ve seen in the high passes. Take her this map?", "map-cragmoor"],
+  ["hollowfrost", "hollowfrost-warden", "Snow-warden Kettil Arn", "Keeper of the snow road", "npc-captain", 12, -6,
+    "Snow covers the tracks each night, and each morning there are new ones. Eight fewer things making them, once a day. That’s all I ask.", "fresh-tracks"],
   // Cragmoor Hold — Greyspire Crags (levels 15–20).
   ["cragmoor", "cragmoor-quest", "Captain Hedda Stone", "Commander of Cragmoor Hold", "npc-captain", 4, -4,
     "Greyspire brigands hold the high passes, and their stonecallers wake things best left sleeping. Break eight of them.", "brigands"],
@@ -200,6 +205,8 @@ const FOLK = [
   ["cinderhold", "cinderhold-courier", "Bryn Coalfoot", "Courier", "npc-town", -5.5, 12.5,
     "Warden Ysolde at Duskhollow is waiting on news from the waste. The south road through the Crags will get you there.", "news-duskhollow"],
   // Duskhollow — Gloamwood (levels 22–25).
+  ["duskhollow", "duskhollow-bearer", "Isaura Finch", "Lantern-bearer", "npc-town-f", 12, -6,
+    "I walk the lanterns out at dusk and count them back at dawn. The count’s been short. Thin the wood by eight each day, and I might get a full one.", "count-the-lanterns"],
   ["duskhollow", "duskhollow-quest", "Warden Ysolde Thorn", "Warden of the Gloamwood", "npc-captain", 4, -4,
     "The wood has woken, and none of it is friendly. Thin the stalkers and the wardens of the hollow — eight of them.", "gloam-wake"],
   ["duskhollow", "duskhollow-herbalist", "Old Mother Fen", "Herbalist", "npc-town-f", -10, -4,
@@ -226,7 +233,7 @@ const FOLK = [
     "The Voidmaws come through the cracks in the sky. Close them for good — eight should do.", "voidmaw-hunt"],
   ["starfall", "starfall-archivist", "Archivist Wend", "Keeper of the lens-glass", "npc-town", -5.5, 12.5,
     "The Astral seekers carry fragments of the great lens they broke. Bring me six, and perhaps one day we can mend it.", "lens-fragments"],
-  ["starfall", "starfall-skywarden", "Skywarden Corin Ashby", "Watcher of the wells", "npc-captain", -12, 8,
+  ["starfall", "starfall-skywarden", "Skywarden Tamsin Rourke", "Watcher of the wells", "npc-captain", -12, 8,
     "The sky keeps cracking, and the Reach keeps filling. Once a day, clear ten of the things that come through and tell me the wells still stand.", "hold-the-reach"],
   ["starfall", "starfall-runner", "Bram Ollery", "Lamp-oil runner", "npc-town", 4, 9,
     "West along the north road, where the mist sits on the moor, Lanternwatch keeps its lamps lit against the dead. Take them this oil?", "oil-lanternwatch"],
@@ -241,7 +248,7 @@ const FOLK = [
     "The peat shamblers rise wherever the bog takes a body. Lay eight of them to rest, and mind the deep pools.", "shambler-rest"],
   ["lanternwatch", "lanternwatch-lamplighter", "Lamplighter Bess Carrow", "Keeper of the nightly lamps", "npc-town-f", -12, 8,
     "Every night the dead creep closer to the lamps. Once a day, thin them out on the moor: ten of them, and I can keep the wicks burning.", "lamps-lit"],
-  ["lanternwatch", "lanternwatch-candlewright", "Candlewright Orla Venn", "Maker of the long candles", "npc-town-f", 0, 14,
+  ["lanternwatch", "lanternwatch-candlewright", "Candlewright Nessa Thrale", "Maker of the long candles", "npc-town-f", 0, 14,
     "Ossian drinks the light below the moor, and every candle I make burns shorter for it. Once a day, take four friends into the Catacombs and douse him.", "douse-dark"],
   ["lanternwatch", "lanternwatch-courier", "Pip Hartley", "Lamp-runner", "npc-town", 12, -6,
     "Brightcairn, away south past the Dunes, sends for oil and candles every season and never says why. Take them this crate, and see what they’re fighting.", "crate-brightcairn"],
@@ -327,6 +334,10 @@ export const WORLD_QUESTS = {
   // A daily quest for the level cap: it can be done again each day (server's local date).
   "cairn-watch": { name: "The Cairn’s Watch", npc: "brightcairn-watch", required: 10, reward: 450, xp: 6000, objective: "Defeat creatures of the Shardfields (daily)", area: "The Shardfields · south · resets each day", kill: { zone: "shard" }, minLevel: 35, daily: true },
   "glass-mother-daily": { name: "Cut Back the Glass", npc: "brightcairn-delver", required: 1, reward: 600, xp: 9000, objective: "Defeat Corundra, the Glass Mother, in the Heartglass Delve (daily)", area: "The Heartglass Delve · east of Brightcairn · resets each day", boss: "heartglass", minLevel: 35, daily: true },
+  // Sprint 27: dailies for the road up, long before the cap (HW-191).
+  "walk-the-hedges": { name: "Walk the Hedges", npc: "harrowford-reeve", required: 8, reward: 80, xp: 450, objective: "Defeat creatures of the Amber Downs (daily)", area: "The Amber Downs · east of the Stillwood · resets each day", kill: { zone: "downs" }, minLevel: 7, daily: true },
+  "fresh-tracks": { name: "Fresh Tracks", npc: "hollowfrost-warden", required: 8, reward: 140, xp: 900, objective: "Defeat creatures of Frostmere Vale (daily)", area: "Frostmere Vale · north of the Stillwood · resets each day", kill: { zone: "frost" }, minLevel: 13, daily: true },
+  "count-the-lanterns": { name: "Count the Lanterns", npc: "duskhollow-bearer", required: 8, reward: 260, xp: 2000, objective: "Defeat creatures of Gloamwood (daily)", area: "Gloamwood · south-west · resets each day", kill: { zone: "gloam" }, minLevel: 22, daily: true },
   // Sprint 25: a Wraithmoor daily, and weekly raid quests that reset each Monday (HW-176, HW-177).
   "lamps-lit": { name: "Keep the Lamps Lit", npc: "lanternwatch-lamplighter", required: 10, reward: 380, xp: 5000, objective: "Defeat creatures of the Wraithmoor (daily)", area: "The Wraithmoor · north · resets each day", kill: { zone: "moor" }, minLevel: 35, daily: true },
   "crown-tithe": { name: "The Crown’s Tithe", npc: "brightcairn-raidwarden", required: 1, reward: 1500, xp: 15000, objective: "Defeat the final boss of the Molten Crown (weekly)", area: "The Molten Crown · raid · resets each Monday", boss: "molten-crown", minLevel: 35, weekly: true },
@@ -441,6 +452,24 @@ DUNGEON_LOOT["world-boss"] = ["Colossus-bone maul", "Hide of the Wanderer", "Gha
   GEAR_PRICES[key] = [null, 1100];
   return key;
 });
+// Named creatures carry a trophy each: an Epic between the zone's Rares and its dungeon's Epics (HW-190).
+export const TROPHIES = {};
+for (const { id, level, trophy } of NAMED) {
+  const { name, slot } = trophy,
+    key = slug(name),
+    boost = 1.45,
+    n = (v) => Math.round(v * boost);
+  GEAR[key] = {
+    name, slot, rarity: "Epic", level, trophy: true,
+    damage: slot === "weapon" ? n(8 + level * 2.1) : slot === "charm" ? n(2 + level * 0.7) : 0,
+    armor: slot === "chest" ? n(3 + level * 0.7) : slot === "charm" ? n(1 + level * 0.25) : 0,
+    maxHp: slot === "chest" ? n(30 + level * 11) : slot === "charm" ? n(14 + level * 5) : 0,
+  };
+  GEAR_PRICES[key] = [null, Math.round(level * level + 25)];
+  TROPHIES[id] = key;
+}
+// The Hollow Crypt's Epics are defined in content.js; merchants buy them like any other dungeon's (HW-197).
+for (const key of DUNGEON_LOOT["hollow-crypt"]) GEAR_PRICES[key] = [null, 73];
 const SCOUTS = {
   "harrow-barrow": ["barrow", "Ranger Tess Mallory", "The Harrow bandits have dug into the old barrow on the hill, and their king holds court in the deepest hall. Bring down Gorran Blackhook and the Downs will breathe again."],
   "drowned-chapel": ["chapel", "Brother Ennis", "My chapel sank into the mire a generation ago. Now something sings beneath the water. Silence Mother Sallow, I beg you."],
