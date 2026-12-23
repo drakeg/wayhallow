@@ -103,6 +103,7 @@ export class Trades {
     const item = p.inventory.find((i) => i.id === id);
     fail(!item, "That item isn’t in your bags.");
     fail(Object.values(p.equipment).includes(id), "Take that off before you trade it.");
+    fail(item.keep, "You’ve marked that to keep. Unmark it in your bags first.");
     fail(ITEMS[item.template]?.dungeon, "Treasure from a dungeon, raid or world boss stays with whoever won it.");
     return item;
   }
@@ -121,7 +122,7 @@ export class Trades {
     for (const { s, q } of [a, b]) {
       if (s.coins > q.coins) reset(`${q.name} no longer has that much gold.`);
       for (const id of s.items)
-        if (!q.inventory.some((i) => i.id === id) || Object.values(q.equipment).includes(id)) reset(`${q.name}’s offer changed.`);
+        if (!q.inventory.some((i) => i.id === id) || q.inventory.find((i) => i.id === id).keep || Object.values(q.equipment).includes(id)) reset(`${q.name}’s offer changed.`);
     }
     // Each side must have room for what they receive, after what they give away.
     for (const [give, get] of [

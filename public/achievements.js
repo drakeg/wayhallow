@@ -4,6 +4,7 @@
 import { DUNGEON_LIST } from "./dungeon-layout.js";
 import { ZONES } from "./terrain.js";
 import { NAMED, namedDefeated } from "./named.js";
+import { FISH } from "./fishing.js";
 
 const DUNGEONS = DUNGEON_LIST.filter((d) => !d.raid).map((d) => d.id),
   RAIDS = DUNGEON_LIST.filter((d) => d.raid).map((d) => d.id),
@@ -47,6 +48,10 @@ export const ACHIEVEMENTS = [
   { id: "craft-25", category: "Professions", name: "Handy", text: "Brew or forge 25 times.", points: 10, goal: 25, progress: (p) => t(p, "crafted") },
   { id: "alchemy-100", category: "Professions", name: "Master Alchemist", text: "Reach Alchemy 100.", points: 25, title: "the Alchemist", goal: 100, progress: (p) => p.professions?.alchemy ?? 0 },
   { id: "smithing-100", category: "Professions", name: "Master Smith", text: "Reach Blacksmithing 100.", points: 25, title: "the Smith", goal: 100, progress: (p) => p.professions?.blacksmithing ?? 0 },
+  { id: "cook-25", category: "Professions", name: "Camp Cook", text: "Cook 25 meals.", points: 10, goal: 25, progress: (p) => t(p, "cooked") },
+  { id: "fish-all", category: "Professions", name: "One of Each", text: `Catch all ${FISH.length} kinds of fish.`, points: 10, goal: FISH.length, progress: (p) => FISH.filter((f) => t(p, `fish:${f}`) > 0).length },
+  { id: "fishing-100", category: "Professions", name: "Master Angler", text: "Reach Fishing 100.", points: 25, title: "the Angler", goal: 100, progress: (p) => p.professions?.fishing ?? 0 },
+  { id: "cooking-100", category: "Professions", name: "Master Cook", text: "Reach Cooking 100.", points: 25, title: "the Cook", goal: 100, progress: (p) => p.professions?.cooking ?? 0 },
   // Social
   { id: "group", category: "Social", name: "Better Together", text: "Join a group.", points: 10, goal: 1, progress: (p) => (p.partyId ? 1 : 0) },
   { id: "guild", category: "Social", name: "Sworn In", text: "Join a guild.", points: 10, goal: 1, progress: (p) => (p.guildId || p.guild ? 1 : 0) },

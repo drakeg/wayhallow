@@ -1,4 +1,5 @@
 import { REAGENTS, REAGENT_IDS } from "./reagents.js";
+import { WATERS } from "./fishing.js";
 const $ = (id) => document.getElementById(id),
   el = (tag, text, cls) => {
     const e = document.createElement(tag);
@@ -72,6 +73,14 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
     b.onclick = () => send(action);
     return b;
   }
+  // Make one, or as many as the pouch allows, up to 20 (HW-203).
+  function craftButtons(verb, recipe, skilled, needs, spare) {
+    const most = skilled ? Math.min(20, ...Object.entries(needs).map(([k, n]) => Math.floor(spare(k) / n))) : 0;
+    return [
+      button(`${verb} 1`, { type: "craft", recipe }, most < 1),
+      ...(most > 1 ? [button(`${verb} ${most}`, { type: "craft", recipe, quantity: most })] : []),
+    ];
+  }
   function row(name, detail, buttons) {
     const r = el("article", undefined, "service-row"),
       copy = el("div");
@@ -112,7 +121,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       b.disabled = busy || (id !== "professions" && !vendor);
     }
     if (mode !== "professions" && !near) {
-      body.append(el("p", "Talk to Torren, Mira or Smith Bran at camp to buy and sell."));
+      body.append(el("p", "Talk to a merchant to buy and sell: Torren, Mira, Smith Bran or Angler Josse at camp, or any town’s provisioner."));
       return;
     }
     if (mode === "mail") {
@@ -193,7 +202,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
             button(
               `Buy · ${item.buy}g`,
               { type: "buy", vendor, template: item.template },
-              p.coins < item.buy || p.inventory.length >= 60,
+              p.coins < item.buy, // the server counts bag space, stacks and all (HW-209)
             ),
           ],
         );
@@ -223,10 +232,10 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
           ],
         );
       }
-      const spare = p.inventory.filter((i) => i.rarity === "Uncommon" && i.slot !== "consumable" && i.sell != null && !Object.values(p.equipment).includes(i.id));
+      const spare = p.inventory.filter((i) => i.rarity === "Uncommon" && i.slot !== "consumable" && i.sell != null && !i.keep && !Object.values(p.equipment).includes(i.id));
       if (spare.length > 1) {
         const total = spare.reduce((n, i) => n + i.sell, 0);
-        row(`Spare Uncommon gear ×${spare.length}`, "Everything Uncommon you aren’t wearing. You can buy it back.", [
+        row(`Spare Uncommon gear ×${spare.length}`, "Everything Uncommon you aren’t wearing or keeping. You can buy it back.", [
           button(`Sell all · ${total}g`, { type: "sell", vendor, spare: true }),
         ]);
       }
@@ -235,12 +244,12 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
           worn = Object.values(p.equipment).includes(item.id);
         row(
           item.name,
-          `${price} gold${worn ? " · Equipped; replace it before selling." : ""}`,
+          `${price} gold${worn ? " · Equipped; take it off before selling." : item.keep ? " · ★ Marked to keep" : ""}`,
           [
             button(
               `Sell ${item.name} · ${price}g`,
               { type: "sell", vendor, item: item.id },
-              worn,
+              worn || !!item.keep,
             ),
           ],
         );
@@ -271,7 +280,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       body.append(
         el(
           "p",
-          "Learn professions free: Herbalism and Alchemy from Mira, Mining and Blacksmithing from Smith Bran, both at Wayfarer’s Camp. Every zone has its own herb and many have an ore; open the map (M) and turn on Herbs & ore to find them. Four Starleaf stay reserved while your gathering quest is active.",
+          "Learn professions free: Herbalism and Alchemy from Mira, Mining and Blacksmithing from Smith Bran, Fishing and Cooking from Angler Josse, all at Wayfarer’s Camp. Every zone has its own herb and many have an ore; open the map (M) and turn on Herbs & ore to find them. Four Starleaf stay reserved while your gathering quest is active.",
         ),
       );
       const PROFS = [
@@ -279,12 +288,14 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
         ["alchemy", "Alchemy", "herbalist", "Mira"],
         ["mining", "Mining", "smith", "Smith Bran"],
         ["blacksmithing", "Blacksmithing", "smith", "Smith Bran"],
+        ["fishing", "Fishing", "angler", "Angler Josse"],
+        ["cooking", "Cooking", "angler", "Angler Josse"],
       ];
       for (const [id, name, teacher, who] of PROFS)
         row(
           name,
           p.professions[id]
-            ? `Skill ${p.professions[id]} / 100`
+            ? `Skill ${p.professions[id]} / 100${id === "fishing" ? ` · Next: ${WATERS.filter((w) => w.skill > p.professions.fishing).sort((a, b) => a.skill - b.skill).map((w) => `${w.name} at ${w.skill}`)[0] ?? "every water is open to you"}` : ""}`
             : `Not learned · Speak to ${who} at camp.`,
           [
             button(
@@ -300,13 +311,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
         row(
           r.name,
           `${Object.entries(r.herbs).map(([h, n]) => `${n} ${REAGENTS[h].name} (${p.materials[h] ?? 0})`).join(" + ")} → restores ${r.heal} health · Requires Alchemy ${r.skill}`,
-          [
-            button(
-              `Craft ${r.name}`,
-              { type: "craft", recipe: id },
-              p.professions.alchemy < r.skill || Object.entries(r.herbs).some(([h, n]) => spare(h) < n),
-            ),
-          ],
+          craftButtons("Craft", id, p.professions.alchemy >= r.skill, r.herbs, spare),
         );
       if (s.smithing) {
         body.append(el("h3", "Blacksmithing"));
@@ -314,13 +319,16 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
           row(
             r.name,
             `${Object.entries(r.ores).map(([o, n]) => `${n} ${REAGENTS[o].name} (${p.materials[o] ?? 0})`).join(" + ")} → Rare ${r.slot}, level ${r.level} · Requires Blacksmithing ${r.skill}`,
-            [
-              button(
-                `Forge ${r.name}`,
-                { type: "craft", recipe: id },
-                !p.professions.blacksmithing || p.professions.blacksmithing < r.skill || Object.entries(r.ores).some(([o, n]) => (p.materials[o] ?? 0) < n),
-              ),
-            ],
+            craftButtons("Forge", id, p.professions.blacksmithing >= r.skill, r.ores, spare),
+          );
+      }
+      if (s.cooking) {
+        body.append(el("h3", "Cooking"));
+        for (const [id, r] of Object.entries(s.cooking))
+          row(
+            r.name,
+            `${Object.entries(r.fish).map(([f, n]) => `${n} ${REAGENTS[f].name} (${p.materials[f] ?? 0})`).join(" + ")} → well fed: +${r.meal.maxHp} health, +${r.meal.damage} damage for 30 minutes · level ${r.level} · Requires Cooking ${r.skill}`,
+            craftButtons("Cook", id, p.professions.cooking >= r.skill, r.fish, spare),
           );
       }
       body.append(

@@ -4,6 +4,7 @@
 import { count as tally } from "./achievements.js";
 import { randomUUID } from "node:crypto";
 import { ITEMS } from "./content.js";
+import { slotsUsed } from "./commerce.js";
 
 export const MAIL = { postage: 1, mailboxRange: 8, maxLetters: 50, maxText: 500, maxSubject: 60, keepDays: 30 };
 const clean = (s, max) => String(s ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
@@ -37,6 +38,7 @@ export class Mail {
         item = p.inventory.find((i) => i.id === a.item);
         fail(!item, "Choose an item from your bags.");
         fail(Object.values(p.equipment).includes(item.id), "Take that off before you send it.");
+        fail(item.keep, "You’ve marked that to keep. Unmark it in your bags first.");
         // Treasure won from dungeon and raid bosses stays with whoever won it.
         fail(ITEMS[item.template]?.dungeon, "Treasure from a dungeon or raid boss can’t be mailed.");
       }
@@ -59,7 +61,7 @@ export class Mail {
     if (a.op === "take") {
       fail(!letter.coins && !letter.item, "There’s nothing attached.");
       if (letter.item) {
-        fail(p.inventory.length >= 60, "Your bag is full.");
+        fail(slotsUsed(p, letter.item.template) > 60, "Your bag is full.");
         p.inventory.push(letter.item);
       }
       p.coins += letter.coins;

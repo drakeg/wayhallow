@@ -229,6 +229,7 @@ export class Crypts {
   place(p, d, now) {
     p.mounted = false;
     p.recall = null;
+    p.fishing = null;
     p.travel = null;
     let inst = this.find(p, d);
     if (!inst) inst = this.create(d, this.key(p, d), this.world.parties.members(p).length, now);

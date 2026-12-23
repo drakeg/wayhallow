@@ -4,7 +4,8 @@ import { WORLD_HALF, WORLD_SIZE, WORLD_LIMIT } from "./world-config.js";
 import { zoneWeights, zoneAt, insideHouse } from "./terrain.js";
 import { createAudio, loadVolumes } from "./audio.js";
 import { ranked, RANK_NAMES } from "./ui-model.js";
-import { REAGENTS, REAGENT_IDS } from "./reagents.js";
+import { REAGENTS, REAGENT_IDS, isFish, isOre } from "./reagents.js";
+import { WATERS, waterAt } from "./fishing.js";
 import { withTalents } from "./talents.js";
 import { characterUi } from "./character-ui.js";
 import { accountUi } from "./accounts-ui.js";
@@ -423,7 +424,7 @@ async function fetchState(after = 0) {
     herbs = typeof hud !== "undefined" && hud.herbScope?.() ? `&herbs=${hud.herbScope()}` : "";
   const incoming = await api(`/api/state?after=${after}${known}${herbs}`);
   pollRtt = pollRtt * 0.8 + (performance.now() - sentAt) * 0.2;
-  if (incoming.shop) content = { token, key: incoming.content, shop: incoming.shop, recipes: incoming.recipes, smithing: incoming.smithing, classes: incoming.classes, abilities: incoming.abilities, questDefinitions: incoming.questDefinitions, npcs: incoming.npcs };
+  if (incoming.shop) content = { token, key: incoming.content, shop: incoming.shop, recipes: incoming.recipes, smithing: incoming.smithing, cooking: incoming.cooking, classes: incoming.classes, abilities: incoming.abilities, questDefinitions: incoming.questDefinitions, npcs: incoming.npcs };
   const { token: _, key, ...rest } = content;
   // Abilities as this character uses them, with the ranks they have reached.
   return { ...rest, ...incoming, abilities: rest.abilities.map((a) => withTalents(ranked(a, incoming.self.level), incoming.self.classId, incoming.self.talents)), npcs: incoming.self.instance ? [] : rest.npcs };
@@ -634,6 +635,7 @@ function questHint(id, def) {
   if (id === "wildgrowth") return { label: "Find a brambleling", target: true };
   if (def.deliver) return { label: "Where do I take it?", text: def.objective };
   if (def.boss) return { label: "Where is it?", text: `${def.objective}. ${def.area}.` };
+  if (def.fish) return { label: "Where can I fish?", text: "Stand beside a pond, lake or mere and press F. Stillwater Pond is just north-west of camp. Angler Josse teaches Fishing." };
   if (def.worldBoss) return { label: "Where is it?", text: `${def.objective}. ${def.area}.` };
   return { label: "Find the nearest target", target: true };
 }
@@ -644,7 +646,8 @@ function updateQuests() {
   $("quest-list").replaceChildren();
   for (const [id, q] of Object.entries(state.self.quests)) {
     const def = state.questDefinitions[id],
-      npc = state.npcs.find((n) => n.id === def.npc),
+      // A delivery is handed to whoever it's addressed to, not back to its giver (HW-209).
+      npc = state.npcs.find((n) => n.id === (def.deliver && q.status === "ready" ? def.deliver.to : def.npc)),
       row = element("div", undefined, "quest-row");
     row.append(
       element("h3", def.name),
@@ -661,7 +664,7 @@ function updateQuests() {
       q.status === "offered"
         ? `Talk to ${npc?.name ?? "the quest giver"}`
         : q.status === "ready"
-          ? `Return to ${npc?.name ?? "the quest giver"}`
+          ? `${def.deliver ? "Go" : "Return"} to ${npc?.name ?? "the quest giver"}`
           : q.status === "complete"
             ? "Quest complete"
             : id === "starleaf"
@@ -790,7 +793,7 @@ function updateHotbar() {
   const stacks = stackConsumables(state.self.inventory);
   for (const b of $("hotbar").querySelectorAll("[data-quick]")) {
     const kind = b.dataset.quick,
-      count = stacks.filter((i) => (kind === "potion" ? i.heal : i[kind])).reduce((n, i) => n + i.count, 0),
+      count = stacks.filter((i) => (kind === "potion" ? i.heal : i[kind] && !i.meal)).reduce((n, i) => n + i.count, 0),
       wait = kind === "potion" ? Math.max(0, state.self.potionReadyAt - now) : 0;
     b.querySelector("small").textContent = wait > 0 ? `${Math.ceil(wait / 1000)}` : String(count);
     b.classList.toggle("empty", count === 0);
@@ -829,9 +832,9 @@ function updateBag() {
   $("stats").textContent =
     `Damage ${p.stats.damage} · Armor ${p.stats.armor} · Health ${p.stats.maxHp}`;
   const pouch = REAGENT_IDS.filter((id) => p.materials[id] > 0);
-  $("herbs").textContent = pouch.length ? `Herbs · ${pouch.map((id) => `${p.materials[id]} ${REAGENTS[id].name}`).join(" · ")}` : "Herbs · none yet";
+  $("herbs").textContent = pouch.length ? `Pouch · ${pouch.map((id) => `${p.materials[id]} ${REAGENTS[id].name}`).join(" · ")}` : "Pouch · empty";
   $("bag-capacity").textContent =
-    `${stackConsumables(p.inventory).length} / 60 bag slots · Herb pouch holds 99 of each · ${p.coins} gold`;
+    `${stackConsumables(p.inventory).length} / 60 bag slots · Pouch holds 99 of each · ${p.coins} gold`;
   $("equipment-slots").replaceChildren();
   for (const slot of ["weapon", "chest", "charm"]) {
     const item = p.inventory.find((i) => i.id === p.equipment[slot]),
@@ -857,11 +860,11 @@ function updateBag() {
       );
       b.title =
         item.slot === "reagent"
-          ? `Starleaf ×${item.count} · Reagent pouch · A remedy for the grove`
+          ? `${item.name} ×${item.count} · ${reagentType(item.kind)}`
           : `${item.name} · ${item.slot} · +${item.damage} damage / +${item.armor} armor / +${item.maxHp} health`;
       Object.assign(
         b.style,
-        itemIconStyle(item.template) ??
+        itemIconStyle(item.template ?? item.kind) ??
           iconStyle(
             item.slot === "reagent"
               ? 8
@@ -884,6 +887,7 @@ function updateBag() {
         b.append(element("span", String(item.count), "stack-count"));
       if (p.equipment[item.slot] === item.id)
         b.append(element("span", "✓", "equipped-mark"));
+      else if (item.keep) b.append(element("span", "★", "equipped-mark"));
       b.onclick = () => showItem(item);
       b.onfocus = () => showItem(item);
     } else {
@@ -919,26 +923,31 @@ function useConsumable(kind) {
     pick =
       kind === "potion"
         ? stacks.filter((i) => i.heal).sort((a, b) => b.heal - a.heal)[0]
-        : stacks.find((i) => i[kind]);
+        : stacks.find((i) => i[kind] && !i.meal); // Meals are saved for when you choose them.
   if (!pick) {
     uiError(kind === "potion" ? "You have no healing draughts. Craft them with Alchemy or buy them." : `You have no ${kind === "food" ? "food" : "drink"}. Torren the Provisioner sells some.`);
     return;
   }
   useItem(pick);
 }
+// What a pouch item is, and what it's for (HW-209: every herb used to be described as Starleaf).
+const reagentType = (kind) => (isFish(kind) ? "Fish" : isOre(kind) ? "Ore" : "Herb");
+function reagentText(kind) {
+  const quest = kind === "starleaf" ? state.self.quests.starleaf.status : null,
+    r = REAGENTS[kind];
+  if (quest === "ready") return "Four sprigs collected. Return to Herbalist Mira — look for the gold ? marker.";
+  if (quest === "active") return "Gather four sprigs for A remedy for the grove. They’re used up when you turn in the quest.";
+  const [use, where] = isFish(kind)
+    ? ["Cook it into a meal", `Lives in ${WATERS.find((w) => w.fish === kind)?.name}.`]
+    : isOre(kind)
+      ? ["Forge it into gear with Blacksmithing", ""]
+      : ["Brew it into draughts with Alchemy", ""];
+  return `${use} (K), or sell it for ${r.value} gold. ${where}`.trim();
+}
 function showItem(item) {
   selectedItem = item.id;
   if (item.slot === "reagent") {
-    $("item-detail").replaceChildren(
-      element("strong", `Starleaf ×${item.count}`),
-      element("small", "Reagent · Quest item"),
-      element(
-        "p",
-        state.self.quests.starleaf.status === "ready"
-          ? "Four sprigs collected. Return to Herbalist Mira — look for the gold ? marker."
-          : "Gather four sprigs for A remedy for the grove. Kept in your reagent pouch; consumed when you turn in the quest.",
-      ),
-    );
+    $("item-detail").replaceChildren(element("strong", `${item.name} ×${item.count}`), element("small", `${reagentType(item.kind)} · kept in your pouch`), element("p", reagentText(item.kind)));
     return;
   }
   if (item.slot === "consumable") {
@@ -950,14 +959,14 @@ function showItem(item) {
       "button",
       wait ? `Potion ready in ${wait}s` : item.food ? "Eat" : item.drink ? "Drink" : "Use draught",
     );
-    use.disabled = wait > 0 || (potion && p.hp >= p.stats.maxHp);
+    use.disabled = wait > 0 || (potion && p.hp >= p.stats.maxHp) || (!!item.meal && p.level < item.level);
     use.onclick = () => useItem(item);
     $("item-detail").replaceChildren(
       element("strong", `${item.name} ×${item.count ?? 1}`),
       element(
         "p",
         item.food
-          ? `Restores ${item.food} health over 18 seconds while sitting. Moving, attacking or being hit stops eating. Not usable in combat.`
+          ? `Restores ${item.food} health over 18 seconds while sitting. Moving, attacking or being hit stops eating. Not usable in combat.${item.meal ? ` Sit for 8 seconds to be well fed: +${item.meal.maxHp} health and +${item.meal.damage} damage for 30 minutes. Requires level ${item.level}.` : ""}`
           : item.drink
             ? `Restores ${item.drink} mana or energy over 18 seconds while sitting. Moving, attacking or being hit stops drinking. Not usable in combat.`
             : `Restores ${item.heal} health instantly. 20-second shared potion cooldown.`,
@@ -986,17 +995,21 @@ function showItem(item) {
         `Compared with equipped: ${item.damage - (old?.damage ?? 0) >= 0 ? "+" : ""}${item.damage - (old?.damage ?? 0)} damage, ${item.armor - (old?.armor ?? 0) >= 0 ? "+" : ""}${item.armor - (old?.armor ?? 0)} armor, ${item.maxHp - (old?.maxHp ?? 0) >= 0 ? "+" : ""}${item.maxHp - (old?.maxHp ?? 0)} health`,
       ),
     );
-  const b = element("button", equipped ? "Equipped" : "Equip");
-  b.disabled = equipped;
-  b.onclick = async () => {
-    try {
-      const r = await api("/api/actions", { type: "equip", item: item.id });
-      notice(r.message);
-    } catch (e) {
-      uiError(e.message);
-    }
+  const send = (text, action) => {
+    const b = element("button", text);
+    b.onclick = async () => {
+      try {
+        const r = await api("/api/actions", action);
+        notice(r.message);
+      } catch (e) {
+        uiError(e.message);
+      }
+    };
+    $("item-detail").append(b);
   };
-  $("item-detail").append(b);
+  if (equipped) send("Take off", { type: "unequip", slot: item.slot });
+  else send("Equip", { type: "equip", item: item.id });
+  send(item.keep ? "★ Stop keeping" : "☆ Keep (can’t be sold)", { type: "keep", item: item.id, keep: !item.keep });
 }
 $("bag-search").oninput = () => {
   bagFingerprint = "";
@@ -1174,6 +1187,10 @@ function interactNearest() {
       Math.hypot(a.x - state.self.x, a.z - state.self.z) -
       Math.hypot(b.x - state.self.x, b.z - state.self.z),
   );
+  // Beside water with nobody and nothing in reach, F casts a line (HW-200).
+  const { x, z, professions, instance } = state.self,
+    close = options[0] && Math.hypot(options[0].x - x, options[0].z - z) <= 5;
+  if (!close && !instance && professions.fishing && waterAt(x, z)) return travelAction({ type: "fish" });
   if (options[0])
     queueInteraction({ type: options[0].type, target: options[0].id });
 }
@@ -1630,6 +1647,7 @@ const SLASH_HELP = [
   "/ginvite, /gkick, /gpromote, /gdemote, /gleader, /gquit, /gmotd, /groster · your guild",
   "/trade name · trade   /who · who’s online   /roll [max] · roll dice",
   "/ignore [name], /unignore name · hide someone’s chat   /afk, /dnd [message] · away or busy",
+  "/fish · cast a line beside water   /share quest name · offer a quest to your group",
   "/friend [name], /unfriend name · your friends list   /friends · who’s on it",
   "/me action · an emote for those nearby   /inspect name · someone’s level and gear",
   "/played · time played   /reset · when dailies and weeklies reset   /named · named creatures   /help · this list",
@@ -1644,6 +1662,12 @@ async function slashCommand(text) {
   if (["raid", "convertraid", "makeraid"].includes(c)) return partyAction({ op: "raid" });
   if (["ready", "readycheck", "rc"].includes(c)) return partyAction({ op: "ready" });
   if (["notready", "nr"].includes(c)) return partyAction({ op: "ready", answer: false });
+  if (c === "fish") return travelAction({ type: "fish" });
+  if (c === "share") {
+    const want = arg.toLowerCase().replace(/’/g, "'"),
+      q = want && Object.values(state.questDefinitions).find((d) => ["active", "ready"].includes(state.self.quests[d.id]?.status) && d.name.toLowerCase().replace(/’/g, "'").includes(want));
+    return q ? travelAction({ type: "quest", quest: q.id, operation: "share" }) : uiError("Name a quest you’re on, such as /share seed.");
+  }
   if (c === "named") return api("/api/actions", { type: "named" }).catch((e) => uiError(e.message));
   if (c === "trade") return tradeUi.request(arg);
   if (c === "who") return api("/api/actions", { type: "who" }).catch((e) => uiError(e.message));
@@ -2448,6 +2472,8 @@ function render() {
   if (playing && state)
     $("combat-status").textContent = state.self.casting
       ? `Casting ${state.abilities.find((a) => a.id === state.self.casting.ability)?.name ?? "ability"}…`
+      : state.self.fishing
+        ? "Fishing… (move to reel in)"
       : state.self.eating
         ? state.self.eating.kind === "food" ? "Eating… (move to stop)" : "Drinking… (move to stop)"
         : queuedAttack
@@ -2458,7 +2484,7 @@ function render() {
         ? `Preparing ${queuedAbility.name} · approaching target`
         : interaction
           ? interaction.type === "gather"
-            ? "Approaching Starleaf · gathering on arrival…"
+            ? "Approaching · gathering on arrival…"
             : "Approaching to interact…"
           : "";
   skyDome.position.copy(camera.position);

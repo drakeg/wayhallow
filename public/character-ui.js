@@ -25,6 +25,7 @@ export function characterUi({
         p.equipment,
         p.inventory,
         p.professions,
+        p.wellFed && Math.ceil((p.wellFed.until - s.serverTime) / 60000),
         p.quests,
       ]);
     if (key === fingerprint) return;
@@ -41,10 +42,10 @@ export function characterUi({
       [s.classes[p.classId].resource, `${Math.floor(p.power)} / 100`],
       [
         "Weapon damage",
-        `${p.stats.damage} (${baseDamage} base + ${p.stats.damage - baseDamage} gear)`,
+        `${p.stats.damage} (${baseDamage} base + ${p.stats.damage - baseDamage} gear and bonuses)`,
       ],
       ["Armor", `${p.stats.armor} · reduces each creature hit`],
-      ["Bonus health", `+${p.stats.maxHp - baseHealth} from equipped items`],
+      ["Bonus health", `+${p.stats.maxHp - baseHealth} from gear and bonuses`],
       ["Creatures defeated", String(p.kills)],
       [
         "Completed quests",
@@ -56,6 +57,9 @@ export function characterUi({
       ["Alchemy", `${p.professions.alchemy}/100`],
       ["Mining", `${p.professions.mining ?? 0}/100`],
       ["Blacksmithing", `${p.professions.blacksmithing ?? 0}/100`],
+      ["Fishing", `${p.professions.fishing ?? 0}/100`],
+      ["Cooking", `${p.professions.cooking ?? 0}/100`],
+      ...(p.wellFed ? [["Well fed", `${p.wellFed.name}: +${p.wellFed.maxHp} health, +${p.wellFed.damage} damage · ${Math.max(1, Math.ceil((p.wellFed.until - s.serverTime) / 60000))} min left`]] : []),
       ["Gold", String(p.coins)],
     ];
     const dl = el("dl", "");
