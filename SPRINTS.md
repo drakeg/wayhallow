@@ -8,19 +8,20 @@ Sprints are one week. Each has a goal, committed stories from the [backlog](BACK
 
 | Sprint | Goal | Release | Status |
 |---|---|---|---|
-| [27](docs/agile/sprints/sprint-27.md) | Names on the list: named creatures, levelling dailies, rested experience, ready checks | 0.37.0 | In review |
+| [28](docs/agile/sprints/sprint-28.md) | By the water: fishing, cooking, more levelling dailies, quest sharing | 0.38.0 | In review |
 
 ## Planned
 
 | Sprint | Goal (draft, ordered by the Product Owner) |
 |---|---|
-| 28 | More game, as the Product Owner picks; a real playtest of the level-35 raids (HW-104) is next in the backlog |
+| 29 | More game, as the Product Owner picks; a real playtest of the level-35 raids (HW-104) is next in the backlog |
 | Later | **Store launch** (HW-124, HW-139) and name follow-ups (HW-147), only once the Product Owner says the game is ready |
 
 ## Done
 
 | Sprint | Goal | Release |
 |---|---|---|
+| [27](docs/agile/sprints/sprint-27.md) | Names on the list: named creatures, levelling dailies, rested experience, ready checks | 0.37.0 |
 | [26](docs/agile/sprints/sprint-26.md) | Old haunts at the cap: two dailies, a world-boss bounty, friends, `/me`, `/reset`, `/inspect` | 0.36.0 |
 | [25](docs/agile/sprints/sprint-25.md) | Friends, foes and the weekly raid: weekly raid quests, a Wraithmoor daily, `/ignore`, `/afk`, `/r`, `/played`, `/help` | 0.35.0 |
 | [24](docs/agile/sprints/sprint-24.md) | Life at the level cap: daily quests, experience to gold, `/who`, `/roll`, achievements | 0.34.0 |

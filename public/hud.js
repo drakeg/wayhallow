@@ -3,6 +3,7 @@ import { WORLD_HALF, WORLD_SIZE, WORLD_LIMIT, ZONES, TOWNS } from "./world-confi
 import { zoneWeights, zoneAt, terrainHeight, lakeAt, ROADS, HOUSES, LAKES } from "./terrain.js";
 import { mapPoint, filterQuests, questMarker, questPoint, zoneBounds, RANK_NAMES } from "./ui-model.js";
 import { REAGENTS, REAGENT_IDS } from "./reagents.js";
+import { WATERS } from "./fishing.js";
 import { TALENTS, TALENT_TIERS } from "./talents.js";
 const $ = (id) => document.getElementById(id);
 // Ability icons: keys 1–4 come from the first sheet, keys 9–12 from the second (one row per class),
@@ -420,7 +421,16 @@ export function createHud({
           named.add(l.name + Math.round(l.x / 200));
           const [x, y] = pt(l.x, l.z);
           label(l.name, x, y + 4, "italic 13px Georgia", "#e4f2f6", "#1d2a30");
+          const water = WATERS.find((w) => w.name === l.name);
+          if (water && s.self.professions.fishing) label(`Fishing ${water.skill}+ · ${REAGENTS[water.fish].name}`, x, y + 18, "11px Georgia", s.self.professions.fishing >= water.skill ? "#bfe6c8" : "#e8b8a8", "#1d2a30");
         }
+      }
+      // Lairs of the named creatures you've beaten (HW-207).
+      for (const n of s.self.lairs ?? []) {
+        if (!inView(n.x, n.z)) continue;
+        const [x, y] = pt(n.x, n.z);
+        label("★", x, y + 5, `bold ${zoneMap ? 18 : 12}px Georgia`, "#e8ecf4");
+        if (zoneMap) label(`${n.name} · ${n.level}`, x, y + 20, "12px Georgia", "#e8ecf4");
       }
       // Dungeon entrances.
       for (const d of DUNGEON_LIST) {
@@ -567,7 +577,7 @@ export function createHud({
     );
     if (matches.length && !matches.some((q) => q.id === chosenQuest))
       chosenQuest = matches[0].id;
-    const key = JSON.stringify([matches, s.self.quests, chosenQuest]);
+    const key = JSON.stringify([matches, s.self.quests, chosenQuest, !!s.self.party]);
     if (key === journalKey) return;
     journalKey = key;
     $("journal-list").replaceChildren();
@@ -595,7 +605,9 @@ export function createHud({
     const q = s.questDefinitions[chosenQuest];
     if (!q) return;
     const progress = s.self.quests[q.id],
-      npc = s.npcs.find((n) => n.id === q.npc);
+      npc = s.npcs.find((n) => n.id === q.npc),
+      // Deliveries go to the person they're addressed to (HW-209).
+      next = q.deliver && progress.status === "ready" ? (s.npcs.find((n) => n.id === q.deliver.to) ?? npc) : npc;
     $("quest-detail").replaceChildren();
     for (const [tag, text] of [
       ["h3", q.name],
@@ -624,7 +636,7 @@ export function createHud({
     const action = document.createElement("button");
     action.textContent =
       progress.status === "offered" || progress.status === "ready"
-        ? `Speak to ${npc.name}`
+        ? `Speak to ${next.name}`
         : "Find objective";
     action.disabled = progress.status === "complete";
     action.onclick = () => {
@@ -632,6 +644,12 @@ export function createHud({
       guide(q.id);
     };
     $("quest-detail").append(action);
+    if (["active", "ready"].includes(progress.status) && s.self.party) {
+      const share = document.createElement("button");
+      share.textContent = "Share with group";
+      share.onclick = () => act({ type: "quest", quest: q.id, operation: "share" });
+      $("quest-detail").append(share);
+    }
     // Abandoning asks once more before it throws away progress (HW-196).
     if (["active", "ready"].includes(progress.status)) {
       const drop = document.createElement("button");

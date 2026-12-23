@@ -1,5 +1,6 @@
 import { WORLD_HALF, WORLD_SIZE, WORLD_LIMIT, ZONES, zoneAt } from "./world-config.js";
-import { REAGENTS, REAGENT_IDS } from "./reagents.js";
+import { REAGENTS, REAGENT_IDS, isFish } from "./reagents.js";
+import { WATERS } from "./fishing.js";
 // The square each zone's map shows, and the middle of its land for its name on the world map.
 let bounds = null;
 export function zoneBounds() {
@@ -75,6 +76,8 @@ export function questPoint(s, def, progress) {
   if (def.deliver && progress.status === "ready") return npc(def.deliver.to);
   if (["ready", "offered"].includes(progress.status)) return npc(def.npc);
   if (def.id === "starleaf") return nearest(s.resources.filter((r) => r.available && (r.kind ?? "starleaf") === "starleaf"));
+  // Any water your Fishing skill can manage, or the easiest if none (HW-200).
+  if (def.fish) return s.self.instance ? null : nearest(WATERS.filter((w) => w.skill <= Math.max(1, s.self.professions?.fishing ?? 0)));
   if (def.worldBoss) return s.worldBoss ?? null;
   if (def.boss && s.self.instance) return s.enemies.find((e) => e.boss && e.hp > 0) ?? null;
   if (def.boss) return s.portals.find((p) => p.type === "enter" && p.id === `${def.boss}-door`) ?? null;
@@ -98,6 +101,7 @@ export function bagItems(inventory, materials) {
     ...inventory,
     ...REAGENT_IDS.filter((id) => materials?.[id] > 0).map((id) => ({
       id: `reagent-${id}`,
+      kind: id,
       name: REAGENTS[id].name,
       slot: "reagent",
       rarity: "Reagent",
@@ -146,6 +150,14 @@ export const ITEM_ICONS = {
   "travelers-bread": svg(`<ellipse cx='32' cy='38' rx='24' ry='15' fill='#b9772f'/><ellipse cx='32' cy='34' rx='22' ry='13' fill='#e0a95b'/><path d='M18 30l6 8M28 27l6 9M38 27l6 9' stroke='#a9682a' stroke-width='3' stroke-linecap='round'/>`),
   "spring-water": svg(`<path d='M20 16h24l-3 8c6 4 9 10 9 17 0 10-8 17-18 17s-18-7-18-17c0-7 3-13 9-17z' fill='#7b5432' stroke='#3a2614' stroke-width='2'/><path d='M18 40c4-3 24-3 28 0 0 8-6 13-14 13s-14-5-14-13z' fill='#3f8fd8'/><rect x='24' y='10' width='16' height='7' rx='2' fill='#c9b48a'/>`),
 };
+// Fish in the pouch, each in its own colour, and the meals made from them (HW-200, HW-201).
+const fishIcon = (color) =>
+  svg(`<path d='M8 32c8-14 26-16 38-3l10-9c-3 8-3 16 0 24l-10-9c-12 13-30 11-38-3z' fill='${color}' stroke='#0d0a07' stroke-width='2'/><path d='M22 22c5 6 5 14 0 20M30 27c4 3 8 3 11 1M30 37c4-3 8-3 11-1' stroke='#0008' stroke-width='2' fill='none'/><circle cx='16' cy='29' r='2.4' fill='#0d0a07'/>`);
+const mealIcon = (color) =>
+  svg(`<ellipse cx='32' cy='42' rx='26' ry='11' fill='#7b5432' stroke='#3a2614' stroke-width='2'/><ellipse cx='32' cy='38' rx='21' ry='8' fill='#d9b27a'/><path d='M18 36c5-8 17-9 24-2l6-4c-1 4-1 7 0 10l-6-3c-7 6-19 6-24-1z' fill='${color}' stroke='#0009' stroke-width='1.5'/><path d='M24 20c-4-5 4-7 0-13M34 20c-4-5 4-7 0-13' stroke='#efe6d4' stroke-opacity='.6' stroke-width='2.5' fill='none' stroke-linecap='round'/>`);
+for (const id of REAGENT_IDS) if (isFish(id)) ITEM_ICONS[id] = fishIcon(REAGENTS[id].bud);
+for (const [meal, fish] of [["perch-skewer", "perch"], ["carp-pie", "carp"], ["eel-stew", "eel"], ["char-chowder", "char"], ["trout-hash", "trout"], ["pike-roast", "pike"], ["goldscale-rice", "goldscale"], ["starfin-broth", "starfin"], ["ghostfish-feast", "ghostfish"]])
+  ITEM_ICONS[meal] = mealIcon(REAGENTS[fish].bud);
 export function itemIconStyle(template) {
   const url = ITEM_ICONS[template];
   return url ? { backgroundImage: url, backgroundSize: "cover", backgroundPosition: "center" } : null;

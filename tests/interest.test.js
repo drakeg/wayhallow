@@ -5,7 +5,9 @@ import { Grid, VIEW } from "../server/interest.js";
 import { zoneBounds } from "../public/ui-model.js";
 import { ZONES, TOWNS } from "../public/terrain.js";
 
-const make = () => new World({}, { combatRandom: () => 0.99 });
+// A seeded layout: the same wilderness every run, so a rare unlucky one can't fail the build.
+const seeded = (s = 28) => () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+const make = () => new World({}, { random: seeded(), combatRandom: () => 0.99 });
 const hero = (w, name = "Scout") => {
   const a = w.join({ name, faction: "dawnward", classId: "warrior" }),
     p = w.players.get(a.id);

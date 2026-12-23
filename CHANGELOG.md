@@ -1,3 +1,17 @@
+## 0.38.0 — By the water (Sprint 28)
+
+- **Fishing** (HW-200): Angler Josse Tarrow at Wayfarer’s Camp teaches it for free. Stand beside a pond, lake or mere and press **F** (or type `/fish`). Nine kinds of fish live in nine waters, from Stillwater perch to Greywater ghostfish, and the farther waters ask for more skill. Now and then a purse comes up instead. Josse also has a daily quest, **the Day’s Catch**, from level 3 and in the free edition.
+- **Cooking** (HW-201): Josse teaches this too. Nine meals restore more health than bread, and leave you *well fed*: up to 75 more health and 6 more damage for 30 minutes. The food key (7) never eats your meals; use them from your bags.
+- **Four more dailies on the road up** (HW-202): Posy Larch in Reedwatch (level 10), Ruel Gantry at Cragmoor Hold (16), Ilka Soame in Cinderhold (20) and Samir Qadan in Sunmere (25).
+- **Craft in batches** (HW-203): brew, forge or cook up to 20 at once.
+- **Keep your gear safe** (HW-204): mark a piece with ☆ Keep in your bags and it can’t be sold, mailed or traded until you unmark it.
+- **Share quests** (HW-205): offer a quest you’re on to group members nearby, from the quest log or with `/share quest name`.
+- **Lairs on the map** (HW-207): your map marks where the named creatures you’ve brought down live. Once you can fish, zone maps also show what each lake holds and the skill it needs.
+- **Take off gear** (HW-208) from your bags, without replacing it.
+- **Four new achievements** (HW-206): *Camp Cook*, *One of Each*, *Master Angler* (title “the Angler”) and *Master Cook* (title “the Cook”).
+- **Fixes** (HW-209): stacks of draughts and food no longer make your bags look full when you loot, buy or take something from the mail. Every herb and ore in your bags was described as Starleaf; each now says what it is and what it’s for. The quest log sends you to the person a delivery is for, not back to whoever gave it to you.
+- Two hundred and twenty-nine checks, including new tests for every item above.
+
 ## 0.37.0 — Names on the list (Sprint 27)
 
 - **Named creatures** (HW-190): every zone has one, from Old Snaggletusk in the Stillwood to Facet-King Orrim in the Shardfields. Each keeps to its own lair, is much tougher than its kin, and comes back 20 to 40 minutes after it falls. It always drops a Rare or better, with about a one-in-three chance of a trophy: an Epic only it carries, which can be traded and mailed. You're told when one is near, it shows on the map, and `/named` lists them all.

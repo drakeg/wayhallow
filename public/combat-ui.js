@@ -66,6 +66,17 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
   readyNo.onclick = () => act?.({ type: "party", op: "ready", answer: false });
   ready.append(el("strong", "", "Ready check"), readyText, readyYes, readyNo);
   root.append(ready);
+  // A quest offered by someone in your group (HW-205).
+  const offer = el("div", "cui-popup cui-invite");
+  offer.hidden = true;
+  const offerText = el("p"),
+    offerYes = el("button", "cui-button", "Accept"),
+    offerNo = el("button", "cui-button cui-secondary", "Decline");
+  let offered = null;
+  offerYes.onclick = () => offered && act?.({ type: "quest", quest: offered, operation: "share-accept" });
+  offerNo.onclick = () => offered && act?.({ type: "quest", quest: offered, operation: "share-decline" });
+  offer.append(el("strong", "", "Shared quest"), offerText, offerYes, offerNo);
+  root.append(offer);
   // Named creatures already announced this visit.
   const seenNamed = new Set();
   // Boss yells and big announcements.
@@ -376,6 +387,9 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
     const check = p.party?.ready;
     ready.hidden = !check || check.answered;
     if (check) readyText.textContent = `Are you ready? ${Math.max(0, Math.ceil((check.until - serverNow()) / 1000))} seconds left.`;
+    offered = p.questShare?.quest ?? null;
+    offer.hidden = !offered || !invite.hidden || !ready.hidden;
+    if (offered) offerText.textContent = `${p.questShare.from} offers to share “${p.questShare.name}”.`;
     for (const e of state.enemies) {
       if (!e.named) continue;
       if (e.hp <= 0) seenNamed.delete(e.id);
@@ -389,6 +403,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
     xpFill.style.width = `${(p.xp / p.xpNeeded) * 100}%`;
     xpText.textContent =
       p.level >= MAX_LEVEL ? "Maximum level" : `Level ${p.level} · XP ${p.xp} / ${p.xpNeeded}${p.rested ? ` · Rested +${p.rested}` : ""}`;
+    if (p.wellFed) xpText.textContent += ` · Well fed ${Math.max(1, Math.ceil((p.wellFed.until - serverNow()) / 60000))} min`;
   }
 
   function update(next) {
@@ -517,6 +532,14 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
       castName.textContent = p.recall ? `Waystone · ${p.homeName}` : `Caravan to ${p.travel.name}`;
       castTime.textContent = `${Math.max(0, (span[1] - serverNow()) / 1000).toFixed(p.recall ? 1 : 0)}`;
       castFlash = p.recall ? { text: "Waystone", kind: "complete", until: now + 350 } : null;
+    } else if (p.fishing) {
+      const { startedAt, endsAt, water } = p.fishing;
+      castBar.hidden = false;
+      castBar.className = "cui-cast";
+      castFill.style.width = `${Math.max(0, Math.min(1, (serverNow() - startedAt) / (endsAt - startedAt))) * 100}%`;
+      castName.textContent = `Fishing · ${water}`;
+      castTime.textContent = "";
+      castFlash = null;
     } else if (c && ability) {
       const total = c.endsAt - (c.startedAt ?? c.endsAt - (ability.castTime ?? 1)),
         done = Math.max(0, Math.min(1, (serverNow() - (c.startedAt ?? c.endsAt - total)) / total));

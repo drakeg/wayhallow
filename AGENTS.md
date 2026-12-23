@@ -41,7 +41,7 @@ docker compose up -d --build               # LAN test server in Docker (port 418
 | World, combat, quests | `server/world.js`, `server/combat.js`, `server/content*.js`, `server/wilderness.js` |
 | Dungeons and raids | `public/dungeon-layout.js` (layout data), `server/crypt.js` (fights) |
 | Social | `server/party.js`, `server/guild.js`, `server/finder.js`, `server/mail.js`, `server/trade.js` |
-| Professions and shops | `server/commerce.js`, `server/resources.js`, `public/reagents.js` |
+| Professions and shops | `server/commerce.js`, `server/resources.js`, `server/fishing.js`, `server/cooking.js`, `public/reagents.js`, `public/fishing.js` |
 | Achievements | `public/achievements.js` (shared), `server/achievements.js` |
 | Client | `public/game.js` (scene and input), `public/hud.js`, `public/*-ui.js` |
 | HTTP, accounts, admin | `server/http.js`, `server/accounts.js` |

@@ -2,6 +2,7 @@ import { count as tally } from "./achievements.js";
 import { ITEMS, stats } from "./content.js";
 import { randomUUID } from "node:crypto";
 import { GEAR_PRICES, SMITH_RECIPES } from "./content-world.js";
+import { COOK_RECIPES, MEAL_PRICES, WELL_FED } from "./cooking.js";
 export { SMITH_RECIPES };
 import { REAGENTS, POUCH_LIMIT } from "../public/reagents.js";
 export const PRICES = {
@@ -25,6 +26,7 @@ export const PRICES = {
   "gloamcap-brew": [null, 18],
   "sunpetal-cordial": [null, 20],
   "starlight-elixir": [null, 24],
+  ...MEAL_PRICES,
 };
 export const RECIPES = {
   "healing-draught": { name: "Starleaf healing draught", herbs: { starleaf: 2 }, skill: 1, heal: 60 },
@@ -38,6 +40,11 @@ export const RECIPES = {
   "sunpetal-cordial": { name: "Sunpetal cordial", herbs: { sunpetal: 2, gloamcap: 1 }, skill: 70, heal: 420 },
   "starlight-elixir": { name: "Starlight elixir", herbs: { starlily: 2, sunpetal: 1 }, skill: 80, heal: 480 },
 };
+// Who teaches each profession, all of them at camp.
+const MIRA = { trainer: true, who: "Mira teaches Herbalism and Alchemy." },
+  BRAN = { trainer: "smith", who: "Smith Bran at camp teaches Mining and Blacksmithing." },
+  JOSSE = { trainer: "angler", who: "Angler Josse at camp teaches Fishing and Cooking." },
+  TEACHERS = { herbalism: MIRA, alchemy: MIRA, mining: BRAN, blacksmithing: BRAN, fishing: JOSSE, cooking: JOSSE };
 const requireThat = (ok, message) => {
   if (!ok) throw Object.assign(new Error(message), { status: 400 });
 };
@@ -46,7 +53,7 @@ const BUYBACK = 10;
 export const spareGear = (p) =>
   p.inventory.filter((i) => {
     const def = ITEMS[i.template];
-    return def?.rarity === "Uncommon" && def.slot !== "consumable" && Object.hasOwn(PRICES, i.template) && !Object.values(p.equipment).includes(i.id);
+    return def?.rarity === "Uncommon" && def.slot !== "consumable" && !i.keep && Object.hasOwn(PRICES, i.template) && !Object.values(p.equipment).includes(i.id);
   });
 // Herbs free to sell or brew: four Starleaf stay reserved while the gathering quest is active.
 export function surplus(p, kind = "starleaf") {
@@ -55,6 +62,42 @@ export function surplus(p, kind = "starleaf") {
     (p.materials[kind] ?? 0) -
       (kind === "starleaf" && ["active", "ready"].includes(p.quests.starleaf.status) ? 4 : 0),
   );
+}
+// Everything that's made from the pouch: draughts, forged gear and meals. Several can be made in one
+// go (HW-203): all of them or none, so nothing is spent on a batch that wouldn't fit.
+export const CRAFT_BATCH = 20;
+const CRAFTS = [
+  { id: "blacksmithing", name: "Blacksmithing", recipes: SMITH_RECIPES, needs: "ores", verb: "Forged", learn: "Learn Blacksmithing from Smith Bran at camp first." },
+  { id: "cooking", name: "Cooking", recipes: COOK_RECIPES, needs: "fish", verb: "Cooked", learn: "Learn Cooking from Angler Josse at camp first." },
+  { id: "alchemy", name: "Alchemy", recipes: RECIPES, needs: "herbs", verb: "Crafted", learn: "Learn Alchemy from Herbalist Mira first." },
+];
+function craft(p, a, professionCap) {
+  const known = typeof a.recipe === "string",
+    c = CRAFTS.find((c) => known && Object.hasOwn(c.recipes, a.recipe)) ?? CRAFTS.at(-1),
+    quantity = a.quantity ?? 1;
+  requireThat(p.professions[c.id] > 0, c.learn);
+  const recipe = known && Object.hasOwn(c.recipes, a.recipe) ? c.recipes[a.recipe] : null;
+  requireThat(recipe, "Choose an Alchemy recipe.");
+  requireThat(Number.isInteger(quantity) && quantity >= 1 && quantity <= CRAFT_BATCH, `Make 1 to ${CRAFT_BATCH} at a time.`);
+  requireThat(p.professions[c.id] >= recipe.skill, `Requires ${c.name} ${recipe.skill}.`);
+  const needs = Object.entries(recipe[c.needs]);
+  for (const [kind, n] of needs)
+    requireThat(
+      surplus(p, kind) >= n * quantity,
+      kind === "starleaf" ? "Not enough surplus Starleaf. Keep four for your active quest." : `You need ${n * quantity} ${REAGENTS[kind].name}.`,
+    );
+  requireThat(slotsUsed(p, a.recipe, quantity) <= 60, "Your bag is full.");
+  for (const [kind, n] of needs) p.materials[kind] -= n * quantity;
+  for (let i = 0; i < quantity; i++) {
+    p.inventory.push({ id: randomUUID(), template: a.recipe });
+    const skill = p.professions[c.id],
+      // Harder forging teaches more.
+      gain = c.id === "blacksmithing" && recipe.skill + 10 >= skill ? 3 : 1;
+    p.professions[c.id] = Math.max(skill, Math.min(professionCap, skill + gain));
+  }
+  tally(p, "crafted", quantity);
+  if (c.id === "cooking") tally(p, "cooked", quantity);
+  return { message: `${c.verb} ${recipe.name}${quantity > 1 ? ` ×${quantity}` : ""} · ${c.name} ${p.professions[c.id]}/100.` };
 }
 export function commerce(p, a, npcs, now, professionCap = 100) {
   if (!["buy", "sell", "buyback", "learn", "craft", "consume"].includes(a.type))
@@ -137,6 +180,7 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
       !Object.values(p.equipment).includes(item.id),
       "Replace this equipped item before selling it.",
     );
+    requireThat(!item.keep, "You’ve marked that to keep. Unmark it in your bags first.");
     const price = PRICES[item.template][1];
     p.inventory = p.inventory.filter((i) => i.id !== item.id);
     p.coins += price;
@@ -155,68 +199,16 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
     return { message: `Bought back ${ITEMS[item.template].name}.` };
   }
   if (a.type === "learn") {
-    const smithing = ["mining", "blacksmithing"].includes(a.profession);
-    requireThat(
-      smithing || ["herbalism", "alchemy"].includes(a.profession),
-      "Choose a profession.",
-    );
-    const trainer = npcs.find((n) => n.id === a.vendor)?.trainer;
-    requireThat(
-      smithing ? trainer === "smith" : trainer === true,
-      smithing ? "Smith Bran at camp teaches Mining and Blacksmithing." : "Mira teaches Herbalism and Alchemy.",
-    );
-    requireThat(
-      !p.professions[a.profession],
-      "You already know that profession.",
-    );
+    const teacher = Object.hasOwn(TEACHERS, a.profession ?? "") ? TEACHERS[a.profession] : null;
+    requireThat(teacher, "Choose a profession.");
+    requireThat(npcs.find((n) => n.id === a.vendor)?.trainer === teacher.trainer, teacher.who);
+    requireThat(!p.professions[a.profession], "You already know that profession.");
     p.professions[a.profession] = 1;
     return {
       message: `Learned ${a.profession[0].toUpperCase() + a.profession.slice(1)} — skill 1/100.`,
     };
   }
-  // Blacksmithing: ore becomes gear.
-  if (a.type === "craft" && typeof a.recipe === "string" && Object.hasOwn(SMITH_RECIPES, a.recipe)) {
-    const recipe = SMITH_RECIPES[a.recipe];
-    requireThat(p.professions.blacksmithing > 0, "Learn Blacksmithing from Smith Bran at camp first.");
-    requireThat(p.professions.blacksmithing >= recipe.skill, `Requires Blacksmithing ${recipe.skill}.`);
-    for (const [kind, n] of Object.entries(recipe.ores))
-      requireThat((p.materials[kind] ?? 0) >= n, `You need ${n} ${REAGENTS[kind].name}.`);
-    room(a.recipe);
-    for (const [kind, n] of Object.entries(recipe.ores)) p.materials[kind] -= n;
-    p.inventory.push({ id: randomUUID(), template: a.recipe });
-    tally(p, "crafted");
-    // Harder recipes teach more.
-    p.professions.blacksmithing = Math.min(professionCap, p.professions.blacksmithing + (recipe.skill + 10 >= p.professions.blacksmithing ? 3 : 1));
-    return { message: `Forged ${recipe.name} · Blacksmithing ${p.professions.blacksmithing}/100.` };
-  }
-  if (a.type === "craft") {
-    requireThat(
-      p.professions.alchemy > 0,
-      "Learn Alchemy from Herbalist Mira first.",
-    );
-    const recipe =
-      typeof a.recipe === "string" && Object.hasOwn(RECIPES, a.recipe)
-        ? RECIPES[a.recipe]
-        : null;
-    requireThat(recipe, "Choose an Alchemy recipe.");
-    requireThat(
-      p.professions.alchemy >= recipe.skill,
-      `Requires Alchemy ${recipe.skill}.`,
-    );
-    for (const [kind, n] of Object.entries(recipe.herbs))
-      requireThat(
-        surplus(p, kind) >= n,
-        kind === "starleaf" ? "Not enough surplus Starleaf. Keep four for your active quest." : `You need ${n} ${REAGENTS[kind].name}.`,
-      );
-    room(a.recipe);
-    for (const [kind, n] of Object.entries(recipe.herbs)) p.materials[kind] -= n;
-    p.inventory.push({ id: randomUUID(), template: a.recipe });
-    tally(p, "crafted");
-    p.professions.alchemy = Math.min(professionCap, p.professions.alchemy + 1);
-    return {
-      message: `Crafted ${recipe.name} · Alchemy ${p.professions.alchemy}/100.`,
-    };
-  }
+  if (a.type === "craft") return craft(p, a, professionCap);
   const item = p.inventory.find((i) => i.id === a.item),
     def = ITEMS[item?.template];
   if (def?.food || def?.drink) {
@@ -225,6 +217,7 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
       !def.drink || p.classId !== "warrior",
       "Warriors don’t use mana. Try bread instead.",
     );
+    requireThat(!def.meal || p.level >= def.level, `Requires level ${def.level}.`);
     p.inventory = p.inventory.filter((i) => i.id !== item.id);
     // Sitting restores the amount over 18 seconds; moving, attacking or being hit ends it.
     p.eating = {
@@ -232,6 +225,8 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
       hp: (def.food ?? 0) / 18,
       power: (def.drink ?? 0) / 18,
       kind: def.food ? "food" : "drink",
+      // A cooked meal leaves you well fed once you've sat over it for a while (HW-201).
+      ...(def.meal && { meal: item.template, fedAt: now + WELL_FED.delay }),
     };
     p.input = { x: 0, z: 0 };
     p.casting = null;
@@ -250,10 +245,10 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
 }
 
 // Consumables stack 20 per bag slot; gear takes one slot each. Adding `template` is counted.
-export function slotsUsed(p, template = null) {
+export function slotsUsed(p, template = null, quantity = 1) {
   const counts = {};
   let slots = 0;
-  for (const i of [...p.inventory, ...(template ? [{ template }] : [])]) {
+  for (const i of [...p.inventory, ...(template ? Array(quantity).fill({ template }) : [])]) {
     if (ITEMS[i.template]?.slot === "consumable") counts[i.template] = (counts[i.template] ?? 0) + 1;
     else slots++;
   }

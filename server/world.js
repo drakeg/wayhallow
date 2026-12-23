@@ -18,7 +18,9 @@ import {
   questPeriod,
   questWeek,
 } from "./content.js";
-import { commerce, PRICES, RECIPES } from "./commerce.js";
+import { commerce, slotsUsed, PRICES, RECIPES } from "./commerce.js";
+import { COOK_RECIPES, WELL_FED } from "./cooking.js";
+import { cast, bite, reelIn } from "./fishing.js";
 import { createHerbs, respawnHerbs, HERB_RESPAWN } from "./resources.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Parties } from "./party.js";
@@ -35,8 +37,8 @@ import { TITLES } from "../public/achievements.js";
 import { WorldBoss, WORLD_BOSS } from "./worldboss.js";
 import { REAGENTS, POUCH_LIMIT } from "../public/reagents.js";
 import { TALENTS } from "../public/talents.js";
-import { createNamed, namedDelay, NAMED_RULES } from "./named.js";
-import { NAMED } from "../public/named.js";
+import { createNamed, namedDelay, LAIRS, NAMED_RULES } from "./named.js";
+import { NAMED, namedDefeated } from "../public/named.js";
 import { TROPHIES } from "./content-world.js";
 // Rested experience (HW-193): a full pool is a level and a half of experience. It takes 24 hours in
 // a town or at camp (online or not) to fill, and four times that logged out in the wilds.
@@ -45,6 +47,8 @@ const WHO_LIMIT = 40;
 const IGNORE_LIMIT = 50;
 const FRIEND_LIMIT = 50;
 const INSPECT_RANGE = 18;
+const SHARE_RANGE = 40;
+const SHARE_TIME = 60000;
 const AWAY_TAG = { afk: "<Away>", dnd: "<Busy>" };
 // "2 days, 3 hours, 4 minutes, 5 seconds", leaving out the leading zeros (HW-175).
 export function playedText(ms) {
@@ -155,7 +159,7 @@ export class World {
     this.playerGrid = new Grid(100);
     // Content that never changes is sent once per client (and again only if it changes).
     this.shop = Object.entries(PRICES).filter(([, [buy]]) => buy !== null).map(([template, [buy, sell]]) => ({ ...ITEMS[template], template, buy, sell }));
-    this.contentBase = contentKey({ shop: this.shop, recipes: RECIPES, smithing: SMITH_RECIPES, classes: CLASSES, quests: QUESTS, npcs: NPCS, abilities: ABILITIES });
+    this.contentBase = contentKey({ shop: this.shop, recipes: RECIPES, smithing: SMITH_RECIPES, cooking: COOK_RECIPES, classes: CLASSES, quests: QUESTS, npcs: NPCS, abilities: ABILITIES });
     this.parties = new Parties(this);
     this.finder = new Finder(this);
     this.mail = new Mail(this);
@@ -176,6 +180,8 @@ export class World {
   }
   // A waystone recall is broken by moving, fighting or taking a hit.
   breakRecall(p, now, why) {
+    // Whatever breaks a recall also pulls a fishing line out of the water (HW-200).
+    reelIn(this, p, now, why);
     if (!p.recall) return;
     p.recall = null;
     this.system(p, `Waystone interrupted${why ? ` (${why})` : ""}.`, now);
@@ -554,7 +560,7 @@ export class World {
       this.crypts.leave(p);
       this.system(p, "The dungeon has reset. You find yourself back at its entrance.", now);
     }
-    for (const k of ["partyInvite", "guildInvite", "charterRequest"]) if (p[k] && p[k].expiresAt <= now) p[k] = null;
+    for (const k of ["partyInvite", "guildInvite", "charterRequest", "questShare"]) if (p[k] && p[k].expiresAt <= now) p[k] = null;
     if (!p.instance && !p.dead) this.explore(p, now);
     const zone = zoneOf(p),
       content = `${this.contentBase}:${p.classId}`,
@@ -571,6 +577,11 @@ export class World {
         professions: p.professions,
         buyback: p.buyback.map(describeItem),
         potionReadyAt: p.potionReadyAt,
+        fishing: p.fishing ?? null,
+        wellFed: p.wellFed ? { ...p.wellFed, name: ITEMS[p.wellFed.template].name, ...ITEMS[p.wellFed.template].meal } : null,
+        questShare: p.questShare ? { quest: p.questShare.quest, from: p.questShare.from, name: QUESTS[p.questShare.quest].name } : null,
+        // Once you've beaten a named creature, your map remembers where it lives (HW-207).
+        lairs: namedDefeated(p).map((n) => ({ name: n.name, level: n.level, zone: n.zone, ...LAIRS[n.id] })),
         equipment: p.equipment,
         quests: Object.fromEntries(Object.entries(p.quests).filter(([id]) => !this.demoQuests || this.demoQuests.has(id)).map(([id, q]) => [id, this.questLock(p, QUESTS[id]) ? { ...q, locked: true } : q])),
         materials: p.materials,
@@ -616,7 +627,7 @@ export class World {
         charter: this.guilds.charterView(p),
         charterRequest: p.charterRequest ? { from: p.charterRequest.fromName, name: p.charterRequest.name } : null,
       },
-      ...(fresh && { shop: this.shop, recipes: RECIPES, smithing: SMITH_RECIPES, classes: CLASSES, abilities: ABILITIES[p.classId], questDefinitions: QUESTS, npcs: this.npcs }),
+      ...(fresh && { shop: this.shop, recipes: RECIPES, smithing: SMITH_RECIPES, cooking: COOK_RECIPES, classes: CLASSES, abilities: ABILITIES[p.classId], questDefinitions: QUESTS, npcs: this.npcs }),
       portals: p.instance
         ? [(({ origin, exit, id }) => ({ id: `${id}-exit`, type: "exit", name: "Exit", x: origin.x + exit.x, z: origin.z + exit.z }))(dungeonOf(p.instance) ?? CRYPT)]
         : DUNGEON_LIST.map((d) => ({ id: `${d.id}-door`, type: "enter", name: d.name, x: d.door.x, z: d.door.z })),
@@ -676,6 +687,7 @@ export class World {
       p.input = { x: 0, z: 0 };
       p.casting = null;
       p.autoAttack = null;
+      p.fishing = null;
       return { message: "Left the world." };
     }
     if (a.type === "party") return this.parties.act(p, a, now, reject);
@@ -707,6 +719,7 @@ export class World {
       "You are dead. Release your spirit to return to the nearest graveyard.",
       409,
     );
+    if (a.type === "fish") return cast(this, p, now, reject);
     if (a.type === "enter") return this.crypts.enter(p, now, reject);
     if (a.type === "exit") return this.crypts.exit(p, now, reject);
     if (a.type === "autoattack") {
@@ -800,6 +813,7 @@ export class World {
       reject(wait > 0, `Your waystone is recharging (${Math.ceil(wait / 60000)} min).`);
       p.mounted = false;
       p.input = { x: 0, z: 0 };
+      reelIn(this, p, now);
       p.recall = { startedAt: now, endsAt: now + WAYSTONE.castTime };
       return { message: `Your waystone glows… returning to ${stopById(p.home ?? "camp").name}.` };
     }
@@ -835,22 +849,13 @@ export class World {
         p.quests[quest.id] = { status: "offered", progress: 0 };
         return { message: `Abandoned “${quest.name}”. You can take it again.` };
       }
+      if (["share", "share-accept", "share-decline"].includes(a.operation)) return this.shareQuest(p, quest, a.operation, now);
       // Deliveries are handed in to the person they're addressed to.
       const npc = this.npcs.find((n) => n.id === (a.operation === "complete" && quest.deliver ? quest.deliver.to : quest.npc));
       reject(distance(p, npc) > 4.5, "Move closer to the quest giver.");
       reject(p.talkedNpc !== npc.id, "Talk to the quest giver first.");
       if (a.operation === "accept") {
-        reject(
-          progress.status !== "offered",
-          "You already accepted this quest.",
-        );
-        reject(quest.requires && p.quests[quest.requires]?.status !== "complete", `First complete “${QUESTS[quest.requires]?.name}”.`);
-        reject(p.level < (quest.minLevel ?? 1), `Come back at level ${quest.minLevel}.`);
-        progress.status = quest.deliver ? "ready" : "active";
-        if (quest.deliver) progress.progress = 0;
-        if (quest.id === "starleaf")
-          progress.progress = Math.min(quest.required, p.materials.starleaf);
-        if (!quest.deliver && progress.progress >= quest.required) progress.status = "ready";
+        this.takeQuest(p, quest);
       } else if (a.operation === "complete") {
         reject(progress.status !== "ready", "Finish the objectives first.");
         if (quest.deliver) progress.progress = 1;
@@ -910,7 +915,8 @@ export class World {
       );
       reject(!l, "This loot is not yours or has already been collected.");
       reject(distance(p, l) > 3.2, "Move closer to collect loot.");
-      reject(p.inventory.length + l.items.length > 60, "Your bag is full.");
+      // Draughts and food stack, so count slots rather than items (HW-209).
+      reject(slotsUsed({ inventory: [...p.inventory, ...l.items] }) > 60, "Your bag is full.");
       p.coins += l.coins;
       p.inventory.push(...l.items);
       this.loot = this.loot.filter((x) => x !== l);
@@ -930,6 +936,22 @@ export class World {
       p.equipment[definition.slot] = item.id;
       p.hp = Math.min(p.hp, stats(p).maxHp);
       return { message: `Equipped ${definition.name}.` };
+    }
+    if (a.type === "unequip") {
+      const item = p.inventory.find((i) => i.id === p.equipment[a.slot]);
+      reject(!["weapon", "chest", "charm"].includes(a.slot) || !item, "You aren’t wearing anything there.");
+      delete p.equipment[a.slot];
+      p.hp = Math.min(p.hp, stats(p).maxHp);
+      return { message: `Took off ${ITEMS[item.template].name}.` };
+    }
+    // Marked gear can't be sold, mailed or traded until it's unmarked (HW-204).
+    if (a.type === "keep") {
+      const item = p.inventory.find((i) => i.id === a.item);
+      reject(!item, "That item is not in your bag.");
+      reject(ITEMS[item.template].slot === "consumable", "Only gear can be marked to keep.");
+      if (a.keep === false) delete item.keep;
+      else item.keep = true;
+      return { message: item.keep ? `Keeping ${ITEMS[item.template].name}: it can’t be sold, mailed or traded.` : `${ITEMS[item.template].name} is no longer marked to keep.` };
     }
     if (["ability", "attack", "autoattack"].includes(a.type)) {
       reject(p.travel, "You can’t fight from a caravan.");
@@ -1352,6 +1374,48 @@ export class World {
     if (p.level < (quest.minLevel ?? 1)) return `Available at level ${quest.minLevel}.`;
     return null;
   }
+  // Takes on a quest: from its giver, or shared by someone in your group.
+  takeQuest(p, quest) {
+    const progress = p.quests[quest.id];
+    reject(progress.status !== "offered", "You already accepted this quest.");
+    reject(quest.requires && p.quests[quest.requires]?.status !== "complete", `First complete “${QUESTS[quest.requires]?.name}”.`);
+    reject(p.level < (quest.minLevel ?? 1), `Come back at level ${quest.minLevel}.`);
+    progress.status = quest.deliver ? "ready" : "active";
+    if (quest.deliver) progress.progress = 0;
+    if (quest.id === "starleaf") progress.progress = Math.min(quest.required, p.materials.starleaf);
+    if (!quest.deliver && progress.progress >= quest.required) progress.status = "ready";
+  }
+  // Sharing a quest (HW-205): group members close by are asked, and may take it on the spot.
+  shareQuest(p, quest, op, now) {
+    if (op !== "share") {
+      const share = p.questShare;
+      reject(!share || share.quest !== quest.id || share.expiresAt <= now, "That offer has expired.");
+      p.questShare = null;
+      const from = [...this.players.values()].find((q) => q.name === share.from);
+      if (op === "share-decline") {
+        if (from) this.system(from, `${p.name} declines “${quest.name}”.`, now);
+        return { message: `Declined “${quest.name}”.` };
+      }
+      this.takeQuest(p, quest);
+      if (from) this.system(from, `${p.name} takes on “${quest.name}”.`, now);
+      return { message: `Accepted “${quest.name}”.` };
+    }
+    reject(!["active", "ready"].includes(p.quests[quest.id].status), "You don’t have that quest.");
+    reject(!this.parties.of(p), "Join a group to share quests.");
+    const near = this.parties.nearby(p, p.x, p.z, zoneOf(p), SHARE_RANGE).filter((q) => q !== p && now - q.seen < 15000);
+    reject(!near.length, "Nobody in your group is close enough.");
+    const asked = [],
+      cannot = [];
+    for (const q of near) {
+      const busy = q.questShare && q.questShare.expiresAt > now;
+      if (busy || this.ignores(q, p) || q.quests[quest.id]?.status !== "offered" || this.questLock(q, quest)) cannot.push(q.name);
+      else {
+        q.questShare = { quest: quest.id, from: p.name, expiresAt: now + SHARE_TIME };
+        asked.push(q.name);
+      }
+    }
+    return { message: [asked.length && `Offered “${quest.name}” to ${asked.join(", ")}.`, cannot.length && `Can’t take it right now: ${cannot.join(", ")}.`].filter(Boolean).join(" ") };
+  }
   graveyardFor(p) {
     return GRAVEYARDS.reduce((best, g) => (distance(g, p) < distance(best, p) ? g : best), GRAVEYARDS[0]);
   }
@@ -1359,6 +1423,7 @@ export class World {
     p.eating = null;
     p.mounted = false;
     p.recall = null;
+    p.fishing = null;
     p.hp = 0;
     p.dead = true;
     p.casting = null;
@@ -1390,6 +1455,11 @@ export class World {
     );
     respawnHerbs(this.resources, online, this.random, now);
     for (const p of online) {
+      if (p.wellFed && now >= p.wellFed.until) {
+        p.wellFed = null;
+        p.hp = Math.min(p.hp, stats(p).maxHp);
+        this.system(p, "You are no longer well fed.", now);
+      }
       if (p.dead) continue;
       const cls = CLASSES[p.classId],
         inCombat = (p.combatUntil ?? 0) > now;
@@ -1409,8 +1479,15 @@ export class World {
         else {
           p.hp = Math.min(stats(p).maxHp, p.hp + p.eating.hp * dt);
           p.power = Math.min(100, p.power + p.eating.power * dt);
+          if (p.eating.meal && now >= p.eating.fedAt) {
+            const { maxHp, damage } = ITEMS[p.eating.meal].meal;
+            p.wellFed = { template: p.eating.meal, until: now + WELL_FED.duration };
+            p.eating.meal = null;
+            this.system(p, `You are well fed: +${maxHp} health and +${damage} damage for ${WELL_FED.duration / 60000} minutes.`, now);
+          }
         }
       }
+      if (p.fishing) bite(this, p, now);
       if (p.casting) {
         if (Math.hypot(p.input.x, p.input.z) > 0.01 && now - p.inputAt < 400) {
           this.event("interrupt", { to: p.id, x: p.x, z: p.z, zone: zoneOf(p) }, now);
@@ -1704,6 +1781,7 @@ export class World {
         levelPlayed: p.levelPlayed ?? 0,
         xpSpare: p.xpSpare ?? 0,
         rested: p.rested ?? 0,
+        wellFed: p.wellFed ?? null,
         restAt: p.restAt,
         materials: p.materials,
         xp: p.xp,

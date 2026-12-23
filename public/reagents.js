@@ -21,6 +21,16 @@ export const REAGENTS = {
   sunsteel: { name: "Sunsteel ore", type: "ore", zones: ["dunes"], leaf: "#8a7a5a", bud: "#ffe48a", glow: "#e0a020", value: 8 },
   starmetal: { name: "Starmetal", type: "ore", zones: ["reach", "moor"], leaf: "#4c4866", bud: "#d8ccff", glow: "#8f7aff", value: 9 },
   rosecore: { name: "Rosecore", type: "ore", zones: ["shard"], leaf: "#6a3e46", bud: "#ff9ab8", glow: "#ff4a80", value: 11 },
+  // Fish, caught with Fishing (HW-200): `public/fishing.js` says where each one lives.
+  perch: { name: "Stillwater perch", type: "fish", bud: "#9fc6a0", value: 1 },
+  carp: { name: "Miller’s carp", type: "fish", bud: "#d8b070", value: 2 },
+  eel: { name: "Blackwater eel", type: "fish", bud: "#6f8a5c", value: 3 },
+  char: { name: "Glassmere char", type: "fish", bud: "#c4e2f2", value: 4 },
+  trout: { name: "Tarn trout", type: "fish", bud: "#b7a58c", value: 5 },
+  pike: { name: "Murkmere pike", type: "fish", bud: "#7f9f7a", value: 7 },
+  goldscale: { name: "Oasis goldscale", type: "fish", bud: "#ffcf4a", value: 8 },
+  starfin: { name: "Starfin", type: "fish", bud: "#c3b2ff", value: 9 },
+  ghostfish: { name: "Greywater ghostfish", type: "fish", bud: "#d9f2ea", value: 10 },
 };
 export const REAGENT_IDS = Object.keys(REAGENTS);
 // How many herb patches grow out in each zone (the Stillwood keeps its own 32 Starleaf patches).
@@ -28,6 +38,7 @@ export const HERB_POPULATION = { downs: 40, marsh: 40, frost: 36, crags: 36, emb
 // Starleaf also grows among the first zones' own herbs.
 export const STARLEAF_SHARE = { downs: 0.3, marsh: 0.3 };
 export const POUCH_LIMIT = 99;
+export const isFish = (kind) => REAGENTS[kind]?.type === "fish";
 export const isOre = (kind) => REAGENTS[kind]?.type === "ore";
 // Ore veins per zone (the Stillwood has none).
 export const ORE_POPULATION = { downs: 24, marsh: 20, frost: 22, crags: 30, ember: 45, gloam: 40, dunes: 40, reach: 45, moor: 16, shard: 16 };

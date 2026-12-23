@@ -173,6 +173,8 @@ const FOLK = [
     "The witches lead the cultists. Break their circle — five of them should scatter the rest.", "witch-circle"],
   ["reedwatch", "reedwatch-courier", "Ferris Wade", "Ferryman", "npc-town", -2, 12,
     "Huntmaster Brae at Hollowfrost Lodge asked for news of the marsh. Carry this report north for me?", "report-hollowfrost"],
+  ["reedwatch", "reedwatch-dykes", "Dyke-warden Posy Larch", "Keeper of the dykes", "npc-town-f", 12, -6,
+    "The lurkers burrow into the dykes at night, and by morning the road’s under water. Clear eight of the marsh’s creatures each day and we might stay dry.", "keep-the-dykes"],
   // Hollowfrost Lodge — Frostmere Vale (levels 12–16).
   ["hollowfrost", "hollowfrost-quest", "Huntmaster Oswin Brae", "Hollowfrost hunters’ lodge", "npc-captain", 4, -4,
     "The pale wolves have come down from the high snow, and the reavers follow them. Bring down eight and the lodge will remember it.", "hunt"],
@@ -195,6 +197,8 @@ const FOLK = [
     "Crag stalkers have been taking our sentries. Hunt eight of them down.", "stalker-hunt"],
   ["cragmoor", "cragmoor-courier", "Ada Wren", "Hold courier", "npc-town-f", 12, -6,
     "Past the black ridges to the north-west is Cinderhold, the last forge before the waste. Its marshal needs our dispatch. Will you carry it?", "dispatch-cinderhold"],
+  ["cragmoor", "cragmoor-pass", "Pass-warden Ruel Gantry", "Keeper of the high pass", "npc-captain", -12, 8,
+    "A pass is only open if someone opens it every morning. Eight of whatever’s blocking it, once a day, and the wagons get through.", "clear-the-pass"],
   // Cinderhold — the Emberwaste (levels 20–23).
   ["cinderhold", "cinderhold-quest", "Marshal Varra Kell", "Marshal of Cinderhold", "npc-captain", 4, -4,
     "The waste breeds hounds of living coal, and the Ashbound preach fire to anyone who’ll listen. Put down eight of them.", "ashen-waste"],
@@ -204,6 +208,8 @@ const FOLK = [
     "The Ashbound zealots lead the young ones into the pools. Stop six of them before they lead more.", "zealot-hunt"],
   ["cinderhold", "cinderhold-courier", "Bryn Coalfoot", "Courier", "npc-town", -5.5, 12.5,
     "Warden Ysolde at Duskhollow is waiting on news from the waste. The south road through the Crags will get you there.", "news-duskhollow"],
+  ["cinderhold", "cinderhold-ashwatch", "Ash-watch Ilka Soame", "Keeper of the ash line", "npc-town-f", 12, -6,
+    "We draw a line in the ash every dawn, and every dusk something has crossed it. Put eight of them back on the far side, once a day.", "hold-the-ash-line"],
   // Duskhollow — Gloamwood (levels 22–25).
   ["duskhollow", "duskhollow-bearer", "Isaura Finch", "Lantern-bearer", "npc-town-f", 12, -6,
     "I walk the lanterns out at dusk and count them back at dawn. The count’s been short. Thin the wood by eight each day, and I might get a full one.", "count-the-lanterns"],
@@ -224,6 +230,8 @@ const FOLK = [
     "The Sunscale prowlers nest near the oasis. Hunt eight before they take another caravan.", "sunscale-hunt"],
   ["sunmere", "sunmere-courier", "Nadia Sand", "Caravan scout", "npc-town-f", -5.5, 12.5,
     "Starfall Rest sits high in the north-east, where the stars came down. Take them this map of the wells?", "map-starfall"],
+  ["sunmere", "sunmere-wells", "Well-warden Samir Qadan", "Keeper of the outer wells", "npc-town", 12, -6,
+    "There are nine wells between here and the ruins, and something sits on each one by sundown. Clear eight of the dunes’ creatures a day, and people can drink.", "watch-the-wells"],
   // Starfall Rest — Starfall Reach (levels 27–30).
   ["starfall", "starfall-quest", "Seer Aldric Vane", "Keeper of the Rest", "npc-captain", 4, -4,
     "Since the stars fell, the Reach has filled with hungry things. Drive back eight of them.", "starfall-hunger"],
@@ -338,6 +346,12 @@ export const WORLD_QUESTS = {
   "walk-the-hedges": { name: "Walk the Hedges", npc: "harrowford-reeve", required: 8, reward: 80, xp: 450, objective: "Defeat creatures of the Amber Downs (daily)", area: "The Amber Downs · east of the Stillwood · resets each day", kill: { zone: "downs" }, minLevel: 7, daily: true },
   "fresh-tracks": { name: "Fresh Tracks", npc: "hollowfrost-warden", required: 8, reward: 140, xp: 900, objective: "Defeat creatures of Frostmere Vale (daily)", area: "Frostmere Vale · north of the Stillwood · resets each day", kill: { zone: "frost" }, minLevel: 13, daily: true },
   "count-the-lanterns": { name: "Count the Lanterns", npc: "duskhollow-bearer", required: 8, reward: 260, xp: 2000, objective: "Defeat creatures of Gloamwood (daily)", area: "Gloamwood · south-west · resets each day", kill: { zone: "gloam" }, minLevel: 22, daily: true },
+  // Sprint 28: the towns between them get one too, and the camp's angler wants fish (HW-200, HW-202).
+  "keep-the-dykes": { name: "Keep the Dykes", npc: "reedwatch-dykes", required: 8, reward: 110, xp: 650, objective: "Defeat creatures of Saltreed Marsh (daily)", area: "Saltreed Marsh · south of the Stillwood · resets each day", kill: { zone: "marsh" }, minLevel: 10, daily: true },
+  "clear-the-pass": { name: "Clear the Pass", npc: "cragmoor-pass", required: 8, reward: 190, xp: 1250, objective: "Defeat creatures of Greyspire Crags (daily)", area: "Greyspire Crags · west of the Stillwood · resets each day", kill: { zone: "crags" }, minLevel: 16, daily: true },
+  "hold-the-ash-line": { name: "Hold the Ash Line", npc: "cinderhold-ashwatch", required: 8, reward: 235, xp: 1700, objective: "Defeat creatures of the Emberwaste (daily)", area: "The Emberwaste · north-west · resets each day", kill: { zone: "ember" }, minLevel: 20, daily: true },
+  "watch-the-wells": { name: "Watch the Wells", npc: "sunmere-wells", required: 8, reward: 300, xp: 2400, objective: "Defeat creatures of the Sunscar Dunes (daily)", area: "The Sunscar Dunes · south-east · resets each day", kill: { zone: "dunes" }, minLevel: 25, daily: true },
+  "days-catch": { name: "The Day’s Catch", npc: "angler", required: 5, reward: 35, xp: 150, objective: "Catch fish (daily)", area: "Any pond, lake or mere · Stillwater Pond is just north-west of camp · resets each day", fish: true, minLevel: 3, daily: true },
   // Sprint 25: a Wraithmoor daily, and weekly raid quests that reset each Monday (HW-176, HW-177).
   "lamps-lit": { name: "Keep the Lamps Lit", npc: "lanternwatch-lamplighter", required: 10, reward: 380, xp: 5000, objective: "Defeat creatures of the Wraithmoor (daily)", area: "The Wraithmoor · north · resets each day", kill: { zone: "moor" }, minLevel: 35, daily: true },
   "crown-tithe": { name: "The Crown’s Tithe", npc: "brightcairn-raidwarden", required: 1, reward: 1500, xp: 15000, objective: "Defeat the final boss of the Molten Crown (weekly)", area: "The Molten Crown · raid · resets each Monday", boss: "molten-crown", minLevel: 35, weekly: true },

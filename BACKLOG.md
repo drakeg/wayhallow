@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 27](docs/agile/sprints/sprint-27.md)
+## Current sprint: [Sprint 28](docs/agile/sprints/sprint-28.md)
 
-Names on the list: HW-190 to HW-199
+By the water: HW-200 to HW-209
 
 ## Priorities (updated 2026-12-10)
 
@@ -49,16 +49,26 @@ Names on the list: HW-190 to HW-199
 | HW-187 | Story | **`/reset`:** when daily and weekly quests reset | Social | 1 | Done (Sprint 26) |
 | HW-188 | Story | **`/inspect`:** a nearby adventurer's level, class and gear | Social | 2 | Done (Sprint 26) |
 | HW-189 | Bug | The quest log offered “Find a brambleling” for every quest in progress | Client | 1 | Done (Sprint 26) |
-| HW-190 | Story | **Named creatures:** one per zone, with its own lair, trophy Epic and `/named` | World | 5 | In review (Sprint 27) |
-| HW-191 | Story | **Dailies on the road up:** Walk the Hedges, Fresh Tracks and Count the Lanterns, from levels 7, 13 and 22 | World | 2 | In review (Sprint 27) |
-| HW-192 | Story | **Name-Taker** and **Struck from the List:** achievements for named creatures | Achievements | 1 | In review (Sprint 27) |
-| HW-193 | Story | **Rested experience:** double experience for kills after time in town or logged out | Gameplay | 3 | In review (Sprint 27) |
-| HW-194 | Story | **`/ready`:** a ready check for groups and raids | Social | 3 | In review (Sprint 27) |
-| HW-195 | Story | **Sell all spare Uncommon gear** in one go | Professions | 2 | In review (Sprint 27) |
-| HW-196 | Story | **Abandon a quest** from the quest log | Client | 2 | In review (Sprint 27) |
-| HW-197 | Bug | Merchants showed no price for most gear, and wouldn't buy the Hollow Crypt's Epics | Client | 1 | In review (Sprint 27) |
-| HW-198 | Bug | The quest log tracked any creature, showed 60 XP for every quest, and couldn't find the Hollow Crypt | Client | 2 | In review (Sprint 27) |
-| HW-199 | Bug | Nearby chat leaked between copies of a dungeon; two pairs of townsfolk shared a name; the free edition said nine zones | World | 1 | In review (Sprint 27) |
+| HW-190 | Story | **Named creatures:** one per zone, with its own lair, trophy Epic and `/named` | World | 5 | Done (Sprint 27) |
+| HW-191 | Story | **Dailies on the road up:** Walk the Hedges, Fresh Tracks and Count the Lanterns, from levels 7, 13 and 22 | World | 2 | Done (Sprint 27) |
+| HW-192 | Story | **Name-Taker** and **Struck from the List:** achievements for named creatures | Achievements | 1 | Done (Sprint 27) |
+| HW-193 | Story | **Rested experience:** double experience for kills after time in town or logged out | Gameplay | 3 | Done (Sprint 27) |
+| HW-194 | Story | **`/ready`:** a ready check for groups and raids | Social | 3 | Done (Sprint 27) |
+| HW-195 | Story | **Sell all spare Uncommon gear** in one go | Professions | 2 | Done (Sprint 27) |
+| HW-196 | Story | **Abandon a quest** from the quest log | Client | 2 | Done (Sprint 27) |
+| HW-197 | Bug | Merchants showed no price for most gear, and wouldn't buy the Hollow Crypt's Epics | Client | 1 | Done (Sprint 27) |
+| HW-198 | Bug | The quest log tracked any creature, showed 60 XP for every quest, and couldn't find the Hollow Crypt | Client | 2 | Done (Sprint 27) |
+| HW-199 | Bug | Nearby chat leaked between copies of a dungeon; two pairs of townsfolk shared a name; the free edition said nine zones | World | 1 | Done (Sprint 27) |
+| HW-200 | Story | **Fishing:** a profession for every pond, lake and mere, with nine fish and a daily quest | Professions | 5 | In review (Sprint 28) |
+| HW-201 | Story | **Cooking:** fish become meals that leave you well fed for half an hour | Professions | 5 | In review (Sprint 28) |
+| HW-202 | Story | **Four more levelling dailies:** Keep the Dykes, Clear the Pass, Hold the Ash Line and Watch the Wells, from levels 10, 16, 20 and 25 | World | 2 | In review (Sprint 28) |
+| HW-203 | Story | **Craft in batches** of up to 20 | Professions | 2 | In review (Sprint 28) |
+| HW-204 | Story | **Mark gear to keep,** so it can’t be sold, mailed or traded by mistake | Client | 2 | In review (Sprint 28) |
+| HW-205 | Story | **Share a quest** with your group, from the quest log or `/share` | Social | 3 | In review (Sprint 28) |
+| HW-206 | Story | **Achievements** for fishing and cooking | Achievements | 1 | In review (Sprint 28) |
+| HW-207 | Story | **Lairs on the map** for named creatures you’ve brought down, and what each lake holds | Client | 2 | In review (Sprint 28) |
+| HW-208 | Story | **Take off gear** without replacing it | Client | 1 | In review (Sprint 28) |
+| HW-209 | Bug | Stacks counted as separate items when looting or taking mail; every herb was described as Starleaf; deliveries pointed back to their giver | Client | 2 | In review (Sprint 28) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)

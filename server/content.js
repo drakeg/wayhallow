@@ -125,6 +125,8 @@ import { talentMods, withTalents } from "../public/talents.js";
 for (const k of DUNGEON_LOOT["hollow-crypt"]) ITEMS[k].dungeon ??= "hollow-crypt";
 import { GEAR, LATE_ABILITIES, ABILITY_RANKS, WORLD_FOLK, WORLD_QUESTS, TRAVEL_FOLK, DUNGEON_LOOT } from "./content-world.js";
 import { ranked } from "../public/ui-model.js";
+import { MEAL_ITEMS } from "./cooking.js";
+Object.assign(ITEMS, MEAL_ITEMS);
 const town = (id) => TOWNS.find((t) => t.id === id);
 // Each town has a quest giver near its square and a provisioner beside the road.
 const TOWN_FOLK = [
@@ -214,6 +216,17 @@ export const NPCS = [
     z: 12,
     text: "Ore runs in every land past the Stillwood: copper in the Downs and the Marsh, iron in the cold and the crags, and stranger metals out in the Outer Ring. Learn to mine and to smith from me, and the anvil will make you gear worth wearing.",
   },
+  {
+    id: "angler",
+    merchant: true,
+    trainer: "angler",
+    name: "Angler Josse Tarrow",
+    role: "Fishing & Cooking trainer · Merchant",
+    x: -6.5,
+    z: 12.8,
+    quest: "days-catch",
+    text: "Every water has something in it, bar the ones on fire. I’ll teach you to fish and to cook what you catch, free of charge. Then bring in five fish a day, from any water you like, and the camp eats well.",
+  },
 ];
 // Provisioners double as innkeepers: you can make their town your waystone home.
 for (const n of NPCS) if (n.merchant) n.inn = n.town ?? "camp";
@@ -263,6 +276,9 @@ export function stats(p) {
   // Talents add a share on top of level and gear.
   const mods = talentMods(p.classId, p.talents);
   for (const key of Object.keys(result)) if (mods[key]) result[key] = Math.round(result[key] * (1 + mods[key]));
+  // A good meal adds a little more on top (HW-201). The world clears it when it wears off.
+  const meal = ITEMS[p.wellFed?.template]?.meal;
+  if (meal) for (const key of Object.keys(meal)) result[key] += meal[key];
   return result;
 }
 export const describeItem = (i) => ({ ...i, ...ITEMS[i.template] });
@@ -278,6 +294,8 @@ export function initAdventure(p) {
   p.professions ??= { herbalism: 0, alchemy: 0 };
   p.professions.mining ??= 0;
   p.professions.blacksmithing ??= 0;
+  p.professions.fishing ??= 0;
+  p.professions.cooking ??= 0;
   p.buyback ??= [];
   p.potionReadyAt ??= 0;
   p.materials ??= {};
