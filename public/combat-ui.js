@@ -404,6 +404,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
     xpText.textContent =
       p.level >= MAX_LEVEL ? "Maximum level" : `Level ${p.level} · XP ${p.xp} / ${p.xpNeeded}${p.rested ? ` · Rested +${p.rested}` : ""}`;
     if (p.wellFed) xpText.textContent += ` · Well fed ${Math.max(1, Math.ceil((p.wellFed.until - serverNow()) / 60000))} min`;
+    if (p.philtre) xpText.textContent += ` · ${p.philtre.name} ${Math.max(1, Math.ceil((p.philtre.until - serverNow()) / 60000))} min`;
   }
 
   function update(next) {

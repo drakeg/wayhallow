@@ -1,5 +1,6 @@
 import { REAGENTS, REAGENT_IDS } from "./reagents.js";
 import { WATERS } from "./fishing.js";
+import { stackConsumables } from "./ui-model.js";
 const $ = (id) => document.getElementById(id),
   el = (tag, text, cls) => {
     const e = document.createElement(tag);
@@ -7,6 +8,7 @@ const $ = (id) => document.getElementById(id),
     if (cls) e.className = cls;
     return e;
   };
+const bonusText = (b) => [b.maxHp && `+${b.maxHp} health`, b.damage && `+${b.damage} damage`, b.armor && `+${b.armor} armor`].filter(Boolean).join(", ");
 export function servicesUi({ getState, act, stop, focusWorld }) {
   let mode = "buy",
     // A letter being written survives the window redrawing.
@@ -34,6 +36,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
     ["buy", "Buy"],
     ["sell", "Sell"],
     ["buyback", "Buyback"],
+    ["vault", "Vault"],
     ["mail", "Mailbox"],
     ["professions", "Professions"],
   ]) {
@@ -104,6 +107,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
         p.materials,
         p.professions,
         p.mail,
+        p.vault,
         busy,
         near,
       ]);
@@ -121,7 +125,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       b.disabled = busy || (id !== "professions" && !vendor);
     }
     if (mode !== "professions" && !near) {
-      body.append(el("p", "Talk to a merchant to buy and sell: Torren, Mira, Smith Bran or Angler Josse at camp, or any town’s provisioner."));
+      body.append(el("p", "Talk to a merchant to buy, sell or open your vault: Torren, Mira, Smith Bran or Angler Josse at camp, or any town’s provisioner."));
       return;
     }
     if (mode === "mail") {
@@ -162,7 +166,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
         worn = new Set(Object.values(p.equipment));
       pick.append(el("option", "No item"));
       pick.firstChild.value = "";
-      for (const i of p.inventory.filter((i) => !worn.has(i.id))) {
+      for (const i of p.inventory.filter((i) => !worn.has(i.id) && !i.keep)) {
         const o = el("option", `${i.name}${i.rarity ? ` (${i.rarity})` : ""}`);
         o.value = i.id;
         pick.append(o);
@@ -193,17 +197,40 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       body.append(el("p", "Treasure from dungeon and raid bosses stays with whoever won it, and can’t be mailed."));
       return;
     }
+    // The vault (HW-211): what you've stored first, then what you could store.
+    if (mode === "vault") {
+      const v = p.vault;
+      if (!v) {
+        body.append(el("p", "Opening the vault…"));
+        return;
+      }
+      const move = (op, item, label) => button(label, { type: "vault", op, item }),
+        count = (n) => (n > 1 ? ` ×${n}` : ""),
+        detail = (i) => (i.slot === "consumable" ? "Stored as one stack" : `${i.rarity} · level ${i.level} · +${i.damage} damage · +${i.armor} armor · +${i.maxHp} health`);
+      body.append(el("h3", `In your vault · ${v.used} / ${v.slots} slots`), el("p", `The same vault opens at every merchant. Herbs, ore and fish take no slots, up to ${v.limit} of each.`));
+      for (const i of v.items) row(`${i.name}${count(i.count)}`, detail(i), [move("take", i.id, "Take out")]);
+      for (const id of REAGENT_IDS.filter((k) => v.pouch[k])) row(`${REAGENTS[id].name} ×${v.pouch[id]}`, `${p.materials[id]} in your pouch`, [move("take", `reagent-${id}`, "Take out")]);
+      if (!v.items.length && !Object.keys(v.pouch).length) body.append(el("p", "Nothing yet."));
+      body.append(el("h3", "In your bags"));
+      const worn = new Set(Object.values(p.equipment)),
+        reserved = ["active", "ready"].includes(p.quests.starleaf.status) ? 4 : 0;
+      for (const i of stackConsumables(p.inventory.filter((i) => !worn.has(i.id)))) row(`${i.name}${count(i.count)}`, detail(i), [move("store", i.ids?.[0] ?? i.id, "Store")]);
+      for (const id of REAGENT_IDS.filter((k) => p.materials[k] > (k === "starleaf" ? reserved : 0))) row(`${REAGENTS[id].name} ×${p.materials[id]}`, `${v.pouch[id] ?? 0} in the vault`, [move("store", `reagent-${id}`, "Store all")]);
+      return;
+    }
     if (mode === "buy") {
       for (const item of s.shop)
         row(
           item.name,
-          `${item.buy} gold · ${item.slot === "consumable" ? `Restores ${item.heal} health` : `+${item.damage} damage · +${item.armor} armor · +${item.maxHp} health`}`,
+          `${item.buy} gold · ${item.slot === "consumable" ? item.heal ? `Restores ${item.heal} health` : item.food ? `Restores ${item.food} health while you sit` : `Restores ${item.drink} mana or energy while you sit` : `+${item.damage} damage · +${item.armor} armor · +${item.maxHp} health`}`,
           [
             button(
               `Buy · ${item.buy}g`,
               { type: "buy", vendor, template: item.template },
               p.coins < item.buy, // the server counts bag space, stacks and all (HW-209)
             ),
+            // Supplies by the armful (HW-217).
+            ...(item.slot === "consumable" ? [5, 20].map((n) => button(`×${n} · ${item.buy * n}g`, { type: "buy", vendor, template: item.template, quantity: n }, p.coins < item.buy * n)) : []),
           ],
         );
       row("Starleaf", "2 gold per sprig · herb pouch", [
@@ -232,10 +259,10 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
           ],
         );
       }
-      const spare = p.inventory.filter((i) => i.rarity === "Uncommon" && i.slot !== "consumable" && i.sell != null && !i.keep && !Object.values(p.equipment).includes(i.id));
+      const spare = p.inventory.filter((i) => i.rarity === "Uncommon" && i.slot !== "consumable" && i.sell != null && !i.keep && !i.temper && !Object.values(p.equipment).includes(i.id));
       if (spare.length > 1) {
         const total = spare.reduce((n, i) => n + i.sell, 0);
-        row(`Spare Uncommon gear ×${spare.length}`, "Everything Uncommon you aren’t wearing or keeping. You can buy it back.", [
+        row(`Spare Uncommon gear ×${spare.length}`, "Everything Uncommon you aren’t wearing, keeping or tempering. You can buy it back.", [
           button(`Sell all · ${total}g`, { type: "sell", vendor, spare: true }),
         ]);
       }
@@ -310,7 +337,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       for (const [id, r] of Object.entries(s.recipes))
         row(
           r.name,
-          `${Object.entries(r.herbs).map(([h, n]) => `${n} ${REAGENTS[h].name} (${p.materials[h] ?? 0})`).join(" + ")} → restores ${r.heal} health · Requires Alchemy ${r.skill}`,
+          `${Object.entries(r.herbs).map(([h, n]) => `${n} ${REAGENTS[h].name} (${p.materials[h] ?? 0})`).join(" + ")} → ${r.philtre ? `${bonusText(r.philtre)} for 30 minutes · level ${r.level}` : `restores ${r.heal} health`} · Requires Alchemy ${r.skill}`,
           craftButtons("Craft", id, p.professions.alchemy >= r.skill, r.herbs, spare),
         );
       if (s.smithing) {
@@ -334,7 +361,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       body.append(
         el(
           "p",
-          "Craft anywhere with K. Use healing draughts from Bags; potions share a 20-second cooldown.",
+          "Craft anywhere with K. Use healing draughts from Bags; potions share a 20-second cooldown. Philtres last half an hour, one at a time, alongside a meal. Blacksmiths can temper gear from their bags (B).",
         ),
       );
     }

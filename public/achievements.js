@@ -43,6 +43,8 @@ export const ACHIEVEMENTS = [
   { id: "explore-5", category: "Exploration", name: "Wanderer", text: "Discover 5 zones.", points: 10, goal: 5, progress: (p) => ZONE_NAMES.filter((n) => p.explored?.includes(n)).length },
   { id: "explore-all", category: "Exploration", name: "Wayfarer", text: `Discover all ${ZONE_NAMES.length} zones.`, points: 25, title: "the Wayfarer", goal: ZONE_NAMES.length, progress: (p) => ZONE_NAMES.filter((n) => p.explored?.includes(n)).length },
   { id: "places-25", category: "Exploration", name: "Mapmaker", text: "Discover 25 places: zones, towns and lakes.", points: 10, goal: 25, progress: (p) => p.explored?.length ?? 0 },
+  { id: "treasure-1", category: "Exploration", name: "Under the ✕", text: "Dig up a buried treasure.", points: 10, goal: 1, progress: (p) => t(p, "treasures") },
+  { id: "treasure-10", category: "Exploration", name: "Spade and Lantern", text: "Dig up 10 buried treasures.", points: 25, title: "the Treasure-Hunter", goal: 10, progress: (p) => t(p, "treasures") },
   // Professions
   { id: "gather-100", category: "Professions", name: "Green Thumb", text: "Gather 100 herbs or ore.", points: 10, goal: 100, progress: (p) => t(p, "gathered") },
   { id: "craft-25", category: "Professions", name: "Handy", text: "Brew or forge 25 times.", points: 10, goal: 25, progress: (p) => t(p, "crafted") },
@@ -52,6 +54,7 @@ export const ACHIEVEMENTS = [
   { id: "fish-all", category: "Professions", name: "One of Each", text: `Catch all ${FISH.length} kinds of fish.`, points: 10, goal: FISH.length, progress: (p) => FISH.filter((f) => t(p, `fish:${f}`) > 0).length },
   { id: "fishing-100", category: "Professions", name: "Master Angler", text: "Reach Fishing 100.", points: 25, title: "the Angler", goal: 100, progress: (p) => p.professions?.fishing ?? 0 },
   { id: "cooking-100", category: "Professions", name: "Master Cook", text: "Reach Cooking 100.", points: 25, title: "the Cook", goal: 100, progress: (p) => p.professions?.cooking ?? 0 },
+  { id: "temper-3", category: "Professions", name: "Fine Edge", text: "Temper a piece of gear to +3.", points: 10, goal: 1, progress: (p) => t(p, "temperedFull") },
   // Social
   { id: "group", category: "Social", name: "Better Together", text: "Join a group.", points: 10, goal: 1, progress: (p) => (p.partyId ? 1 : 0) },
   { id: "guild", category: "Social", name: "Sworn In", text: "Join a guild.", points: 10, goal: 1, progress: (p) => (p.guildId || p.guild ? 1 : 0) },

@@ -352,6 +352,10 @@ export const WORLD_QUESTS = {
   "hold-the-ash-line": { name: "Hold the Ash Line", npc: "cinderhold-ashwatch", required: 8, reward: 235, xp: 1700, objective: "Defeat creatures of the Emberwaste (daily)", area: "The Emberwaste · north-west · resets each day", kill: { zone: "ember" }, minLevel: 20, daily: true },
   "watch-the-wells": { name: "Watch the Wells", npc: "sunmere-wells", required: 8, reward: 300, xp: 2400, objective: "Defeat creatures of the Sunscar Dunes (daily)", area: "The Sunscar Dunes · south-east · resets each day", kill: { zone: "dunes" }, minLevel: 25, daily: true },
   "days-catch": { name: "The Day’s Catch", npc: "angler", required: 5, reward: 35, xp: 150, objective: "Catch fish (daily)", area: "Any pond, lake or mere · Stillwater Pond is just north-west of camp · resets each day", fish: true, minLevel: 3, daily: true },
+  // Sprint 29: gathering and named-creature work from the folk at camp (HW-216).
+  "fill-the-satchel": { name: "Fill the Satchel", npc: "satchel", required: 8, reward: 40, xp: 200, objective: "Gather herbs of any kind (daily)", area: "Anywhere herbs grow · turn on Herbs & ore on the map · resets each day", gather: "herb", minLevel: 4, daily: true },
+  "tally-the-ore": { name: "Tally the Ore", npc: "tallier", required: 6, reward: 75, xp: 400, objective: "Mine ore of any kind (daily)", area: "Every zone past the Stillwood · Smith Bran teaches Mining · resets each day", gather: "ore", minLevel: 7, daily: true },
+  "three-names": { name: "Three Names", npc: "noticekeeper", required: 3, reward: 300, xp: 1400, objective: "Bring down named creatures (weekly)", area: "One lair in every zone · /named lists them · resets each Monday", named: true, minLevel: 8, weekly: true },
   // Sprint 25: a Wraithmoor daily, and weekly raid quests that reset each Monday (HW-176, HW-177).
   "lamps-lit": { name: "Keep the Lamps Lit", npc: "lanternwatch-lamplighter", required: 10, reward: 380, xp: 5000, objective: "Defeat creatures of the Wraithmoor (daily)", area: "The Wraithmoor · north · resets each day", kill: { zone: "moor" }, minLevel: 35, daily: true },
   "crown-tithe": { name: "The Crown’s Tithe", npc: "brightcairn-raidwarden", required: 1, reward: 1500, xp: 15000, objective: "Defeat the final boss of the Molten Crown (weekly)", area: "The Molten Crown · raid · resets each Monday", boss: "molten-crown", minLevel: 35, weekly: true },
@@ -553,28 +557,30 @@ export const ABILITY_RANKS = {
 };
 
 // ---------- Blacksmithing ----------
-// Each ore makes a weapon and a chest piece, a little better than the zone's Rare gear at that
+// Each ore makes a weapon, a chest piece and a charm (HW-214), a little better than the zone's Rare gear at that
 // level. Smiths improve as they forge.
-const SMITH_TIERS = [
-  { ore: "copper", level: 6, skill: 1, extra: null, names: ["Copper-forged blade", "Copper scale vest"] },
-  { ore: "iron", level: 13, skill: 20, extra: ["copper", 2], names: ["Ironbound longsword", "Iron-riveted hauberk"] },
-  { ore: "emberite", level: 21, skill: 40, extra: ["iron", 3], names: ["Emberite cleaver", "Emberite breastplate"] },
-  { ore: "duskiron", level: 24, skill: 55, extra: ["emberite", 2], names: ["Duskiron sabre", "Duskiron mail"] },
-  { ore: "sunsteel", level: 27, skill: 70, extra: ["duskiron", 2], names: ["Sunsteel glaive", "Sunsteel cuirass"] },
-  { ore: "starmetal", level: 30, skill: 85, extra: ["sunsteel", 2], names: ["Starmetal greatsword", "Starmetal aegis"] },
+export const SMITH_TIERS = [
+  { ore: "copper", level: 6, skill: 1, extra: null, names: ["Copper-forged blade", "Copper scale vest", "Copper knotwork charm"] },
+  { ore: "iron", level: 13, skill: 20, extra: ["copper", 2], names: ["Ironbound longsword", "Iron-riveted hauberk", "Iron warding-ring"] },
+  { ore: "emberite", level: 21, skill: 40, extra: ["iron", 3], names: ["Emberite cleaver", "Emberite breastplate", "Emberite ember-stone"] },
+  { ore: "duskiron", level: 24, skill: 55, extra: ["emberite", 2], names: ["Duskiron sabre", "Duskiron mail", "Duskiron nightlight"] },
+  { ore: "sunsteel", level: 27, skill: 70, extra: ["duskiron", 2], names: ["Sunsteel glaive", "Sunsteel cuirass", "Sunsteel sun-disc"] },
+  { ore: "starmetal", level: 30, skill: 85, extra: ["sunsteel", 2], names: ["Starmetal greatsword", "Starmetal aegis", "Starmetal compass"] },
   // The Shardfields (HW-164): the last tier, for the level cap.
-  { ore: "rosecore", level: 34, skill: 95, extra: ["starmetal", 2], names: ["Rosecore warblade", "Rosecore carapace"] },
+  { ore: "rosecore", level: 34, skill: 95, extra: ["starmetal", 2], names: ["Rosecore warblade", "Rosecore carapace", "Rosecore heartstone"] },
 ];
 export const SMITH_RECIPES = {};
 for (const t of SMITH_TIERS)
   t.names.forEach((name, i) => {
     const id = slug(name),
-      slot = i ? "chest" : "weapon",
+      slot = ["weapon", "chest", "charm"][i],
       boost = 1.38;
     GEAR[id] =
       slot === "weapon"
         ? { name, slot, rarity: "Rare", level: t.level, crafted: true, damage: Math.round((8 + t.level * 2.1) * boost), armor: 0, maxHp: 0 }
-        : { name, slot, rarity: "Rare", level: t.level, crafted: true, damage: 0, armor: Math.round((3 + t.level * 0.7) * boost), maxHp: Math.round((30 + t.level * 11) * boost) };
+        : slot === "chest"
+          ? { name, slot, rarity: "Rare", level: t.level, crafted: true, damage: 0, armor: Math.round((3 + t.level * 0.7) * boost), maxHp: Math.round((30 + t.level * 11) * boost) }
+          : { name, slot, rarity: "Rare", level: t.level, crafted: true, damage: Math.round((2 + t.level * 0.7) * boost), armor: Math.round((1 + t.level * 0.25) * boost), maxHp: Math.round((14 + t.level * 5) * boost) };
     GEAR_PRICES[id] = [null, Math.round(t.level * t.level * 0.5 + 10)];
-    SMITH_RECIPES[id] = { name, ores: { [t.ore]: slot === "weapon" ? 6 : 8, ...(t.extra ? { [t.extra[0]]: t.extra[1] } : {}) }, skill: t.skill, level: t.level, slot };
+    SMITH_RECIPES[id] = { name, ores: { [t.ore]: [6, 8, 5][i], ...(t.extra ? { [t.extra[0]]: t.extra[1] } : {}) }, skill: t.skill, level: t.level, slot };
   });

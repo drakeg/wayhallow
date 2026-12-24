@@ -9,6 +9,7 @@ import {
   QUESTS,
   stats,
   describeItem,
+  itemName,
   initAdventure,
   CLASSES,
   ABILITIES,
@@ -40,6 +41,10 @@ import { TALENTS } from "../public/talents.js";
 import { createNamed, namedDelay, LAIRS, NAMED_RULES } from "./named.js";
 import { NAMED, namedDefeated } from "../public/named.js";
 import { TROPHIES } from "./content-world.js";
+import { TREASURE, dig, readMap, treasureInfo } from "./treasure.js";
+import { vaultAct, vaultView } from "./vault.js";
+import { temper, temperCost } from "./tempering.js";
+import { STIRRING, stirringZones } from "../public/stirring.js";
 // Rested experience (HW-193): a full pool is a level and a half of experience. It takes 24 hours in
 // a town or at camp (online or not) to fill, and four times that logged out in the wilds.
 export const RESTED = { levels: 1.5, fillTime: 24 * 3600 * 1000, wild: 0.25 };
@@ -392,8 +397,9 @@ export class World {
     const title = TITLES[q.title] ?? null,
       guild = this.guilds.nameOf(q),
       gear = ["weapon", "chest", "charm"].map((slot) => {
-        const def = ITEMS[q.inventory.find((i) => i.id === q.equipment?.[slot])?.template];
-        return { slot, name: def?.name ?? null, rarity: def?.rarity ?? null, level: def?.level ?? null };
+        const worn = q.inventory.find((i) => i.id === q.equipment?.[slot]),
+          def = ITEMS[worn?.template];
+        return { slot, name: def ? itemName(worn) : null, rarity: def?.rarity ?? null, level: def?.level ?? null };
       });
     this.system(p, `${q.name}${title ? ` ${title}` : ""} · level ${q.level} ${CLASSES[q.classId]?.name ?? ""}${guild ? ` · <${guild}>` : ""}`, now);
     for (const g of gear)
@@ -425,6 +431,14 @@ export class World {
     this.system(p, `Named creatures (${list.filter((n) => n.defeated).length} of ${list.length} defeated):`, now);
     for (const n of list) this.system(p, `${n.defeated ? "✓" : "–"} ${n.name} · level ${n.level} · ${n.zone}`, now);
     return { named: list };
+  }
+  // /stirring: today's two zones, where creatures are worth half again as much (HW-215).
+  stirring(p, now) {
+    this.system(p, this.stirringText(now), now);
+    return { stirring: stirringZones(now, this.demo) };
+  }
+  stirringText(now) {
+    return `The land stirs in ${stirringZones(now, this.demo).map((z) => ZONES[z].name).join(" and ")} today: creatures there give ${Math.round((STIRRING.bonus - 1) * 100)}% more experience and gold.`;
   }
   // Damage from encounter mechanics (Ashfall, Soul Drain) rather than melee swings.
   // A damage shield soaks up hits before health does.
@@ -555,6 +569,7 @@ export class World {
     refreshDailies(p, now);
     if (returning) this.guilds.cameOnline(p, now);
     if (returning) this.friendsOnline(p, now);
+    if (returning) this.system(p, this.stirringText(now), now);
     if (p.instance && !this.crypts.instances.has(p.instance)) {
       // The dungeon copy reset while they were away.
       this.crypts.leave(p);
@@ -572,13 +587,16 @@ export class World {
       self: {
         ...this.pub(p),
         // `sell` is what a merchant pays; the shop list only covers what merchants stock (HW-197).
-        inventory: p.inventory.map((i) => ({ ...describeItem(i), sell: PRICES[i.template]?.[1] ?? null })),
+        inventory: p.inventory.map((i) => ({ ...describeItem(i), sell: PRICES[i.template]?.[1] ?? null, ...(p.professions.blacksmithing && { temperCost: temperCost(i) }) })),
         rested: Math.floor(p.rested ?? 0),
         professions: p.professions,
         buyback: p.buyback.map(describeItem),
         potionReadyAt: p.potionReadyAt,
         fishing: p.fishing ?? null,
         wellFed: p.wellFed ? { ...p.wellFed, name: ITEMS[p.wellFed.template].name, ...ITEMS[p.wellFed.template].meal } : null,
+        philtre: p.philtre ? { ...p.philtre, name: ITEMS[p.philtre.template].name, bonus: ITEMS[p.philtre.template].philtre } : null,
+        treasure: p.treasure ?? null,
+        vault: vaultView(this, p),
         questShare: p.questShare ? { quest: p.questShare.quest, from: p.questShare.from, name: QUESTS[p.questShare.quest].name } : null,
         // Once you've beaten a named creature, your map remembers where it lives (HW-207).
         lairs: namedDefeated(p).map((n) => ({ name: n.name, level: n.level, zone: n.zone, ...LAIRS[n.id] })),
@@ -632,6 +650,7 @@ export class World {
         ? [(({ origin, exit, id }) => ({ id: `${id}-exit`, type: "exit", name: "Exit", x: origin.x + exit.x, z: origin.z + exit.z }))(dungeonOf(p.instance) ?? CRYPT)]
         : DUNGEON_LIST.map((d) => ({ id: `${d.id}-door`, type: "enter", name: d.name, x: d.door.x, z: d.door.z })),
       demo: this.demo,
+      stirring: stirringZones(now, this.demo),
       telegraphs: p.instance ? (this.crypts.instances.get(p.instance)?.telegraphs ?? []).map(({ boss, ...t }) => t) : this.worldBoss.near(p),
       worldBoss: this.worldBoss.where(),
       // The herb finder: every patch ready to pick in the zone the map shows (or the whole world).
@@ -673,7 +692,11 @@ export class World {
       "You are dead. Release your spirit to return to the nearest graveyard.",
       409,
     );
-    const trade = commerce(p, a, this.npcs, now, this.professionCap);
+    if (a.type === "consume") {
+      const map = p.inventory.find((i) => i.id === a.item && i.template === TREASURE.map);
+      if (map) return readMap(this, p, map, reject);
+    }
+    const trade = a.type === "vault" ? vaultAct(this, p, a, reject) : commerce(p, a, this.npcs, now, this.professionCap);
     if (trade) {
       if (["active", "ready"].includes(p.quests.starleaf.status)) {
         p.quests.starleaf.progress = Math.min(4, p.materials.starleaf);
@@ -705,6 +728,10 @@ export class World {
     if (a.type === "played") return this.played(p, now);
     if (a.type === "friend") return this.friend(p, a, now, reject);
     if (a.type === "resets") return this.resets(p, now);
+    if (a.type === "stirring") return this.stirring(p, now);
+    if (a.type === "treasure") return treasureInfo(this, p, a, now, reject);
+    if (a.type === "dig") return dig(this, p, now, reject);
+    if (a.type === "temper") return temper(this, p, a, reject);
     if (a.type === "named") return this.namedList(p, now);
     if (a.type === "inspect") return this.inspect(p, a, now, reject);
     if (a.type === "guild") return this.guilds.act(p, a, now, reject);
@@ -904,6 +931,16 @@ export class World {
         q.progress = Math.min(4, p.materials.starleaf);
         if (q.progress === 4) q.status = "ready";
       }
+      // Work for the folk at camp: herbs or ore of any kind (HW-216).
+      for (const [id, def] of Object.entries(QUESTS)) {
+        const work = p.quests[id];
+        if (def.gather !== (craft === "mining" ? "ore" : "herb") || work?.status !== "active") continue;
+        work.progress = Math.min(def.required, work.progress + count);
+        if (work.progress >= def.required) {
+          work.status = "ready";
+          this.system(p, `“${def.name}” is ready to hand in.`, now);
+        }
+      }
       const questNote = kind !== "starleaf" ? "" : q.status === "ready" ? " · Quest ready — return to Herbalist Mira!" : q.status === "active" ? ` · Quest ${q.progress}/4` : "";
       return {
         message: `${craft === "mining" ? "Mined" : "Gathered"} ${herb.name} ×${count} · ${p.materials[kind]} in your pouch${p.professions[craft] ? ` · ${craft === "mining" ? "Mining" : "Herbalism"} ${p.professions[craft]}` : ""}${questNote}`,
@@ -921,7 +958,7 @@ export class World {
       p.inventory.push(...l.items);
       this.loot = this.loot.filter((x) => x !== l);
       return {
-        message: `Looted ${l.coins} gold and ${l.items.map((i) => ITEMS[i.template].name).join(", ")}. Open Bags to equip.`,
+        message: `Looted ${l.coins} gold${l.items.length ? ` and ${l.items.map(itemName).join(", ")}` : ""}.${l.items.some((i) => ITEMS[i.template].slot !== "consumable") ? " Open Bags to equip." : ""}`,
       };
     }
     if (a.type === "equip") {
@@ -935,14 +972,14 @@ export class World {
       reject(p.level < (definition.level ?? 1), `Requires level ${definition.level}.`);
       p.equipment[definition.slot] = item.id;
       p.hp = Math.min(p.hp, stats(p).maxHp);
-      return { message: `Equipped ${definition.name}.` };
+      return { message: `Equipped ${itemName(item)}.` };
     }
     if (a.type === "unequip") {
       const item = p.inventory.find((i) => i.id === p.equipment[a.slot]);
       reject(!["weapon", "chest", "charm"].includes(a.slot) || !item, "You aren’t wearing anything there.");
       delete p.equipment[a.slot];
       p.hp = Math.min(p.hp, stats(p).maxHp);
-      return { message: `Took off ${ITEMS[item.template].name}.` };
+      return { message: `Took off ${itemName(item)}.` };
     }
     // Marked gear can't be sold, mailed or traded until it's unmarked (HW-204).
     if (a.type === "keep") {
@@ -951,7 +988,7 @@ export class World {
       reject(ITEMS[item.template].slot === "consumable", "Only gear can be marked to keep.");
       if (a.keep === false) delete item.keep;
       else item.keep = true;
-      return { message: item.keep ? `Keeping ${ITEMS[item.template].name}: it can’t be sold, mailed or traded.` : `${ITEMS[item.template].name} is no longer marked to keep.` };
+      return { message: item.keep ? `Keeping ${itemName(item)}: it can’t be sold, mailed or traded.` : `${itemName(item)} is no longer marked to keep.` };
     }
     if (["ability", "attack", "autoattack"].includes(a.type)) {
       reject(p.travel, "You can’t fight from a caravan.");
@@ -1136,11 +1173,13 @@ export class World {
       eligible.add(q);
       for (const m of this.parties.nearby(q, e.x, e.z, zoneOf(e))) if (now - m.seen < 15000) eligible.add(m);
     }
-    const share = Math.max(1, eligible.size);
+    const share = Math.max(1, eligible.size),
+      // Creatures of a zone where the land stirs today are worth more (HW-215).
+      stirred = !e.instance && !e.worldBoss && stirringZones(now, this.demo).includes(e.zoneId) ? STIRRING.bonus : 1;
     for (const q of eligible) {
       const template = this.rollLoot(e),
         // Groups split kill experience, with a bonus for grouping.
-        base = Math.round((killExperience(e.level ?? 1, q.level) * (e.boss ? 8 : e.named ? NAMED_RULES.xpScale : 1) * (share > 1 ? 1.25 : 1)) / share),
+        base = Math.round((killExperience(e.level ?? 1, q.level) * (e.boss ? 8 : e.named ? NAMED_RULES.xpScale : 1) * (share > 1 ? 1.25 : 1) * stirred) / share),
         // Rested characters earn double for kills until the pool runs dry (HW-193).
         rested = q.level < this.levelCap ? Math.min(base, Math.floor(q.rested ?? 0)) : 0,
         xp = base + rested;
@@ -1162,12 +1201,14 @@ export class World {
           : template
             ? [{ id: randomUUID(), template }]
             : [];
+      // A treasure map now and then, from anything worth fighting out in the open (HW-210).
+      if (!e.instance && !e.boss && !e.summoned && base > 0 && this.random() < (e.named ? TREASURE.named : TREASURE.kill)) items.push({ id: randomUUID(), template: TREASURE.map });
       this.loot.push({
         id: randomUUID(),
         ownerId: q.id,
         x: e.x,
         z: e.z,
-        coins: e.worldBoss ? WORLD_BOSS.coins : e.boss ? (dungeonOf(e.instance)?.raid ? 150 : 60) : this.rollCoins(e) * (e.named ? 4 : 1),
+        coins: e.worldBoss ? WORLD_BOSS.coins : e.boss ? (dungeonOf(e.instance)?.raid ? 150 : 60) : Math.round(this.rollCoins(e) * (e.named ? 4 : 1) * stirred),
         items,
         expiresAt: now + 300000,
         zone: zoneOf(e),
@@ -1182,6 +1223,7 @@ export class World {
         const qp = q.quests[id];
         if (qp?.status !== "active") continue;
         const counts =
+          (def.named && !!e.named) ||
           (def.kill && (def.kill.zone ? e.zoneId === def.kill.zone : e.kind === def.kill.kind)) ||
           (def.collect && def.collect.kinds.includes(e.kind) && this.random() < def.collect.chance);
         if (!counts) continue;
@@ -1243,7 +1285,7 @@ export class World {
       pick = (list) => list[Math.floor(this.random() * list.length)];
     // Gear matches the creature: items whose required level is within a few levels below it.
     const level = e.level ?? 1,
-      gear = (rarity) => Object.keys(ITEMS).filter((k) => ITEMS[k].rarity === rarity && ITEMS[k].slot && ITEMS[k].slot !== "consumable"),
+      gear = (rarity) => Object.keys(ITEMS).filter((k) => ITEMS[k].rarity === rarity && ITEMS[k].slot && ITEMS[k].slot !== "consumable" && !ITEMS[k].crafted), // forged gear comes from the forge (HW-219)
       of = (rarity) => {
         const near = gear(rarity).filter((k) => ITEMS[k].level <= level && ITEMS[k].level >= level - 5);
         return near.length ? near : gear(rarity).filter((k) => ITEMS[k].level <= Math.max(level, 1)).slice(-3);
@@ -1459,6 +1501,12 @@ export class World {
         p.wellFed = null;
         p.hp = Math.min(p.hp, stats(p).maxHp);
         this.system(p, "You are no longer well fed.", now);
+      }
+      if (p.philtre && now >= p.philtre.until) {
+        const { name } = ITEMS[p.philtre.template];
+        p.philtre = null;
+        p.hp = Math.min(p.hp, stats(p).maxHp);
+        this.system(p, `Your ${name} wears off.`, now);
       }
       if (p.dead) continue;
       const cls = CLASSES[p.classId],
@@ -1782,6 +1830,9 @@ export class World {
         xpSpare: p.xpSpare ?? 0,
         rested: p.rested ?? 0,
         wellFed: p.wellFed ?? null,
+        philtre: p.philtre ?? null,
+        treasure: p.treasure ?? null,
+        vault: p.vault ?? null,
         restAt: p.restAt,
         materials: p.materials,
         xp: p.xp,
