@@ -23,7 +23,7 @@
 **HW-220.** *As a player, I want some company on the road.*
 - Whistles: 20% of treasure chests, 12% of named creatures (that zone's companion), and one a day from the peddler for 600 gold. They can be traded and mailed. Learned companions are saved; everyone nearby sees yours. Purely for show.
 
-**HW-221.** Two pieces: +4% health. Three: +4% damage too. Dungeon, raid, world-boss and trophy Epics have no sets, so the raids are no easier for them.
+**HW-221.** Two pieces: +4% health. Three: +4% damage too. Dungeon, raid, world-boss and trophy Epics have no sets. Zone and forged sets do keep their bonus in dungeons and raids.
 
 **HW-222.** *As a player, I want a reason to leave the road.*
 - One fixed place per zone, over 70 paces from the named creature's lair. Not in combat. The first visit gives discovery experience. The free edition has the shrines of its two zones.
@@ -56,5 +56,5 @@
 - **Delivered:** 32 of 32 points.
 
 ## Retrospective
-- **Went well:** keeping the bestiary and sets out of dungeons means this sprint doesn't add to the raid tuning HW-104 has to do.
+- **Went well:** the bestiary stays out of dungeons and boss treasure has no sets, so this sprint adds little to the raid tuning HW-104 has to do.
 - **To improve:** set bonuses, prices and salvage amounts come from arithmetic, not play.
