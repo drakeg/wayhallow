@@ -7,6 +7,8 @@ import { ranked, RANK_NAMES } from "./ui-model.js";
 import { REAGENTS, REAGENT_IDS, isFish, isOre } from "./reagents.js";
 import { WATERS, waterAt } from "./fishing.js";
 import { canDig } from "./treasure.js";
+import { COMPANION } from "./companions.js";
+import { SHRINE_REACH } from "./shrines.js";
 import { withTalents } from "./talents.js";
 import { characterUi } from "./character-ui.js";
 import { accountUi } from "./accounts-ui.js";
@@ -190,7 +192,7 @@ function switchZone(instance) {
   sun.intensity = look.sun[1];
   zoom = Math.min(zoom, inside ? 9 : 30);
   // Models from the other zone are stale: drop and rebuild them.
-  for (const models of [playerModels, enemyModels, lootModels, portalModels, digModels])
+  for (const models of [playerModels, enemyModels, lootModels, portalModels, digModels, shrineModels, petModels])
     for (const [id, g] of models) {
       scene.remove(g);
       models.delete(id);
@@ -241,7 +243,9 @@ const portalModels = new Map(),
   npcModels = new Map(),
   resourceModels = new Map(),
   lootModels = new Map(),
-  digModels = new Map();
+  digModels = new Map(),
+  shrineModels = new Map(),
+  petModels = new Map();
 function avatar(p, modelKey = heroLook(p.classId, p.gender)) {
   const rig = createRig(modelKey);
   let g;
@@ -584,6 +588,67 @@ function digModel() {
   g.add(tag);
   scene.add(g);
   return g;
+}
+// A wayside shrine (HW-222): a stone step, a pillar and a bowl of pale flame.
+function shrineModel(s) {
+  const g = new THREE.Group(),
+    stone = new THREE.MeshStandardMaterial({ color: "#a39d90", roughness: 0.95 }),
+    solid = (geometry, y) => {
+      const m = new THREE.Mesh(geometry, stone);
+      m.position.y = y;
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+    },
+    flame = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.8, 8), new THREE.MeshBasicMaterial({ color: "#a8ecff", transparent: true, opacity: 0.85 })),
+    tag = label(`${s.name} · F`, "#d6f5ff");
+  solid(new THREE.CylinderGeometry(1.3, 1.5, 0.3, 8), 0.1);
+  solid(new THREE.CylinderGeometry(0.32, 0.45, 1.5, 6), 1);
+  solid(new THREE.CylinderGeometry(0.6, 0.3, 0.32, 8), 1.85);
+  flame.position.y = 2.35;
+  g.add(flame);
+  g.userData.flame = flame;
+  tag.position.y = 3.3;
+  tag.scale.set(4.2, 0.65, 1);
+  g.add(tag);
+  scene.add(g);
+  return g;
+}
+// A companion (HW-220) trotting after its adventurer. Purely for show: the server only knows whose it is.
+function petModel(q) {
+  const c = COMPANION[q.companion],
+    g = new THREE.Group(),
+    rig = createRig(c.model, { tint: c.tint, size: c.size });
+  if (rig) g.add(rig.root);
+  g.userData.rig = rig;
+  g.userData.owner = q.owner;
+  scene.add(g);
+  return g;
+}
+const petsNearby = () =>
+  state.players
+    .filter((q) => COMPANION[q.companion] && !q.mounted && !q.dead)
+    .map((q) => ({ id: `${q.id}:${q.companion}`, owner: q.id, companion: q.companion, x: q.x - 1.2, z: q.z + 1 }));
+function animatePets(dt) {
+  for (const g of petModels.values()) {
+    const owner = playerModels.get(g.userData.owner);
+    if (!owner) continue;
+    const dx = owner.position.x - g.position.x,
+      dz = owner.position.z - g.position.z,
+      d = Math.hypot(dx, dz),
+      moving = d > (g.userData.moving ? 1.5 : 2.4);
+    g.userData.moving = moving;
+    // Left far behind (a waystone, a caravan), it's simply there again.
+    if (d > 25) g.position.set(owner.position.x - 1.2, 0, owner.position.z + 1);
+    else if (moving) {
+      const step = Math.min(d, dt * Math.max(3, d * 2.2));
+      g.position.x += (dx / d) * step;
+      g.position.z += (dz / d) * step;
+      const turn = Math.atan2(dx, dz) - g.rotation.y;
+      g.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 10);
+    }
+    g.position.y = height(g.position.x, g.position.z);
+    g.userData.rig?.update(dt, { moving });
+  }
 }
 function portalModel(pt) {
   const g = new THREE.Group();
@@ -971,7 +1036,9 @@ function reagentText(kind) {
       : ["Brew it into draughts with Alchemy", ""];
   return `${use} (K), or sell it for ${r.value} gold. ${where}`.trim();
 }
+let salvageSure = null;
 function showItem(item) {
+  if (salvageSure !== item.id) salvageSure = null;
   selectedItem = item.id;
   if (item.slot === "reagent") {
     $("item-detail").replaceChildren(element("strong", `${item.name} ×${item.count}`), element("small", `${reagentType(item.kind)} · kept in your pouch`), element("p", reagentText(item.kind)));
@@ -984,9 +1051,9 @@ function showItem(item) {
       wait = potion ? Math.max(0, Math.ceil((p.potionReadyAt - state.serverTime) / 1000)) : 0;
     const use = element(
       "button",
-      wait ? `Potion ready in ${wait}s` : item.food ? "Eat" : item.drink || item.philtre ? "Drink" : item.map ? "Read the map" : "Use draught",
+      wait ? `Potion ready in ${wait}s` : item.food ? "Eat" : item.drink || item.philtre ? "Drink" : item.map ? "Read the map" : item.companion ? "Blow the whistle" : "Use draught",
     );
-    use.disabled = wait > 0 || (potion && p.hp >= p.stats.maxHp) || (!!(item.meal || item.philtre) && p.level < item.level) || (item.map && !!p.treasure);
+    use.disabled = wait > 0 || (potion && p.hp >= p.stats.maxHp) || (!!(item.meal || item.philtre) && p.level < item.level) || (item.map && !!p.treasure) || (item.companion && p.companions.includes(item.companion));
     use.onclick = () => useItem(item);
     $("item-detail").replaceChildren(
       element("strong", `${item.name} ×${item.count ?? 1}`),
@@ -1000,6 +1067,8 @@ function showItem(item) {
             ? `${[["maxHp", "health"], ["damage", "damage"], ["armor", "armor"]].filter(([k]) => item.philtre[k]).map(([k, n]) => `+${item.philtre[k]} ${n}`).join(", ")} for 30 minutes. One philtre at a time, alongside a meal. Not usable in combat. Requires level ${item.level}.`
             : item.map
             ? p.treasure ? "You’re already following a map. Dig that one up first." : "Marks a buried chest on your map, in a zone that suits your level. Go there and press F to dig."
+            : item.companion
+            ? p.companions.includes(item.companion) ? "This one already follows you. Give the whistle away, or sell it." : "Calls a small companion that follows you about, for good. It doesn’t fight."
             : `Restores ${item.heal} health instantly. 20-second shared potion cooldown.`,
       ),
       element("small", "Tip: right-click it in your bags to use it."),
@@ -1019,6 +1088,8 @@ function showItem(item) {
       `+${item.damage} damage · +${item.armor} armor · +${item.maxHp} health`,
     ),
   );
+  if (item.set)
+    $("item-detail").append(element("small", `${item.setName} · ${p.set?.id === item.set ? p.set.pieces : equipped ? 1 : 0}/3 worn · two pieces: +4% health · three: +4% damage too`));
   if (!equipped)
     $("item-detail").append(
       element(
@@ -1047,6 +1118,21 @@ function showItem(item) {
       `Temper to +${t.step} · ${t.count} ${REAGENTS[t.ore].name} (${p.materials[t.ore]}) + ${t.gold} gold${p.professions.blacksmithing < t.skill ? ` · needs Blacksmithing ${t.skill}` : ""}`,
       { type: "temper", item: item.id },
     );
+  // Or break it down for ore (HW-223), asking once more first.
+  if (item.salvage && !equipped && !item.keep) {
+    const b = element("button", `Salvage for ${item.salvage.count} ${REAGENTS[item.salvage.ore].name}`);
+    b.onclick = () => {
+      if (salvageSure !== item.id) {
+        salvageSure = item.id;
+        b.textContent = "Really salvage? It’s gone for good";
+        return;
+      }
+      salvageSure = null;
+      travelAction({ type: "salvage", item: item.id });
+    };
+    if (salvageSure === item.id) b.textContent = "Really salvage? It’s gone for good";
+    $("item-detail").append(b);
+  }
   send(item.keep ? "★ Stop keeping" : "☆ Keep (can’t be sold)", { type: "keep", item: item.id, keep: !item.keep });
 }
 $("bag-search").oninput = () => {
@@ -1061,7 +1147,7 @@ function showConversation(data) {
   $("npc-trade").hidden = !data.npc.merchant;
   $("npc-trade").onclick = () => {
     $("dialogue").close();
-    services.open("buy", data.npc.id);
+    services.open(data.npc.peddler ? "wares" : "buy", data.npc.id);
   };
   $("quest-action").hidden = !data.quest && !data.npc.registrar;
   $("npc-quest").textContent = "";
@@ -1230,6 +1316,10 @@ function interactNearest() {
     close = options[0] && Math.hypot(options[0].x - x, options[0].z - z) <= 5;
   // Standing on the ✕, F digs (HW-210).
   if (canDig(state.self) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "dig" });
+  // At a wayside shrine (HW-222).
+  const shrine = (state.shrines ?? []).find((s) => Math.hypot(s.x - x, s.z - z) <= SHRINE_REACH),
+    answered = shrine && state.self.shrines.some((s) => s.name === shrine.name && !s.ready);
+  if (shrine && !(options[0]?.type === "loot" && close) && (!answered || !close)) return travelAction({ type: "shrine" });
   if (!close && !instance && professions.fishing && waterAt(x, z)) return travelAction({ type: "fish" });
   if (options[0])
     queueInteraction({ type: options[0].type, target: options[0].id });
@@ -1426,6 +1516,8 @@ function updateModels() {
     [lootModels, state.loot, lootModel],
     [portalModels, state.portals ?? [], portalModel],
     [digModels, nearbyDig(), digModel],
+    [shrineModels, state.shrines ?? [], shrineModel],
+    [petModels, petsNearby(), petModel],
     [telegraphModels, state.telegraphs ?? [], telegraphModel],
   ]) {
     const ids = new Set(items.map((e) => e.id));
@@ -1693,6 +1785,8 @@ const SLASH_HELP = [
   "/trade name · trade   /who · who’s online   /roll [max] · roll dice",
   "/ignore [name], /unignore name · hide someone’s chat   /afk, /dnd [message] · away or busy",
   "/dig · dig at your map’s ✕   /treasure [drop] · where your map leads   /stirring · today’s richer zones",
+  "/pet [name] · call or dismiss a companion   /shrines · wayside shrines   /bestiary · creatures you know",
+  "/outfit name, /outfit save name, /outfit forget name · change clothes in one go",
   "/fish · cast a line beside water   /share quest name · offer a quest to your group",
   "/friend [name], /unfriend name · your friends list   /friends · who’s on it",
   "/me action · an emote for those nearby   /inspect name · someone’s level and gear",
@@ -1712,6 +1806,13 @@ async function slashCommand(text) {
   if (c === "dig") return travelAction({ type: "dig" });
   if (["treasure", "map"].includes(c)) return travelAction({ type: "treasure", drop: arg.toLowerCase() === "drop" });
   if (["stirring", "stir"].includes(c)) return travelAction({ type: "stirring" });
+  if (["pet", "companion"].includes(c)) return travelAction({ type: "companion", id: arg || null });
+  if (["shrines", "shrine"].includes(c)) return travelAction({ type: "shrines" });
+  if (["bestiary", "beasts"].includes(c)) return achievementsUi.openBestiary();
+  if (["outfit", "wear"].includes(c)) {
+    const [, op, name] = arg.match(/^(?:(save|forget)\s+)?(.*)$/i);
+    return travelAction({ type: "outfit", op: op?.toLowerCase() ?? "wear", name });
+  }
   if (c === "share") {
     const want = arg.toLowerCase().replace(/’/g, "'"),
       q = want && Object.values(state.questDefinitions).find((d) => ["active", "ready"].includes(state.self.quests[d.id]?.status) && d.name.toLowerCase().replace(/’/g, "'").includes(want));
@@ -2317,6 +2418,7 @@ function render() {
     if (g.userData.glow) g.userData.glow.material.opacity = 0.28 + Math.sin(t * 2.2) * 0.1;
   animateEffects(t, dt);
   animateCorpses(t);
+  for (const g of shrineModels.values()) g.userData.flame.scale.set(1, 1 + Math.sin(t * 5 + g.position.x) * 0.15, 1);
   for (const g of npcModels.values()) g.userData.rig?.update(dt, {});
   predictOwnMovement(dt);
   for (const models of [playerModels, enemyModels])
@@ -2395,6 +2497,7 @@ function render() {
                 : 0),
       );
     }
+  animatePets(dt);
   if (playing && state && !typing() && !menu.isOpen() && !state.self.dead) {
     const mk = moveKeys(),
       turn = Number(mk.turnRight) - Number(mk.turnLeft);
@@ -2679,6 +2782,7 @@ const character = characterUi({
     interaction = null;
   },
   focusWorld: () => canvas.focus(),
+  act: travelAction,
 });
 // Sound starts with the first click or key press (browsers block it until then).
 let sound = null;

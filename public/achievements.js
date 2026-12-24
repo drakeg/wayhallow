@@ -5,6 +5,8 @@ import { DUNGEON_LIST } from "./dungeon-layout.js";
 import { ZONES } from "./terrain.js";
 import { NAMED, namedDefeated } from "./named.js";
 import { FISH } from "./fishing.js";
+import { BESTIARY, knownKinds } from "./bestiary.js";
+import { SHRINE_NAMES } from "./shrines.js";
 
 const DUNGEONS = DUNGEON_LIST.filter((d) => !d.raid).map((d) => d.id),
   RAIDS = DUNGEON_LIST.filter((d) => d.raid).map((d) => d.id),
@@ -32,6 +34,11 @@ export const ACHIEVEMENTS = [
   { id: "tithes-paid", category: "Adventure", name: "Tithes Paid", text: "Complete the Crown’s Tithe, the Spire’s Due and the Colossus Bounty.", points: 10, goal: 3, progress: (p) => ["crown-tithe", "spire-due", "colossus-bounty"].filter((id) => t(p, `weekly:${id}`) > 0).length },
   { id: "named-3", category: "Adventure", name: "Name-Taker", text: "Bring down 3 different named creatures.", points: 10, goal: 3, progress: (p) => namedDefeated(p).length },
   { id: "named-all", category: "Adventure", name: "Struck from the List", text: `Bring down all ${NAMED.length} named creatures.`, points: 25, title: "the Name-Taker", goal: NAMED.length, progress: (p) => namedDefeated(p).length },
+  { id: "bestiary-10", category: "Adventure", name: "Field Notes", text: "Become Familiar with 10 kinds of creature in the bestiary.", points: 10, goal: 10, progress: knownKinds },
+  { id: "bestiary-all", category: "Adventure", name: "Nothing Left to Learn", text: `Become Familiar with all ${BESTIARY.length} kinds of creature in the bestiary.`, points: 25, title: "the Naturalist", goal: BESTIARY.length, progress: knownKinds },
+  { id: "matched", category: "Adventure", name: "All of a Piece", text: "Wear all three pieces of a matched set.", points: 10, goal: 1, progress: (p) => t(p, "matched") },
+  { id: "companion-1", category: "Adventure", name: "Small Company", text: "Win over a companion.", points: 10, goal: 1, progress: (p) => t(p, "companions") },
+  { id: "companion-6", category: "Adventure", name: "A Following", text: "Win over 6 companions.", points: 25, title: "the Beast-Friend", goal: 6, progress: (p) => t(p, "companions") },
   { id: "gold-1000", category: "Adventure", name: "Well-Off", text: "Hold 1,000 gold at once.", points: 10, goal: 1000, progress: (p) => p.coins ?? 0 },
   // Dungeons & Raids
   { id: "first-dungeon", category: "Dungeons & Raids", name: "Into the Dark", text: "Defeat the final boss of any dungeon.", points: 10, goal: 1, progress: (p) => DUNGEONS.filter((id) => cleared(p, id)).length },
@@ -45,6 +52,7 @@ export const ACHIEVEMENTS = [
   { id: "places-25", category: "Exploration", name: "Mapmaker", text: "Discover 25 places: zones, towns and lakes.", points: 10, goal: 25, progress: (p) => p.explored?.length ?? 0 },
   { id: "treasure-1", category: "Exploration", name: "Under the ✕", text: "Dig up a buried treasure.", points: 10, goal: 1, progress: (p) => t(p, "treasures") },
   { id: "treasure-10", category: "Exploration", name: "Spade and Lantern", text: "Dig up 10 buried treasures.", points: 25, title: "the Treasure-Hunter", goal: 10, progress: (p) => t(p, "treasures") },
+  { id: "shrines-all", category: "Exploration", name: "Every Flame", text: `Find all ${Object.keys(SHRINE_NAMES).length} wayside shrines.`, points: 25, title: "the Pilgrim", goal: Object.keys(SHRINE_NAMES).length, progress: (p) => t(p, "shrines") },
   // Professions
   { id: "gather-100", category: "Professions", name: "Green Thumb", text: "Gather 100 herbs or ore.", points: 10, goal: 100, progress: (p) => t(p, "gathered") },
   { id: "craft-25", category: "Professions", name: "Handy", text: "Brew or forge 25 times.", points: 10, goal: 25, progress: (p) => t(p, "crafted") },

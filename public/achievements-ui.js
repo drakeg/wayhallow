@@ -1,5 +1,7 @@
 // Achievements window (Y): every achievement by category, with progress toward the ones still to
 // earn, your points, and a choice of title from the ones you've unlocked.
+import { BESTIARY, knownKinds, nextRank, rankFor, slain } from "./bestiary.js";
+import { ZONES } from "./terrain.js";
 import { ACHIEVEMENTS, CATEGORIES, TITLES, titled } from "./achievements.js";
 
 const el = (tag, className, text) => {
@@ -79,7 +81,23 @@ export function createAchievementsUi({ act, onOpen, focusWorld }) {
       };
       tabs.append(b);
     }
+    // The bestiary (HW-225) has a tab of its own.
+    const book = el("button", `ach-tab${category === "Bestiary" ? " active" : ""}`, `Bestiary ${knownKinds(p)}/${BESTIARY.length}`);
+    book.type = "button";
+    book.setAttribute("role", "tab");
+    book.setAttribute("aria-selected", category === "Bestiary");
+    book.onclick = () => {
+      category = "Bestiary";
+      fingerprint = "";
+      render();
+    };
+    tabs.append(book);
     body.append(tabs);
+    if (category === "Bestiary") {
+      body.append(bestiary(p));
+      win.append(header, body);
+      return;
+    }
     const list = el("ul", "ach-list");
     for (const a of ACHIEVEMENTS.filter((a) => a.category === category)) {
       const done = !!got[a.id],
@@ -106,10 +124,40 @@ export function createAchievementsUi({ act, onOpen, focusWorld }) {
     win.append(header, body);
   }
 
+  function bestiary(p) {
+    const list = el("ul", "ach-list");
+    for (const b of BESTIARY) {
+      const kills = slain(p, b.kind),
+        rank = rankFor(kills),
+        next = nextRank(kills),
+        li = el("li", `ach${rank ? " earned" : ""}`),
+        text = el("div", "ach-text"),
+        side = el("div", "ach-side"),
+        [lo, hi] = ZONES[b.zone].levels;
+      // Creatures you've never beaten keep their names to themselves.
+      text.append(el("strong", "", kills ? b.name : "Not yet met"), el("span", "", `${ZONES[b.zone].name} · levels ${lo}–${hi}`));
+      if (rank) text.append(el("em", "", `${rank.name}: +${Math.round(rank.bonus * 100)}% damage against them`));
+      if (next) {
+        const bar = el("div", "ach-bar"),
+          fill = el("span");
+        fill.style.width = `${(kills / next.kills) * 100}%`;
+        bar.append(fill);
+        side.append(bar, el("small", "", `${kills} / ${next.kills}`));
+      } else side.append(el("small", "", `${kills.toLocaleString()} beaten`));
+      li.append(text, side);
+      list.append(li);
+    }
+    return list;
+  }
+
   return {
     open,
     close,
     toggle: () => (win.hidden ? open() : close()),
+    openBestiary() {
+      category = "Bestiary";
+      open();
+    },
     isOpen: () => !win.hidden,
     update(s) {
       state = s;

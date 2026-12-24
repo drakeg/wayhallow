@@ -3,6 +3,7 @@ import { ITEMS, itemName, stats } from "./content.js";
 import { PHILTRE_PRICES, PHILTRE_RECIPES, PHILTRE_TIME, bonusText } from "./philtres.js";
 import { randomUUID } from "node:crypto";
 import { GEAR_PRICES, SMITH_RECIPES } from "./content-world.js";
+import { WHISTLE_PRICES } from "./companions.js";
 import { COOK_RECIPES, MEAL_PRICES, WELL_FED } from "./cooking.js";
 export { SMITH_RECIPES };
 import { REAGENTS, POUCH_LIMIT } from "../public/reagents.js";
@@ -32,6 +33,7 @@ export const PRICES = {
   "treasure-map": [null, 20],
   ...MEAL_PRICES,
   ...PHILTRE_PRICES,
+  ...WHISTLE_PRICES,
 };
 export const RECIPES = {
   "healing-draught": { name: "Starleaf healing draught", herbs: { starleaf: 2 }, skill: 1, heal: 60 },
@@ -191,12 +193,17 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
       "Replace this equipped item before selling it.",
     );
     requireThat(!item.keep, "You’ve marked that to keep. Unmark it in your bags first.");
-    const price = PRICES[item.template][1];
-    p.inventory = p.inventory.filter((i) => i.id !== item.id);
-    p.coins += price;
-    p.buyback.unshift({ ...item, price });
-    p.buyback = p.buyback.slice(0, BUYBACK);
-    return { message: `Sold ${itemName(item)} for ${price} gold.` };
+    // Supplies can go a whole stack at a time (HW-229); gear one piece at a time.
+    const quantity = a.quantity ?? 1,
+      alike = ITEMS[item.template].slot === "consumable" ? [item, ...p.inventory.filter((i) => i !== item && i.template === item.template)] : [item];
+    requireThat(Number.isInteger(quantity) && quantity >= 1 && quantity <= alike.length, `Sell 1 to ${alike.length}.`);
+    const price = PRICES[item.template][1],
+      sold = alike.slice(0, quantity),
+      gone = new Set(sold);
+    p.inventory = p.inventory.filter((i) => !gone.has(i));
+    p.coins += price * quantity;
+    p.buyback = [...sold.map((i) => ({ ...i, price })), ...p.buyback].slice(0, Math.max(BUYBACK, quantity));
+    return { message: `Sold ${itemName(item)}${quantity > 1 ? ` ×${quantity}` : ""} for ${price * quantity} gold.` };
   }
   if (a.type === "buyback") {
     const item = p.buyback.find((i) => i.id === a.item);

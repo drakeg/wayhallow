@@ -432,6 +432,13 @@ export function createHud({
         label("★", x, y + 5, `bold ${zoneMap ? 18 : 12}px Georgia`, "#e8ecf4");
         if (zoneMap) label(`${n.name} · ${n.level}`, x, y + 20, "12px Georgia", "#e8ecf4");
       }
+      // Wayside shrines you've found (HW-222): lit when they'll answer you.
+      for (const n of s.self.shrines ?? []) {
+        if (!inView(n.x, n.z)) continue;
+        const [x, y] = pt(n.x, n.z);
+        label("✦", x, y + 5, `bold ${zoneMap ? 18 : 12}px Georgia`, n.ready ? "#9fe8ff" : "#8a969c");
+        if (zoneMap) label(n.name, x, y + 20, "12px Georgia", n.ready ? "#d6f5ff" : "#aab4b8");
+      }
       // The ✕ of a treasure map you're following (HW-210).
       const hoard = s.self.treasure;
       if (hoard && inView(hoard.x, hoard.z)) {
@@ -538,6 +545,7 @@ export function createHud({
     for (const p of s.players) if (p.id !== s.self.id) marker(p, p.faction === s.self.faction ? "#93c9dc" : "#ce705e", mini ? 2.5 : 3.5);
     for (const l of s.loot) marker(l, "#ffe284", mini ? 3 : 4);
     if (mini && s.self.treasure && inView(s.self.treasure.x, s.self.treasure.z)) marker(s.self.treasure, "#ff5a48", 4.5);
+    if (mini) for (const n of s.shrines ?? []) marker(n, "#9fe8ff", 4);
     // A named creature close enough to see (HW-190).
     if (!s.self.instance) for (const e of s.enemies) if (e.named && e.hp > 0) marker(e, "#e8ecf4", mini ? 4 : 6);
     // The roaming world boss shows on every big map while it's awake.

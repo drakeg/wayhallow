@@ -1246,3 +1246,12 @@ body.is-dead #world {
   color: #ffb070;
   font-style: italic;
 }
+
+/* Outfits and companions on the character sheet (HW-220, HW-226). */
+.sheet-extras { margin-top: 12px; }
+.sheet-extras h3 { margin: 0 0 6px; font-size: 15px; }
+.sheet-extras p { margin: 0; font-size: 13px; }
+.sheet-extras > div, .sheet-extras form { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.sheet-extras button { padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.sheet-extras button[aria-pressed="true"] { outline: 2px solid #d9b465; }
+.sheet-extras input { flex: 1; min-width: 110px; padding: 4px 8px; font-size: 13px; }

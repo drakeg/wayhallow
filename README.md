@@ -61,7 +61,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 
 - **Raids** (level 33+, tuned for level 35, up to ten players, three bosses each): **The Sundered Spire** in Starfall Reach and **The Molten Crown** in the Emberwaste. Type `/raid` to turn your group into a raid, or queue in the Dungeon Finder.
 - **World boss:** **Gharrowmaw, the Wandering Colossus**, roams the Outer Ring. It is tuned for a level-35 group. Everyone online hears when it wakes, and everyone who helps bring it down earns an Epic.
-- **Professions:** at Wayfarer’s Camp, Herbalist Mira teaches **Herbalism** and **Alchemy**, Smith Bran Hollis teaches **Mining** and **Blacksmithing**, and Angler Josse Tarrow teaches **Fishing** and **Cooking**. Every zone has its own herb, and most have an ore (the Shardfields’ Rosecore makes the best forged gear, at Blacksmithing 95); turn on **Herbs & ore** on the map (**M**) to find them. Fish beside any pond, lake or mere (**F**). Brew potions, forge Rare gear and cook meals in Professions (**K**); a meal leaves you well fed, with extra health and damage for half an hour, and a philtre from Alchemy adds to that. Blacksmiths can also **temper** gear up to +3 from their bags.
+- **Professions:** at Wayfarer’s Camp, Herbalist Mira teaches **Herbalism** and **Alchemy**, Smith Bran Hollis teaches **Mining** and **Blacksmithing**, and Angler Josse Tarrow teaches **Fishing** and **Cooking**. Every zone has its own herb, and most have an ore (the Shardfields’ Rosecore makes the best forged gear, at Blacksmithing 95); turn on **Herbs & ore** on the map (**M**) to find them. Fish beside any pond, lake or mere (**F**). Brew potions, forge Rare gear and cook meals in Professions (**K**); a meal leaves you well fed, with extra health and damage for half an hour, and a philtre from Alchemy adds to that. Blacksmiths can also **temper** gear up to +3 from their bags, or **salvage** it for ore.
 - **Together:**
   - **groups** of five (`/invite Name`, `/p` for party chat, `/ready` for a ready check, `/share` to offer a quest you’re on);
   - **guilds** (charter from Registrar Corwin Hale; **J** for the roster, `/g` for guild chat);
@@ -74,10 +74,15 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **At the level cap:** experience you can no longer use turns into gold, and there are five **daily quests** (the Cairn’s Watch and Cut Back the Glass in Brightcairn, Keep the Lamps Lit and Douse the Dark in Lanternwatch, Hold the Reach at Starfall Rest; seven more in towns from Harrowford to Sunmere open from level 7, and three at Wayfarer’s Camp from levels 3, 4 and 7) and four **weekly quests** that reset each Monday (Three Names at camp, from level 8; the Crown’s Tithe and the Spire’s Due for the raids, and the Colossus Bounty for Gharrowmaw).
 - **The vault:** every merchant opens the same storage, with forty slots plus up to 500 of each herb, ore and fish.
 - **Treasure maps:** found on creatures and in fishing lines. Read one, follow the ✕ on your map and press **F** to dig.
+- **Companions:** eleven small creatures to find, one for each zone. Call one with `/pet` or from your character sheet (**C**).
+- **Wayside shrines:** one hidden in every zone, each with a daily blessing for experience and gold. `/shrines` points the way.
+- **The peddler:** Tibb Fennimore at Wayfarer’s Camp sells something different every day.
+- **Matched sets and outfits:** gear that belongs together gives a bonus, and you can save outfits to change in one go.
+- **The bestiary (Y):** the more of a creature you beat out in the open, the harder you hit it there.
 - **The stirring lands:** two zones a day give 50% more experience and gold for kills. `/stirring` says which.
 - **Named creatures:** every zone has one, with its own lair and an Epic trophy. `/named` lists them and marks the ones you have brought down.
 - **Rested experience:** time in town or logged out builds up rest, and kills give double experience while it lasts.
-- **Achievements (Y):** 39 goals across the whole game. Fifteen of them unlock a **title** for your nameplate.
+- **Achievements (Y):** 45 goals across the whole game. Eighteen of them unlock a **title** for your nameplate.
 
 ## Controls
 
@@ -87,7 +92,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 | **Mouse** | Left-click to target, right-click to attack, talk, gather or loot; drag to look; wheel to zoom |
 | **1–0, −, =, G** | Action bar (**5** toggles auto-attack; **G** is the level-32 ability) |
 | **Tab** | Target the nearest enemy |
-| **F** | Talk, gather, loot, enter a dungeon, dig up treasure, or fish beside water |
+| **F** | Talk, gather, loot, enter a dungeon, dig up treasure, touch a shrine, or fish beside water |
 | **Space** | Jump |
 | **R** / Num Lock | Autorun |
 | **U** | Mount or dismount |

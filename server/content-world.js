@@ -98,15 +98,22 @@ const slug = (s) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 export const GEAR = {};
+// Matched sets (HW-221): wear pieces that belong together for a little more than their sum.
+export const SETS = {};
+export const SET_BONUS = { 2: { maxHp: 0.04 }, 3: { maxHp: 0.04, damage: 0.04 } };
+const SET_NAMES = { downs: "Harrowford", marsh: "Reedwatch", frost: "Hollowfrost", crags: "Cragmoor", ember: "Cinderhold", gloam: "Duskhollow", dunes: "Sunmere", reach: "Starfall", moor: "Lanternwatch", shard: "Brightcairn" };
 export const GEAR_PRICES = {};
 for (const tier of TIERS)
   for (const [i, rarity] of ["Uncommon", "Rare"].entries()) {
     const level = tier.levels[i],
       boost = rarity === "Rare" ? 1.3 : 1,
       [weapon, chest, charm] = tier.names[rarity];
+    // A zone's three Uncommon or three Rare pieces make a matched set (HW-221).
+    const set = `${tier.zone}-${rarity.toLowerCase()}`;
+    SETS[set] = { name: `${SET_NAMES[tier.zone]}${rarity === "Rare" ? " finery" : " garb"}` };
     const add = (name, slot, damage, armor, maxHp) => {
       const id = slug(name);
-      GEAR[id] = { name, slot, rarity, level, zone: tier.zone, damage: Math.round(damage), armor: Math.round(armor), maxHp: Math.round(maxHp) };
+      GEAR[id] = { name, slot, rarity, level, set, zone: tier.zone, damage: Math.round(damage), armor: Math.round(armor), maxHp: Math.round(maxHp) };
       // Gear from the wider world sells to merchants but isn't stocked by them.
       GEAR_PRICES[id] = [null, Math.round(level * level * 0.6 * boost + 8)];
     };
@@ -570,7 +577,8 @@ export const SMITH_TIERS = [
   { ore: "rosecore", level: 34, skill: 95, extra: ["starmetal", 2], names: ["Rosecore warblade", "Rosecore carapace", "Rosecore heartstone"] },
 ];
 export const SMITH_RECIPES = {};
-for (const t of SMITH_TIERS)
+for (const t of SMITH_TIERS) {
+  SETS[`forged-${t.ore}`] = { name: `${t.names[0].split(/[- ]/)[0]} forgework` };
   t.names.forEach((name, i) => {
     const id = slug(name),
       slot = ["weapon", "chest", "charm"][i],
@@ -583,4 +591,6 @@ for (const t of SMITH_TIERS)
           : { name, slot, rarity: "Rare", level: t.level, crafted: true, damage: Math.round((2 + t.level * 0.7) * boost), armor: Math.round((1 + t.level * 0.25) * boost), maxHp: Math.round((14 + t.level * 5) * boost) };
     GEAR_PRICES[id] = [null, Math.round(t.level * t.level * 0.5 + 10)];
     SMITH_RECIPES[id] = { name, ores: { [t.ore]: [6, 8, 5][i], ...(t.extra ? { [t.extra[0]]: t.extra[1] } : {}) }, skill: t.skill, level: t.level, slot };
+    GEAR[id].set = `forged-${t.ore}`;
   });
+}

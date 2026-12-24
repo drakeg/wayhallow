@@ -8,19 +8,20 @@ Sprints are one week. Each has a goal, committed stories from the [backlog](BACK
 
 | Sprint | Goal | Release | Status |
 |---|---|---|---|
-| [29](docs/agile/sprints/sprint-29.md) | Under the ✕: treasure maps, a vault, tempering, philtres, stirring lands | 0.39.0 | In review |
+| [30](docs/agile/sprints/sprint-30.md) | Small company: companions, shrines, sets, a peddler, a bestiary | 0.40.0 | In review |
 
 ## Planned
 
 | Sprint | Goal (draft, ordered by the Product Owner) |
 |---|---|
-| 30 | More game, as the Product Owner picks; a real playtest of the level-35 raids (HW-104) is next in the backlog |
+| 31 | More game, as the Product Owner picks; a real playtest of the level-35 raids (HW-104) is next in the backlog |
 | Later | **Store launch** (HW-124, HW-139) and name follow-ups (HW-147), only once the Product Owner says the game is ready |
 
 ## Done
 
 | Sprint | Goal | Release |
 |---|---|---|
+| [29](docs/agile/sprints/sprint-29.md) | Under the ✕: treasure maps, a vault, tempering, philtres, stirring lands | 0.39.0 |
 | [28](docs/agile/sprints/sprint-28.md) | By the water: fishing, cooking, more levelling dailies, quest sharing | 0.38.0 |
 | [27](docs/agile/sprints/sprint-27.md) | Names on the list: named creatures, levelling dailies, rested experience, ready checks | 0.37.0 |
 | [26](docs/agile/sprints/sprint-26.md) | Old haunts at the cap: two dailies, a world-boss bounty, friends, `/me`, `/reset`, `/inspect` | 0.36.0 |

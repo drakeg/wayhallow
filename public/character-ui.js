@@ -1,4 +1,5 @@
 import { iconStyle } from "./hud.js";
+import { COMPANION } from "./companions.js";
 const $ = (id) => document.getElementById(id),
   el = (tag, text) => {
     const e = document.createElement(tag);
@@ -10,8 +11,10 @@ export function characterUi({
   closeOthers,
   clearMovement,
   focusWorld,
+  act,
 }) {
-  let fingerprint = "";
+  let fingerprint = "",
+    outfitName = "";
   function update() {
     const s = getState();
     if (!s || $("character-sheet").hidden) return;
@@ -28,8 +31,15 @@ export function characterUi({
         p.wellFed && Math.ceil((p.wellFed.until - s.serverTime) / 60000),
         p.philtre && Math.ceil((p.philtre.until - s.serverTime) / 60000),
         p.quests,
+        p.companions,
+        p.companion,
+        p.outfits,
+        p.set,
+        p.shrines?.length,
+        p.blessing && Math.ceil((p.blessing.until - s.serverTime) / 60000),
       ]);
-    if (key === fingerprint) return;
+    // Don't redraw under someone naming an outfit.
+    if (key === fingerprint || document.activeElement?.id === "outfit-name") return;
     fingerprint = key;
     $("sheet-name").textContent = p.name + " · Character";
     $("character-info").replaceChildren();
@@ -62,12 +72,53 @@ export function characterUi({
       ["Cooking", `${p.professions.cooking ?? 0}/100`],
       ...(p.wellFed ? [["Well fed", `${p.wellFed.name}: +${p.wellFed.maxHp} health, +${p.wellFed.damage} damage · ${Math.max(1, Math.ceil((p.wellFed.until - s.serverTime) / 60000))} min left`]] : []),
       ...(p.philtre ? [["Philtre", `${p.philtre.name} · ${Math.max(1, Math.ceil((p.philtre.until - s.serverTime) / 60000))} min left`]] : []),
+      ...(p.blessing ? [["Blessing", `${p.blessing.from}: +10% experience and gold · ${Math.max(1, Math.ceil((p.blessing.until - s.serverTime) / 60000))} min left`]] : []),
+      ...(p.set?.id ? [["Matched set", `${p.set.name} ${p.set.pieces}/3: +4% health${p.set.pieces > 2 ? ", +4% damage" : " (all three: +4% damage too)"}`]] : []),
       ["Gold", String(p.coins)],
     ];
     const dl = el("dl", "");
     for (const [name, value] of rows)
       dl.append(el("dt", name), el("dd", value));
     $("character-info").append(dl);
+    const button = (text, action, on) => {
+      const b = el("button", text);
+      if (on !== undefined) b.setAttribute("aria-pressed", on);
+      b.onclick = () => act(action);
+      return b;
+    };
+    // Outfits (HW-226).
+    const outfits = el("section", "");
+    outfits.className = "sheet-extras";
+    outfits.append(el("h3", "Outfits"));
+    for (const o of p.outfits ?? []) {
+      const row = el("div", "");
+      row.append(button(`${o.worn ? "✓ " : ""}${o.name}`, { type: "outfit", op: "wear", name: o.name }, o.worn), button("Forget", { type: "outfit", op: "forget", name: o.name }));
+      row.title = `${o.pieces.join(", ")}${o.missing ? ` · ${o.missing} not in your bags` : ""}`;
+      outfits.append(row);
+    }
+    const form = el("form", ""),
+      input = el("input", ""),
+      save = el("button", "Save what I’m wearing");
+    Object.assign(input, { id: "outfit-name", maxLength: 20, required: true, placeholder: "Outfit name", value: outfitName, autocomplete: "off" });
+    input.setAttribute("aria-label", "Outfit name");
+    input.oninput = () => (outfitName = input.value);
+    save.type = "submit";
+    form.append(input, save);
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      act({ type: "outfit", op: "save", name: outfitName });
+      outfitName = input.value = "";
+      input.blur();
+    };
+    outfits.append(form);
+    // Companions (HW-220).
+    const pets = el("section", "");
+    pets.className = "sheet-extras";
+    pets.append(el("h3", `Companions · ${p.companions?.length ?? 0} of ${Object.keys(COMPANION).length}`));
+    const row = el("div", "");
+    for (const id of p.companions ?? []) row.append(button(COMPANION[id].name, { type: "companion", id: p.companion === id ? null : id }, p.companion === id));
+    pets.append(p.companions?.length ? row : el("p", "None yet. Their whistles turn up in buried chests, on named creatures and in the peddler’s pack."));
+    $("character-info").append(outfits, pets);
     $("worn-items").replaceChildren();
     for (const slot of ["weapon", "chest", "charm"]) {
       const item = p.inventory.find((i) => i.id === p.equipment[slot]),
