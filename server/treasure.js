@@ -8,6 +8,7 @@ import { slotsUsed } from "./commerce.js";
 import { count as tally } from "./achievements.js";
 import { MAX_LEVEL } from "../public/terrain.js";
 import { zoneSpot } from "./named.js";
+import { findWhistle, WHISTLE } from "./companions.js";
 
 export const TREASURE = { map: "treasure-map", kill: 0.02, named: 0.3, purse: 0.4, chestTime: 10 * 60000 };
 export const treasureGold = (zone) => 40 + ZONES[zone].levels[1] * 8;
@@ -56,14 +57,14 @@ export function dig(world, p, now, fail) {
   world.loot.push({
     id: randomUUID(), ownerId: p.id, x: t.x, z: t.z,
     coins: treasureGold(t.zone),
-    items: [{ id: randomUUID(), template: world.zoneRare({ level: ZONES[t.zone].levels[1] }) }, { id: randomUUID(), template: "greater-draught" }],
+    items: [{ id: randomUUID(), template: world.zoneRare({ level: ZONES[t.zone].levels[1] }) }, { id: randomUUID(), template: "greater-draught" }, ...findWhistle(world, t.zone, WHISTLE.chest)],
     expiresAt: now + TREASURE.chestTime,
     zone: null,
   });
   const xp = treasureXp(t.zone),
     capped = world.levelCap >= MAX_LEVEL && p.level >= world.levelCap;
-  addExperience(p, xp, world.levelCap);
-  return { message: `Your spade strikes wood: a buried chest!${capped ? "" : ` (+${xp} experience)`}` };
+  const gold = addExperience(p, xp, world.levelCap);
+  return { message: `Your spade strikes wood: a buried chest!${capped ? (gold ? ` (+${gold} gold for the experience)` : "") : ` (+${xp} experience)`}` };
 }
 // A map from a purse in the water, if there's room for it.
 export function fishUpMap(world, p, now) {

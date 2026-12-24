@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 29](docs/agile/sprints/sprint-29.md)
+## Current sprint: [Sprint 30](docs/agile/sprints/sprint-30.md)
 
-Under the ✕: HW-210 to HW-219
+Small company: HW-220 to HW-229
 
 ## Priorities (updated 2026-12-10)
 
@@ -69,16 +69,26 @@ Under the ✕: HW-210 to HW-219
 | HW-207 | Story | **Lairs on the map** for named creatures you’ve brought down, and what each lake holds | Client | 2 | Done (Sprint 28) |
 | HW-208 | Story | **Take off gear** without replacing it | Client | 1 | Done (Sprint 28) |
 | HW-209 | Bug | Stacks counted as separate items when looting or taking mail; every herb was described as Starleaf; deliveries pointed back to their giver | Client | 2 | Done (Sprint 28) |
-| HW-210 | Story | **Treasure maps:** found on creatures and in fishing lines; read one, find the ✕ and dig up a chest | World | 5 | In review (Sprint 29) |
-| HW-211 | Story | **The vault:** forty slots of storage, plus 500 of each herb, ore and fish, at every merchant | Gameplay | 5 | In review (Sprint 29) |
-| HW-212 | Story | **Tempering:** blacksmiths work gear up to +3 for ore and gold | Professions | 5 | In review (Sprint 29) |
-| HW-213 | Story | **Alchemy to the cap:** two new draughts, and five philtres that last half an hour | Professions | 3 | In review (Sprint 29) |
-| HW-214 | Story | **Forged charms:** one for every ore | Professions | 2 | In review (Sprint 29) |
-| HW-215 | Story | **The stirring lands:** two zones a day where creatures give 50% more experience and gold | World | 3 | In review (Sprint 29) |
-| HW-216 | Story | **Work at camp:** daily quests for gathering herbs and mining ore, and a weekly for three named creatures | World | 3 | In review (Sprint 29) |
-| HW-217 | Story | **Buy supplies** five or twenty at a time | Client | 1 | In review (Sprint 29) |
-| HW-218 | Story | **Achievements** for treasure and tempering | Achievements | 1 | In review (Sprint 29) |
-| HW-219 | Bug | Buying back overfilled a full bag; forged gear dropped from creatures; food and drink restored “undefined health” in the shop; every herb was announced as Starleaf when picked; coin-only chests read badly; marked gear was offered for mail and trades | Client | 2 | In review (Sprint 29) |
+| HW-210 | Story | **Treasure maps:** found on creatures and in fishing lines; read one, find the ✕ and dig up a chest | World | 5 | Done (Sprint 29) |
+| HW-211 | Story | **The vault:** forty slots of storage, plus 500 of each herb, ore and fish, at every merchant | Gameplay | 5 | Done (Sprint 29) |
+| HW-212 | Story | **Tempering:** blacksmiths work gear up to +3 for ore and gold | Professions | 5 | Done (Sprint 29) |
+| HW-213 | Story | **Alchemy to the cap:** two new draughts, and five philtres that last half an hour | Professions | 3 | Done (Sprint 29) |
+| HW-214 | Story | **Forged charms:** one for every ore | Professions | 2 | Done (Sprint 29) |
+| HW-215 | Story | **The stirring lands:** two zones a day where creatures give 50% more experience and gold | World | 3 | Done (Sprint 29) |
+| HW-216 | Story | **Work at camp:** daily quests for gathering herbs and mining ore, and a weekly for three named creatures | World | 3 | Done (Sprint 29) |
+| HW-217 | Story | **Buy supplies** five or twenty at a time | Client | 1 | Done (Sprint 29) |
+| HW-218 | Story | **Achievements** for treasure and tempering | Achievements | 1 | Done (Sprint 29) |
+| HW-219 | Bug | Buying back overfilled a full bag; forged gear dropped from creatures; food and drink restored “undefined health” in the shop; every herb was announced as Starleaf when picked; coin-only chests read badly; marked gear was offered for mail and trades | Client | 2 | Done (Sprint 29) |
+| HW-220 | Story | **Companions:** one small creature for each zone, called with a whistle you find | World | 5 | In review (Sprint 30) |
+| HW-221 | Story | **Matched sets:** a bonus for wearing gear that belongs together | Gameplay | 3 | In review (Sprint 30) |
+| HW-222 | Story | **Wayside shrines:** one hidden in every zone, each with a daily blessing | World | 5 | In review (Sprint 30) |
+| HW-223 | Story | **Salvaging:** blacksmiths break gear down for ore | Professions | 3 | In review (Sprint 30) |
+| HW-224 | Story | **The peddler:** a different pack every day at camp | World | 3 | In review (Sprint 30) |
+| HW-225 | Story | **The bestiary:** know a creature well and you hit it harder | Gameplay | 5 | In review (Sprint 30) |
+| HW-226 | Story | **Outfits:** save what you’re wearing and change in one go | Client | 3 | In review (Sprint 30) |
+| HW-227 | Story | **The day’s first descent:** extra gold and experience for your first dungeon each day | Dungeons & Raids | 2 | In review (Sprint 30) |
+| HW-228 | Story | **Achievements:** for companions, sets, shrines and the bestiary | Achievements | 1 | In review (Sprint 30) |
+| HW-229 | Bug | Supplies were listed and sold one at a time; a full bag refused a chest’s gold; Starleaf could only be bought singly; digging at the cap didn’t say what the experience became | Client | 2 | In review (Sprint 30) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)

@@ -33,6 +33,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
   $("hud").append(panel);
   const tabButtons = {};
   for (const [id, name] of [
+    ["wares", "Today’s pack"],
     ["buy", "Buy"],
     ["sell", "Sell"],
     ["buyback", "Buyback"],
@@ -108,6 +109,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
         p.professions,
         p.mail,
         p.vault,
+        p.wares,
         busy,
         near,
       ]);
@@ -123,6 +125,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
     for (const [id, b] of Object.entries(tabButtons)) {
       b.classList.toggle("active", mode === id);
       b.disabled = busy || (id !== "professions" && !vendor);
+      b.hidden = id === "wares" && !npc?.peddler;
     }
     if (mode !== "professions" && !near) {
       body.append(el("p", "Talk to a merchant to buy, sell or open your vault: Torren, Mira, Smith Bran or Angler Josse at camp, or any town’s provisioner."));
@@ -166,7 +169,9 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
         worn = new Set(Object.values(p.equipment));
       pick.append(el("option", "No item"));
       pick.firstChild.value = "";
-      for (const i of p.inventory.filter((i) => !worn.has(i.id) && !i.keep)) {
+      // One line for each kind of supply (HW-229): a letter carries one item.
+      for (const i of stackConsumables(p.inventory.filter((i) => !worn.has(i.id) && !i.keep))) {
+        if (i.count && i.ids.includes(draft.item)) i.id = draft.item;
         const o = el("option", `${i.name}${i.rarity ? ` (${i.rarity})` : ""}`);
         o.value = i.id;
         pick.append(o);
@@ -218,6 +223,17 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       for (const id of REAGENT_IDS.filter((k) => p.materials[k] > (k === "starleaf" ? reserved : 0))) row(`${REAGENTS[id].name} ×${p.materials[id]}`, `${v.pouch[id] ?? 0} in the vault`, [move("store", `reagent-${id}`, "Store all")]);
       return;
     }
+    // The peddler's pack (HW-224): different every day, one of each to a customer.
+    if (mode === "wares") {
+      body.append(el("p", "A different pack every day, and one of each to a customer."));
+      for (const w of p.wares ?? [])
+        row(
+          w.name,
+          w.companion ? "Calls a small companion to follow you" : w.map ? "Marks a buried chest on your map" : `${w.rarity} ${w.slot} · level ${w.level} · +${w.damage} damage · +${w.armor} armor · +${w.maxHp} health`,
+          [button(w.sold ? "Bought today" : `Buy · ${w.price}g`, { type: "peddle", template: w.template }, w.sold || p.coins < w.price)],
+        );
+      return;
+    }
     if (mode === "buy") {
       for (const item of s.shop)
         row(
@@ -239,6 +255,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
           { type: "buy", vendor, template: "starleaf" },
           p.coins < 2 || p.materials.starleaf >= 99,
         ),
+        ...[5, 20].map((n) => button(`×${n} · ${n * 2}g`, { type: "buy", vendor, template: "starleaf", quantity: n }, p.coins < n * 2 || p.materials.starleaf + n > 99)),
       ]);
     }
     if (mode === "sell") {
@@ -266,9 +283,15 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
           button(`Sell all · ${total}g`, { type: "sell", vendor, spare: true }),
         ]);
       }
-      for (const item of p.inventory) {
+      for (const item of stackConsumables(p.inventory)) {
         const price = item.sell,
           worn = Object.values(p.equipment).includes(item.id);
+        // Supplies are listed by the stack, and can go all at once (HW-229).
+        if (item.count) {
+          const sell = (n, text) => button(`${text} · ${price * n}g`, { type: "sell", vendor, item: item.ids[0], quantity: n });
+          row(`${item.name} ×${item.count}`, `${price} gold each`, [sell(1, "Sell ×1"), ...(item.count > 1 ? [sell(item.count, "Sell all")] : [])]);
+          continue;
+        }
         row(
           item.name,
           `${price} gold${worn ? " · Equipped; take it off before selling." : item.keep ? " · ★ Marked to keep" : ""}`,
@@ -342,6 +365,13 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
         );
       if (s.smithing) {
         body.append(el("h3", "Blacksmithing"));
+        // Break spare gear down for ore (HW-223).
+        const scrap = p.inventory.filter((i) => i.rarity === "Uncommon" && i.salvage && !i.keep && !i.temper && !Object.values(p.equipment).includes(i.id));
+        if (scrap.length) {
+          const ore = {};
+          for (const { salvage: y } of scrap) ore[y.ore] = (ore[y.ore] ?? 0) + y.count;
+          row(`Salvage spare Uncommon gear ×${scrap.length}`, `For ${Object.entries(ore).map(([o, n]) => `${n} ${REAGENTS[o].name}`).join(", ")}. Can’t be undone. Salvage single pieces from your bags.`, [button("Salvage all", { type: "salvage", spare: true })]);
+        }
         for (const [id, r] of Object.entries(s.smithing))
           row(
             r.name,

@@ -16,8 +16,11 @@ import {
   abilityFor,
   addExperience,
   refreshDailies,
+  questDay,
   questPeriod,
   questWeek,
+  noteSet,
+  wornSet,
 } from "./content.js";
 import { commerce, slotsUsed, PRICES, RECIPES } from "./commerce.js";
 import { COOK_RECIPES, WELL_FED } from "./cooking.js";
@@ -45,6 +48,15 @@ import { TREASURE, dig, readMap, treasureInfo } from "./treasure.js";
 import { vaultAct, vaultView } from "./vault.js";
 import { temper, temperCost } from "./tempering.js";
 import { STIRRING, stirringZones } from "../public/stirring.js";
+import { COMPANION } from "../public/companions.js";
+import { WHISTLE, blowWhistle, callCompanion, findWhistle } from "./companions.js";
+import { blessed, listShrines, shrinesFound, shrinesNear, touchShrine } from "./shrines.js";
+import { inBestiary, quarryBonus, rankFor, slain } from "../public/bestiary.js";
+import { salvage, salvageYield } from "./salvage.js";
+import { peddle, waresView } from "./peddler.js";
+import { outfitAct, outfitsView } from "./outfits.js";
+// The first dungeon you finish each day pays extra (HW-227), if it's anywhere near your level.
+export const DESCENT = { gold: 5, xp: 60, within: 5 };
 // Rested experience (HW-193): a full pool is a level and a half of experience. It takes 24 hours in
 // a town or at camp (online or not) to fill, and four times that logged out in the wilds.
 export const RESTED = { levels: 1.5, fillTime: 24 * 3600 * 1000, wild: 0.25 };
@@ -177,7 +189,7 @@ export class World {
   }
   // What other players see, including the guild name under their nameplate.
   pub(p) {
-    return { ...publicPlayer(p), guild: this.guilds.nameOf(p), mounted: !!(p.mounted || p.travel) };
+    return { ...publicPlayer(p), guild: this.guilds.nameOf(p), mounted: !!(p.mounted || p.travel), companion: p.companion ?? null };
   }
   // Riding ends the moment you fight, get hurt, die or go underground.
   dismount(p) {
@@ -587,7 +599,13 @@ export class World {
       self: {
         ...this.pub(p),
         // `sell` is what a merchant pays; the shop list only covers what merchants stock (HW-197).
-        inventory: p.inventory.map((i) => ({ ...describeItem(i), sell: PRICES[i.template]?.[1] ?? null, ...(p.professions.blacksmithing && { temperCost: temperCost(i) }) })),
+        inventory: p.inventory.map((i) => ({ ...describeItem(i), sell: PRICES[i.template]?.[1] ?? null, ...(p.professions.blacksmithing && { temperCost: temperCost(i), salvage: salvageYield(i) }) })),
+        companions: p.companions ?? [],
+        set: wornSet(p),
+        outfits: outfitsView(p),
+        blessing: p.blessing ?? null,
+        shrines: shrinesFound(p, now),
+        wares: waresView(this, p, now),
         rested: Math.floor(p.rested ?? 0),
         professions: p.professions,
         buyback: p.buyback.map(describeItem),
@@ -651,6 +669,7 @@ export class World {
         : DUNGEON_LIST.map((d) => ({ id: `${d.id}-door`, type: "enter", name: d.name, x: d.door.x, z: d.door.z })),
       demo: this.demo,
       stirring: stirringZones(now, this.demo),
+      shrines: shrinesNear(this, p, VIEW.resources),
       telegraphs: p.instance ? (this.crypts.instances.get(p.instance)?.telegraphs ?? []).map(({ boss, ...t }) => t) : this.worldBoss.near(p),
       worldBoss: this.worldBoss.where(),
       // The herb finder: every patch ready to pick in the zone the map shows (or the whole world).
@@ -695,6 +714,8 @@ export class World {
     if (a.type === "consume") {
       const map = p.inventory.find((i) => i.id === a.item && i.template === TREASURE.map);
       if (map) return readMap(this, p, map, reject);
+      const whistle = p.inventory.find((i) => i.id === a.item && ITEMS[i.template]?.companion);
+      if (whistle) return blowWhistle(p, whistle, ITEMS[whistle.template].companion, reject);
     }
     const trade = a.type === "vault" ? vaultAct(this, p, a, reject) : commerce(p, a, this.npcs, now, this.professionCap);
     if (trade) {
@@ -732,6 +753,12 @@ export class World {
     if (a.type === "treasure") return treasureInfo(this, p, a, now, reject);
     if (a.type === "dig") return dig(this, p, now, reject);
     if (a.type === "temper") return temper(this, p, a, reject);
+    if (a.type === "salvage") return salvage(this, p, a, reject);
+    if (a.type === "companion") return callCompanion(p, a, reject);
+    if (a.type === "shrine") return touchShrine(this, p, now, reject);
+    if (a.type === "shrines") return listShrines(this, p, now);
+    if (a.type === "peddle") return peddle(this, p, a, now, reject);
+    if (a.type === "outfit") return outfitAct(p, a, reject);
     if (a.type === "named") return this.namedList(p, now);
     if (a.type === "inspect") return this.inspect(p, a, now, reject);
     if (a.type === "guild") return this.guilds.act(p, a, now, reject);
@@ -953,12 +980,18 @@ export class World {
       reject(!l, "This loot is not yours or has already been collected.");
       reject(distance(p, l) > 3.2, "Move closer to collect loot.");
       // Draughts and food stack, so count slots rather than items (HW-209).
-      reject(slotsUsed({ inventory: [...p.inventory, ...l.items] }) > 60, "Your bag is full.");
-      p.coins += l.coins;
-      p.inventory.push(...l.items);
-      this.loot = this.loot.filter((x) => x !== l);
+      // With a full bag you still get the gold and whatever fits; the rest stays put (HW-229).
+      const taken = [],
+        left = [];
+      for (const i of l.items) (slotsUsed({ inventory: [...p.inventory, ...taken, i] }) > 60 ? left : taken).push(i);
+      reject(left.length && !taken.length && !l.coins, "Your bag is full.");
+      const { coins } = l;
+      p.coins += coins;
+      p.inventory.push(...taken);
+      if (left.length) Object.assign(l, { coins: 0, items: left });
+      else this.loot = this.loot.filter((x) => x !== l);
       return {
-        message: `Looted ${l.coins} gold${l.items.length ? ` and ${l.items.map(itemName).join(", ")}` : ""}.${l.items.some((i) => ITEMS[i.template].slot !== "consumable") ? " Open Bags to equip." : ""}`,
+        message: `Looted ${coins} gold${taken.length ? ` and ${taken.map(itemName).join(", ")}` : ""}.${left.length ? ` Your bag is full: ${left.map(itemName).join(", ")} left behind.` : ""}${taken.some((i) => ITEMS[i.template].slot !== "consumable") ? " Open Bags to equip." : ""}`,
       };
     }
     if (a.type === "equip") {
@@ -972,6 +1005,7 @@ export class World {
       reject(p.level < (definition.level ?? 1), `Requires level ${definition.level}.`);
       p.equipment[definition.slot] = item.id;
       p.hp = Math.min(p.hp, stats(p).maxHp);
+      noteSet(p);
       return { message: `Equipped ${itemName(item)}.` };
     }
     if (a.type === "unequip") {
@@ -1141,6 +1175,8 @@ export class World {
         if (o !== e && o.pack === e.pack && o.hp > 0 && !o.threat.has(p.id)) this.addThreat(o, p, 1, now);
   }
   damageEnemy(p, e, amount, now, fields = {}) {
+    // Knowing your quarry (HW-225).
+    amount = Math.round(amount * (1 + quarryBonus(p, e)));
     e.hp = Math.max(0, e.hp - amount);
     e.contributors.add(p.id);
     this.addThreat(e, p, amount, now);
@@ -1179,7 +1215,7 @@ export class World {
     for (const q of eligible) {
       const template = this.rollLoot(e),
         // Groups split kill experience, with a bonus for grouping.
-        base = Math.round((killExperience(e.level ?? 1, q.level) * (e.boss ? 8 : e.named ? NAMED_RULES.xpScale : 1) * (share > 1 ? 1.25 : 1) * stirred) / share),
+        base = Math.round((killExperience(e.level ?? 1, q.level) * (e.boss ? 8 : e.named ? NAMED_RULES.xpScale : 1) * (share > 1 ? 1.25 : 1) * stirred * blessed(q, now)) / share),
         // Rested characters earn double for kills until the pool runs dry (HW-193).
         rested = q.level < this.levelCap ? Math.min(base, Math.floor(q.rested ?? 0)) : 0,
         xp = base + rested;
@@ -1189,6 +1225,13 @@ export class World {
         this.system(q, `You have brought down ${e.name}!`, now);
       }
       q.kills++;
+      // The bestiary counts creatures out in the open (HW-225).
+      if (!e.instance && inBestiary(e.kind)) {
+        const before = rankFor(slain(q, e.kind));
+        tally(q, `slain:${e.kind}`);
+        const rank = rankFor(slain(q, e.kind));
+        if (rank !== before) this.system(q, `Bestiary: you are now ${rank.name} with the ${e.named ? "kin of " : ""}${e.name}: +${Math.round(rank.bonus * 100)}% damage against them.`, now);
+      }
       const capped = this.levelCap >= MAX_LEVEL && q.level >= this.levelCap,
         gold = addExperience(q, xp, this.levelCap);
       if (xp) this.event("xp", { to: q.id, amount: xp, name: e.name, x: e.x, z: e.z, zone: zoneOf(e), ...(rested && { rested }), ...(capped && { capped, gold }) }, now);
@@ -1203,12 +1246,13 @@ export class World {
             : [];
       // A treasure map now and then, from anything worth fighting out in the open (HW-210).
       if (!e.instance && !e.boss && !e.summoned && base > 0 && this.random() < (e.named ? TREASURE.named : TREASURE.kill)) items.push({ id: randomUUID(), template: TREASURE.map });
+      if (e.named) items.push(...findWhistle(this, e.zoneId, WHISTLE.named));
       this.loot.push({
         id: randomUUID(),
         ownerId: q.id,
         x: e.x,
         z: e.z,
-        coins: e.worldBoss ? WORLD_BOSS.coins : e.boss ? (dungeonOf(e.instance)?.raid ? 150 : 60) : Math.round(this.rollCoins(e) * (e.named ? 4 : 1) * stirred),
+        coins: e.worldBoss ? WORLD_BOSS.coins : e.boss ? (dungeonOf(e.instance)?.raid ? 150 : 60) : Math.round(this.rollCoins(e) * (e.named ? 4 : 1) * stirred * blessed(q, now)),
         items,
         expiresAt: now + 300000,
         zone: zoneOf(e),
@@ -1252,6 +1296,7 @@ export class World {
     if (e.boss && this.crypts.instances.get(e.instance)?.boss === e) {
       const inst = this.crypts.instances.get(e.instance);
       for (const q of eligible) markCleared(q, inst.dungeon.id);
+      for (const q of eligible) this.firstDescent(q, inst.dungeon, now);
       // A group the Dungeon Finder put together earns a satchel of coin and experience.
       const finderParty = inst && [...this.parties.byId.values()].find((g) => g.finder === inst.dungeon.id && inst.key.endsWith(`party:${g.id}`));
       if (finderParty && !inst.finderPaid) {
@@ -1271,6 +1316,18 @@ export class World {
         inst.enemies = inst.enemies.filter((o) => !o.summoned || o.hp > 0);
       }
     }
+  }
+  // The day's first descent (HW-227): a dungeon near your level, not a raid.
+  firstDescent(q, dungeon, now) {
+    const level = dungeon.bossLevel ?? dungeon.levels[1];
+    if (dungeon.raid || q.firstDescent === questDay(now) || level < q.level - DESCENT.within) return;
+    q.firstDescent = questDay(now);
+    const gold = level * DESCENT.gold,
+      xp = level * DESCENT.xp,
+      capped = this.levelCap >= MAX_LEVEL && q.level >= this.levelCap;
+    q.coins += gold;
+    const spare = addExperience(q, xp, this.levelCap);
+    this.system(q, `The day’s first descent: ${gold + spare} gold${capped ? "" : ` and ${xp} experience`}.`, now);
   }
   // A named creature that keeps its trophy still gives up a Rare fit for its level.
   zoneRare(e) {
@@ -1507,6 +1564,10 @@ export class World {
         p.philtre = null;
         p.hp = Math.min(p.hp, stats(p).maxHp);
         this.system(p, `Your ${name} wears off.`, now);
+      }
+      if (p.blessing && now >= p.blessing.until) {
+        p.blessing = null;
+        this.system(p, "The shrine’s blessing fades.", now);
       }
       if (p.dead) continue;
       const cls = CLASSES[p.classId],
@@ -1832,6 +1893,13 @@ export class World {
         wellFed: p.wellFed ?? null,
         philtre: p.philtre ?? null,
         treasure: p.treasure ?? null,
+        companion: COMPANION[p.companion] ? p.companion : null,
+        companions: p.companions ?? [],
+        outfits: p.outfits ?? [],
+        blessing: p.blessing ?? null,
+        shrines: p.shrines ?? {},
+        peddler: p.peddler ?? null,
+        firstDescent: p.firstDescent ?? null,
         vault: p.vault ?? null,
         restAt: p.restAt,
         materials: p.materials,

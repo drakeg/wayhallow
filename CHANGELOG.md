@@ -1,3 +1,17 @@
+## 0.40.0 — Small company (Sprint 30)
+
+- **Companions** (HW-220): eleven small creatures, one for each zone, that follow you about. Their whistles turn up in buried chests, on named creatures and in the peddler’s pack. Call them from your character sheet (**C**) or with `/pet`. They don’t fight.
+- **Matched sets** (HW-221): a zone’s three Uncommon pieces, its three Rare pieces, and the three pieces forged from each ore now belong together. Wear two for 4% more health, and all three for 4% more damage as well. Dungeon and raid treasure has no sets.
+- **Wayside shrines** (HW-222): one stands somewhere off the roads in every zone. Press **F** at it for 10% more experience and gold from creatures for 30 minutes. Each shrine answers once a day. `/shrines` lists them and says which way to look for the one in your zone; those you’ve found are marked ✦ on your map.
+- **Salvaging** (HW-223): blacksmiths can break gear down for ore of its level, from their bags, or all their spare Uncommon gear at once from Professions (**K**).
+- **The peddler** (HW-224): Tibb Fennimore at Wayfarer’s Camp has a different pack every day, with three Rare pieces near your level, a treasure map and a whistle. One of each to a customer.
+- **The bestiary** (HW-225): a new tab in Achievements (**Y**), or `/bestiary`, counts the creatures you beat in the open. At 25, 100 and 300 of a kind you do 3%, 6% and 10% more damage to it there.
+- **Outfits** (HW-226): save up to five sets of gear by name and change in one go, from your character sheet or with `/outfit`.
+- **The day’s first descent** (HW-227): the first dungeon you finish each day pays extra gold and experience, if its boss is no more than five levels below you.
+- **Six new achievements** (HW-228), three with titles: “the Naturalist”, “the Beast-Friend” and “the Pilgrim”.
+- **Fixes** (HW-229): merchants list your supplies by the stack, and buy the whole stack at once. A letter’s item list shows each kind of supply once. With a full bag you still get a chest’s gold and whatever fits. Starleaf can be bought five or twenty at a time. Digging up treasure at the level cap says how much gold the experience became.
+- Two hundred and fifty-nine checks, including new tests for every item above.
+
 ## 0.39.0 — Under the ✕ (Sprint 29)
 
 - **Treasure maps** (HW-210): creatures out in the open sometimes carry a weathered map, named creatures more often, and one may be folded in a purse you fish up. Read it from your bags and a ✕ appears on your map, in a zone that suits your level. Go there and press **F** to dig up a chest of gold and Rare gear. `/treasure` says how far it is, and `/treasure drop` gives up on it.

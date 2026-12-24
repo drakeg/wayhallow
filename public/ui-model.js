@@ -1,6 +1,7 @@
 import { WORLD_HALF, WORLD_SIZE, WORLD_LIMIT, ZONES, zoneAt } from "./world-config.js";
 import { REAGENTS, REAGENT_IDS, isFish, isOre } from "./reagents.js";
 import { WATERS } from "./fishing.js";
+import { COMPANIONS } from "./companions.js";
 // The square each zone's map shows, and the middle of its land for its name on the world map.
 let bounds = null;
 export function zoneBounds() {
@@ -156,6 +157,9 @@ export const ITEM_ICONS = {
 // Fish in the pouch, each in its own colour, and the meals made from them (HW-200, HW-201).
 const PHILTRE_COLORS = { "philtre-first-light": ["#b8860b", "#fff0a0"], "philtre-crag": ["#5a6652", "#d6dcb6"], "philtre-cinders": ["#b03000", "#ffb050"], "philtre-moor": ["#1f6a52", "#b8ffe0"], "philtre-facets": ["#a02a5a", "#ffc0d8"], "gravelace-draught": ["#3e6a58", "#e2f4ea"], "shardbloom-draught": ["#8a2040", "#ff9ab8"] };
 for (const [id, [liquid, glow]] of Object.entries(PHILTRE_COLORS)) ITEM_ICONS[id] = flask(liquid, glow);
+// A companion's whistle, on a cord in that creature's colour (HW-220).
+for (const c of COMPANIONS)
+  ITEM_ICONS[c.whistle] = svg(`<path d='M14 10c4 18 26 8 30 24' stroke='${c.tint}' stroke-width='4' fill='none' stroke-linecap='round'/><path d='M12 38h30v-6h10v8c0 10-8 16-18 16s-16-6-16-12h-6z' fill='#d9bd84' stroke='#3a2614' stroke-width='2'/><circle cx='34' cy='44' r='5' fill='#1b140d'/>`);
 ITEM_ICONS["treasure-map"] = svg(`<path d='M10 14l14-4 16 5 14-4v40l-14 4-16-5-14 4z' fill='#d9bd84' stroke='#6b4a22' stroke-width='2'/><path d='M24 10v40M40 15v40' stroke='#a98a55' stroke-width='1.5'/><path d='M15 44c6-10 10 2 16-8s4-6 9-9' stroke='#6b4a22' stroke-width='2.5' stroke-dasharray='4 3' fill='none'/><path d='M41 21l9 9M50 21l-9 9' stroke='#b3261e' stroke-width='4' stroke-linecap='round'/>`);
 const fishIcon = (color) =>
   svg(`<path d='M8 32c8-14 26-16 38-3l10-9c-3 8-3 16 0 24l-10-9c-12 13-30 11-38-3z' fill='${color}' stroke='#0d0a07' stroke-width='2'/><path d='M22 22c5 6 5 14 0 20M30 27c4 3 8 3 11 1M30 37c4-3 8-3 11-1' stroke='#0008' stroke-width='2' fill='none'/><circle cx='16' cy='29' r='2.4' fill='#0d0a07'/>`);

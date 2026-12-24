@@ -126,10 +126,13 @@ import { talentMods, withTalents } from "../public/talents.js";
 // The Hollow Crypt's Epics are boss treasure like every other dungeon's (they can't be mailed).
 for (const k of DUNGEON_LOOT["hollow-crypt"]) ITEMS[k].dungeon ??= "hollow-crypt";
 import { GEAR, LATE_ABILITIES, ABILITY_RANKS, WORLD_FOLK, WORLD_QUESTS, TRAVEL_FOLK, DUNGEON_LOOT } from "./content-world.js";
+import { SETS, SET_BONUS } from "./content-world.js";
+import { count as tally } from "./achievements.js";
+import { WHISTLE_ITEMS } from "./companions.js";
 import { ranked } from "../public/ui-model.js";
 import { MEAL_ITEMS } from "./cooking.js";
 import { PHILTRE_ITEMS } from "./philtres.js";
-Object.assign(ITEMS, MEAL_ITEMS, PHILTRE_ITEMS, {
+Object.assign(ITEMS, MEAL_ITEMS, PHILTRE_ITEMS, WHISTLE_ITEMS, {
   "treasure-map": { name: "Weathered treasure map", slot: "consumable", rarity: "Rare", damage: 0, armor: 0, maxHp: 0, map: true },
 });
 const town = (id) => TOWNS.find((t) => t.id === id);
@@ -252,6 +255,18 @@ export const NPCS = [
     look: "npc-town-f",
     text: "Every zone has a creature folk have given a name, and that’s never a good sign. Strike three off my list each week, the same one twice if you must. They always come back.",
   },
+  // Sprint 30: the peddler, with a different pack each day (HW-224).
+  {
+    id: "peddler",
+    merchant: true,
+    peddler: true,
+    name: "Peddler Tibb Fennimore",
+    role: "Peddler · Merchant",
+    x: -7.4,
+    z: 19.8,
+    look: "npc-town",
+    text: "Fresh pack every morning, and never the same one twice running. Good gear, a map I haven’t the knees to follow, and a whistle for something small that’ll love you. One of each to a customer. Prices are the prices.",
+  },
   {
     id: "angler",
     merchant: true,
@@ -298,6 +313,20 @@ export const QUESTS = {
     area: "The Stillwood · western banks, eastern woods and northern ridges",
   },
 };
+// The matched set they're wearing two or three pieces of, and what it adds (HW-221).
+export function wornSet(p) {
+  const counts = {};
+  for (const id of Object.values(p.equipment ?? {})) {
+    const set = ITEMS[p.inventory.find((i) => i.id === id)?.template]?.set;
+    if (set) counts[set] = (counts[set] ?? 0) + 1;
+  }
+  const [id, pieces] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] ?? [null, 0];
+  return pieces > 1 ? { id, name: SETS[id].name, pieces, bonus: SET_BONUS[pieces] } : { id: null, pieces: 0, bonus: {} };
+}
+// Remembers that they've worn all three pieces of a set, for the achievement (HW-228).
+export function noteSet(p) {
+  if (wornSet(p).pieces === 3 && !p.tally?.matched) tally(p, "matched");
+}
 export function stats(p) {
   const result = {
     damage: 20 + ((p.level ?? 1) - 1) * 2,
@@ -309,6 +338,9 @@ export function stats(p) {
       item = ITEMS[instance?.template];
     if (item) for (const key of Object.keys(result)) result[key] += item[key] + temperBonus(item[key], instance.temper);
   }
+  // So does a matched set (HW-221).
+  const { bonus } = wornSet(p);
+  for (const key of Object.keys(bonus)) result[key] = Math.round(result[key] * (1 + bonus[key]));
   // Talents add a share on top of level and gear.
   const mods = talentMods(p.classId, p.talents);
   for (const key of Object.keys(result)) if (mods[key]) result[key] = Math.round(result[key] * (1 + mods[key]));
@@ -322,9 +354,12 @@ export function stats(p) {
 }
 // Tempered gear (HW-212): each step adds 4% to whatever a piece gives, and at least 1.
 export const temperBonus = (value, steps = 0) => (value > 0 && steps > 0 ? Math.max(steps, Math.round(value * 0.04 * steps)) : 0);
+// Something to wear, rather than a supply.
+export const isGear = (def) => ["weapon", "chest", "charm"].includes(def?.slot);
 export const itemName = (i) => `${ITEMS[i.template]?.name ?? "an item"}${i.temper ? ` +${i.temper}` : ""}`;
 export function describeItem(i) {
-  const def = ITEMS[i.template];
+  const base = ITEMS[i.template],
+    def = base?.set ? { ...base, setName: SETS[base.set].name } : base;
   if (!i.temper || !def) return { ...i, ...def };
   return { ...i, ...def, name: itemName(i), ...Object.fromEntries(["damage", "armor", "maxHp"].map((k) => [k, def[k] + temperBonus(def[k], i.temper)])) };
 }
