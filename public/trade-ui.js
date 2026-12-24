@@ -96,7 +96,7 @@ export function createTradeUi({ getState, act, onOpen, focusWorld }) {
       offered = new Set(t.mine.items.map((i) => i.id)),
       bag = el("div", "trade-bag");
     body.append(el("label", "gw-label", "Your bags · click to offer"));
-    for (const i of s.self.inventory.filter((i) => !worn.has(i.id) && !offered.has(i.id))) {
+    for (const i of s.self.inventory.filter((i) => !worn.has(i.id) && !offered.has(i.id) && !i.keep)) {
       const b = button(i.name, () => offer([...offered, i.id], t.mine.coins), `trade-bag-item rarity-${(i.rarity ?? "common").toLowerCase()}`);
       b.disabled = offered.size >= MAX_ITEMS;
       bag.append(b);

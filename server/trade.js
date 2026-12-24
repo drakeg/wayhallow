@@ -4,7 +4,7 @@
 // everything changes hands at once — or, if anything no longer fits, nothing does.
 // Live-session state: a trade in progress isn't saved.
 import { randomUUID } from "node:crypto";
-import { ITEMS } from "./content.js";
+import { ITEMS, itemName } from "./content.js";
 import { slotsUsed } from "./commerce.js";
 import { count as tally } from "./achievements.js";
 
@@ -142,7 +142,7 @@ export class Trades {
     this.sessions.delete(t.id);
     tally(a.q, "trades");
     tally(b.q, "trades");
-    const what = (side, items) => [...items.map((i) => ITEMS[i.template]?.name ?? "an item"), ...(side.coins ? [`${side.coins} gold`] : [])].join(", ") || "nothing";
+    const what = (side, items) => [...items.map(itemName), ...(side.coins ? [`${side.coins} gold`] : [])].join(", ") || "nothing";
     this.world.system(a.q, `Trade complete. You received ${what(b.s, moving[1])}.`, now);
     this.world.system(b.q, `Trade complete. You received ${what(a.s, moving[0])}.`, now);
     return { message: "Trade complete." };
@@ -167,7 +167,7 @@ export class Trades {
         name: q?.name,
         coins: s.coins,
         ok: s.ok,
-        items: s.items.map((id) => q?.inventory.find((i) => i.id === id)).filter(Boolean).map((i) => ({ id: i.id, template: i.template, name: ITEMS[i.template]?.name, rarity: ITEMS[i.template]?.rarity, count: i.count })),
+        items: s.items.map((id) => q?.inventory.find((i) => i.id === id)).filter(Boolean).map((i) => ({ id: i.id, template: i.template, name: itemName(i), rarity: ITEMS[i.template]?.rarity, count: i.count })),
       };
     };
     return { invite, mine: show(t.sides.find((s) => s.id === p.id)), theirs: show(t.sides.find((s) => s.id !== p.id)) };

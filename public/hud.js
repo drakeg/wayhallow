@@ -432,6 +432,13 @@ export function createHud({
         label("★", x, y + 5, `bold ${zoneMap ? 18 : 12}px Georgia`, "#e8ecf4");
         if (zoneMap) label(`${n.name} · ${n.level}`, x, y + 20, "12px Georgia", "#e8ecf4");
       }
+      // The ✕ of a treasure map you're following (HW-210).
+      const hoard = s.self.treasure;
+      if (hoard && inView(hoard.x, hoard.z)) {
+        const [x, y] = pt(hoard.x, hoard.z);
+        label("✕", x, y + 8, `bold ${zoneMap ? 26 : 20}px Georgia`, "#ff5a48", "#2a0d08", 4);
+        if (zoneMap) label("Buried treasure", x, y + 24, "bold 12px Georgia", "#ffd2c8");
+      }
       // Dungeon entrances.
       for (const d of DUNGEON_LIST) {
         if (!inView(d.door.x, d.door.z)) continue;
@@ -464,7 +471,7 @@ export function createHud({
           const big = ZONES[id].ring,
             [lo, hi] = ZONES[id].levels;
           label(ZONES[id].name.toUpperCase(), lx, ly + (big ? 0 : 14), big ? "italic bold 18px Georgia" : "italic bold 11px Georgia", "#f4ead0", "#1d1810cc", big ? 5 : 3);
-          label(`Levels ${lo}–${hi}`, lx, ly + (big ? 16 : 25), big ? "12px Georgia" : "10px Georgia", "#f4ead0", "#1d1810cc", 3);
+          label(`Levels ${lo}–${hi}${s.stirring?.includes(id) ? " · stirring" : ""}`, lx, ly + (big ? 16 : 25), big ? "12px Georgia" : "10px Georgia", s.stirring?.includes(id) ? "#ffcf6a" : "#f4ead0", "#1d1810cc", 3);
         }
       else {
         // The zone's name on a parchment plate along the bottom edge.
@@ -472,7 +479,7 @@ export function createHud({
         c.fillStyle = "#1d1810b8";
         c.fillRect(size / 2 - 190, size - 66, 380, 50);
         label(ZONES[view].name, size / 2, size - 42, "italic bold 22px Georgia", "#f4ead0", "#1d1810", 4);
-        label(`Levels ${lo}–${hi}`, size / 2, size - 24, "13px Georgia", "#e8d8a8", "#1d1810", 3);
+        label(`Levels ${lo}–${hi}${s.stirring?.includes(view) ? " · stirring today: +50% experience and gold" : ""}`, size / 2, size - 24, "13px Georgia", "#e8d8a8", "#1d1810", 3);
       }
       if (zoneMap && inView(0, 34)) label("Wayfarer’s Camp", ...pt(0, 34), "13px Georgia", "#fff4cc");
       c.textAlign = "start";
@@ -530,6 +537,7 @@ export function createHud({
     for (const m of s.self.party?.members ?? []) if (m.id !== s.self.id && !m.instance) marker(m, "#6fa0ff", mini ? 3 : 5);
     for (const p of s.players) if (p.id !== s.self.id) marker(p, p.faction === s.self.faction ? "#93c9dc" : "#ce705e", mini ? 2.5 : 3.5);
     for (const l of s.loot) marker(l, "#ffe284", mini ? 3 : 4);
+    if (mini && s.self.treasure && inView(s.self.treasure.x, s.self.treasure.z)) marker(s.self.treasure, "#ff5a48", 4.5);
     // A named creature close enough to see (HW-190).
     if (!s.self.instance) for (const e of s.enemies) if (e.named && e.hp > 0) marker(e, "#e8ecf4", mini ? 4 : 6);
     // The roaming world boss shows on every big map while it's awake.

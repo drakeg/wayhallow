@@ -16,22 +16,23 @@ function seeded(seed) {
     return s / 4294967296;
   };
 }
-function lair(def, seed) {
+// A spot of open ground in a zone, away from its town, roads and water. The same seed gives the same spot.
+export function zoneSpot(zone, seed) {
   const r = seeded(seed),
-    ring = ZONES[def.zone].ring,
-    [near, far] = def.zone === "stillwood" ? [120, 120] : ring ? [1150, 1150] : [350, 420],
-    clear = (x, z) => zoneAt(x, z) === def.zone && dryLand(x, z) && !nearTown(x, z);
+    ring = ZONES[zone].ring,
+    [near, far] = zone === "stillwood" ? [120, 120] : ring ? [1150, 1150] : [350, 420],
+    clear = (x, z) => zoneAt(x, z) === zone && dryLand(x, z) && !nearTown(x, z);
   for (let i = 0; i < 20000; i++) {
     const a = r() * Math.PI * 2,
       d = near + r() * far,
       x = Math.round(Math.cos(a) * d),
       z = Math.round(Math.sin(a) * d);
     // Room to roam: the ground around the lair belongs to the same zone.
-    if (clear(x, z) && [[25, 0], [-25, 0], [0, 25], [0, -25]].every(([dx, dz]) => zoneAt(x + dx, z + dz) === def.zone)) return { x, z };
+    if (clear(x, z) && [[25, 0], [-25, 0], [0, 25], [0, -25]].every(([dx, dz]) => zoneAt(x + dx, z + dz) === zone)) return { x, z };
   }
-  throw Error(`No lair for ${def.name}.`);
+  throw Error(`No open ground in ${zone}.`);
 }
-export const LAIRS = Object.fromEntries(NAMED.map((n, i) => [n.id, lair(n, 2700 + i * 97)]));
+export const LAIRS = Object.fromEntries(NAMED.map((n, i) => [n.id, zoneSpot(n.zone, 2700 + i * 97)]));
 
 export function createNamed(saved = []) {
   return NAMED.map((n) => {

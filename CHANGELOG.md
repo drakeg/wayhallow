@@ -1,3 +1,17 @@
+## 0.39.0 — Under the ✕ (Sprint 29)
+
+- **Treasure maps** (HW-210): creatures out in the open sometimes carry a weathered map, named creatures more often, and one may be folded in a purse you fish up. Read it from your bags and a ✕ appears on your map, in a zone that suits your level. Go there and press **F** to dig up a chest of gold and Rare gear. `/treasure` says how far it is, and `/treasure drop` gives up on it.
+- **The vault** (HW-211): every merchant now has a **Vault** tab. It holds forty slots of gear and supplies, plus up to 500 of each herb, ore and fish, and it's the same vault wherever you open it.
+- **Tempering** (HW-212): blacksmiths can work a piece of gear up to **+3** from their bags. Each step adds 4% to what it gives, for ore of its level and gold. Tempered gear can be traded and mailed like any other.
+- **Alchemy to the cap** (HW-213): Gravelace and Shardbloom now brew into two stronger draughts. Five **philtres**, from level 6 to 32, add health, damage or armor for 30 minutes, one at a time, alongside a meal.
+- **Forged charms** (HW-214): every ore now makes a charm as well as a blade and a chest piece.
+- **The stirring lands** (HW-215): each day two zones stir, one near and one far. Creatures there give 50% more experience and gold. You're told which when you arrive, the map marks them, and `/stirring` says it again.
+- **Work at Wayfarer’s Camp** (HW-216): Bettany Moss has a daily for eight herbs (level 4), Dunstan Pike one for six ore (level 7), and Notice-keeper Avis Rudd a weekly for bringing down three named creatures (level 8). All three are in the free edition.
+- **Buy supplies** five or twenty at a time (HW-217).
+- **Three new achievements** (HW-218): *Under the ✕*, *Spade and Lantern* (title “the Treasure-Hunter”) and *Fine Edge*.
+- **Fixes** (HW-219): buying something back needs a free bag slot, instead of stretching a full bag. Forged gear comes only from the forge, and no longer drops from creatures. The shop says what bread and water restore. Picking a herb or ore names the right one. A chest with only coins says so properly. Gear you've marked to keep is no longer offered for mail or trades.
+- Two hundred and forty-five checks, including new tests for every item above.
+
 ## 0.38.0 — By the water (Sprint 28)
 
 - **Fishing** (HW-200): Angler Josse Tarrow at Wayfarer’s Camp teaches it for free. Stand beside a pond, lake or mere and press **F** (or type `/fish`). Nine kinds of fish live in nine waters, from Stillwater perch to Greywater ghostfish, and the farther waters ask for more skill. Now and then a purse comes up instead. Josse also has a daily quest, **the Day’s Catch**, from level 3 and in the free edition.

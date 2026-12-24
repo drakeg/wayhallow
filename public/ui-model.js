@@ -1,5 +1,5 @@
 import { WORLD_HALF, WORLD_SIZE, WORLD_LIMIT, ZONES, zoneAt } from "./world-config.js";
-import { REAGENTS, REAGENT_IDS, isFish } from "./reagents.js";
+import { REAGENTS, REAGENT_IDS, isFish, isOre } from "./reagents.js";
 import { WATERS } from "./fishing.js";
 // The square each zone's map shows, and the middle of its land for its name on the world map.
 let bounds = null;
@@ -66,7 +66,7 @@ export function filterQuests(
 }
 // Which creatures count for a quest (HW-198).
 export const questCounts = (def, e) =>
-  !!((def.kill && (def.kill.zone ? e.zoneId === def.kill.zone : e.kind === def.kill.kind)) || def.collect?.kinds.includes(e.kind));
+  !!((def.named && e.named) || (def.kill && (def.kill.zone ? e.zoneId === def.kill.zone : e.kind === def.kill.kind)) || def.collect?.kinds.includes(e.kind));
 // Where a quest's next step is, for the map and the quest log: a place or creature, or null when
 // nothing for it is close enough to see (HW-198).
 export function questPoint(s, def, progress) {
@@ -78,10 +78,13 @@ export function questPoint(s, def, progress) {
   if (def.id === "starleaf") return nearest(s.resources.filter((r) => r.available && (r.kind ?? "starleaf") === "starleaf"));
   // Any water your Fishing skill can manage, or the easiest if none (HW-200).
   if (def.fish) return s.self.instance ? null : nearest(WATERS.filter((w) => w.skill <= Math.max(1, s.self.professions?.fishing ?? 0)));
+  // Any herb or ore ready nearby (HW-216).
+  if (def.gather) return nearest(s.resources.filter((r) => r.available && isOre(r.kind) === (def.gather === "ore")));
   if (def.worldBoss) return s.worldBoss ?? null;
   if (def.boss && s.self.instance) return s.enemies.find((e) => e.boss && e.hp > 0) ?? null;
   if (def.boss) return s.portals.find((p) => p.type === "enter" && p.id === `${def.boss}-door`) ?? null;
   const alive = s.enemies.filter((e) => e.hp > 0);
+  if (def.named) return nearest(alive.filter((e) => e.named)) ?? nearest(s.self.lairs ?? []);
   if (def.kill || def.collect) return nearest(alive.filter((e) => questCounts(def, e)));
   return nearest(alive);
 }
@@ -151,6 +154,9 @@ export const ITEM_ICONS = {
   "spring-water": svg(`<path d='M20 16h24l-3 8c6 4 9 10 9 17 0 10-8 17-18 17s-18-7-18-17c0-7 3-13 9-17z' fill='#7b5432' stroke='#3a2614' stroke-width='2'/><path d='M18 40c4-3 24-3 28 0 0 8-6 13-14 13s-14-5-14-13z' fill='#3f8fd8'/><rect x='24' y='10' width='16' height='7' rx='2' fill='#c9b48a'/>`),
 };
 // Fish in the pouch, each in its own colour, and the meals made from them (HW-200, HW-201).
+const PHILTRE_COLORS = { "philtre-first-light": ["#b8860b", "#fff0a0"], "philtre-crag": ["#5a6652", "#d6dcb6"], "philtre-cinders": ["#b03000", "#ffb050"], "philtre-moor": ["#1f6a52", "#b8ffe0"], "philtre-facets": ["#a02a5a", "#ffc0d8"], "gravelace-draught": ["#3e6a58", "#e2f4ea"], "shardbloom-draught": ["#8a2040", "#ff9ab8"] };
+for (const [id, [liquid, glow]] of Object.entries(PHILTRE_COLORS)) ITEM_ICONS[id] = flask(liquid, glow);
+ITEM_ICONS["treasure-map"] = svg(`<path d='M10 14l14-4 16 5 14-4v40l-14 4-16-5-14 4z' fill='#d9bd84' stroke='#6b4a22' stroke-width='2'/><path d='M24 10v40M40 15v40' stroke='#a98a55' stroke-width='1.5'/><path d='M15 44c6-10 10 2 16-8s4-6 9-9' stroke='#6b4a22' stroke-width='2.5' stroke-dasharray='4 3' fill='none'/><path d='M41 21l9 9M50 21l-9 9' stroke='#b3261e' stroke-width='4' stroke-linecap='round'/>`);
 const fishIcon = (color) =>
   svg(`<path d='M8 32c8-14 26-16 38-3l10-9c-3 8-3 16 0 24l-10-9c-12 13-30 11-38-3z' fill='${color}' stroke='#0d0a07' stroke-width='2'/><path d='M22 22c5 6 5 14 0 20M30 27c4 3 8 3 11 1M30 37c4-3 8-3 11-1' stroke='#0008' stroke-width='2' fill='none'/><circle cx='16' cy='29' r='2.4' fill='#0d0a07'/>`);
 const mealIcon = (color) =>

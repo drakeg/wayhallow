@@ -1,5 +1,6 @@
 import { count as tally } from "./achievements.js";
-import { ITEMS, stats } from "./content.js";
+import { ITEMS, itemName, stats } from "./content.js";
+import { PHILTRE_PRICES, PHILTRE_RECIPES, PHILTRE_TIME, bonusText } from "./philtres.js";
 import { randomUUID } from "node:crypto";
 import { GEAR_PRICES, SMITH_RECIPES } from "./content-world.js";
 import { COOK_RECIPES, MEAL_PRICES, WELL_FED } from "./cooking.js";
@@ -26,7 +27,11 @@ export const PRICES = {
   "gloamcap-brew": [null, 18],
   "sunpetal-cordial": [null, 20],
   "starlight-elixir": [null, 24],
+  "gravelace-draught": [null, 45],
+  "shardbloom-draught": [null, 50],
+  "treasure-map": [null, 20],
   ...MEAL_PRICES,
+  ...PHILTRE_PRICES,
 };
 export const RECIPES = {
   "healing-draught": { name: "Starleaf healing draught", herbs: { starleaf: 2 }, skill: 1, heal: 60 },
@@ -39,6 +44,9 @@ export const RECIPES = {
   "gloamcap-brew": { name: "Gloamcap brew", herbs: { gloamcap: 3 }, skill: 60, heal: 370 },
   "sunpetal-cordial": { name: "Sunpetal cordial", herbs: { sunpetal: 2, gloamcap: 1 }, skill: 70, heal: 420 },
   "starlight-elixir": { name: "Starlight elixir", herbs: { starlily: 2, sunpetal: 1 }, skill: 80, heal: 480 },
+  "gravelace-draught": { name: "Gravelace draught", herbs: { gravelace: 3, starlily: 1 }, skill: 86, heal: 540 },
+  "shardbloom-draught": { name: "Shardbloom draught", herbs: { shardbloom: 2, gravelace: 2 }, skill: 92, heal: 600 },
+  ...PHILTRE_RECIPES,
 };
 // Who teaches each profession, all of them at camp.
 const MIRA = { trainer: true, who: "Mira teaches Herbalism and Alchemy." },
@@ -53,7 +61,7 @@ const BUYBACK = 10;
 export const spareGear = (p) =>
   p.inventory.filter((i) => {
     const def = ITEMS[i.template];
-    return def?.rarity === "Uncommon" && def.slot !== "consumable" && !i.keep && Object.hasOwn(PRICES, i.template) && !Object.values(p.equipment).includes(i.id);
+    return def?.rarity === "Uncommon" && def.slot !== "consumable" && !i.keep && !i.temper && Object.hasOwn(PRICES, i.template) && !Object.values(p.equipment).includes(i.id);
   });
 // Herbs free to sell or brew: four Starleaf stay reserved while the gathering quest is active.
 export function surplus(p, kind = "starleaf") {
@@ -111,8 +119,6 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
     );
     requireThat(p.talkedNpc === npc.id, "Talk to the merchant first.");
   }
-  const room = (template) =>
-    requireThat(slotsUsed(p, template) <= 60, "Your bag is full.");
   if (a.type === "buy") {
     if (a.template === "starleaf") {
       const quantity = a.quantity ?? 1;
@@ -134,12 +140,16 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
       "That item is not for sale.",
     );
     requireThat(PRICES[a.template][0] !== null, "That item is not for sale.");
-    room(a.template);
-    const price = PRICES[a.template][0];
+    // Supplies come by the armful, up to a full stack (HW-217); gear one piece at a time.
+    const quantity = a.quantity ?? 1,
+      most = ITEMS[a.template].slot === "consumable" ? 20 : 1;
+    requireThat(Number.isInteger(quantity) && quantity >= 1 && quantity <= most, most > 1 ? "Buy 1 to 20 at a time." : "Buy gear one piece at a time.");
+    requireThat(slotsUsed(p, a.template, quantity) <= 60, "Your bag is full.");
+    const price = PRICES[a.template][0] * quantity;
     requireThat(p.coins >= price, "Not enough gold.");
     p.coins -= price;
-    p.inventory.push({ id: randomUUID(), template: a.template });
-    return { message: `Bought ${ITEMS[a.template].name} for ${price} gold.` };
+    for (let i = 0; i < quantity; i++) p.inventory.push({ id: randomUUID(), template: a.template });
+    return { message: `Bought ${ITEMS[a.template].name}${quantity > 1 ? ` ×${quantity}` : ""} for ${price} gold.` };
   }
   // Sell every spare piece of Uncommon gear at once (HW-195). All of it can be bought back.
   if (a.type === "sell" && a.spare) {
@@ -186,17 +196,19 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
     p.coins += price;
     p.buyback.unshift({ ...item, price });
     p.buyback = p.buyback.slice(0, BUYBACK);
-    return { message: `Sold ${ITEMS[item.template].name} for ${price} gold.` };
+    return { message: `Sold ${itemName(item)} for ${price} gold.` };
   }
   if (a.type === "buyback") {
     const item = p.buyback.find((i) => i.id === a.item);
     requireThat(item, "That item is no longer in buyback.");
-    room();
+    // Counting the item itself: a full bag used to stretch to 61 slots (HW-219).
+    requireThat(slotsUsed(p, item.template) <= 60, "Your bag is full.");
     requireThat(p.coins >= item.price, "Not enough gold.");
     p.coins -= item.price;
-    p.inventory.push({ id: item.id, template: item.template });
+    const { price, ...back } = item;
+    p.inventory.push(back);
     p.buyback = p.buyback.filter((i) => i.id !== item.id);
-    return { message: `Bought back ${ITEMS[item.template].name}.` };
+    return { message: `Bought back ${itemName(item)}.` };
   }
   if (a.type === "learn") {
     const teacher = Object.hasOwn(TEACHERS, a.profession ?? "") ? TEACHERS[a.profession] : null;
@@ -231,6 +243,15 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
     p.input = { x: 0, z: 0 };
     p.casting = null;
     return { message: def.food ? `You sit down to eat ${def.name}.` : `You sit down to drink ${def.name}.` };
+  }
+  // Philtres work for half an hour; a new one replaces the last (HW-213).
+  if (def?.philtre) {
+    requireThat(!((p.combatUntil ?? 0) > now), "You can’t drink a philtre while in combat.");
+    requireThat(p.level >= def.level, `Requires level ${def.level}.`);
+    p.inventory = p.inventory.filter((i) => i.id !== item.id);
+    p.philtre = { template: item.template, until: now + PHILTRE_TIME };
+    p.hp = Math.min(p.hp, stats(p).maxHp);
+    return { message: `You drink the ${def.name}: ${bonusText(def.philtre)} for ${PHILTRE_TIME / 60000} minutes.` };
   }
   const heal = RECIPES[item?.template]?.heal;
   requireThat(heal, "Choose a healing draught from your bags.");

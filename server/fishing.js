@@ -4,6 +4,7 @@ import { REAGENTS, POUCH_LIMIT } from "../public/reagents.js";
 import { waterAt } from "../public/fishing.js";
 import { QUESTS } from "./content.js";
 import { count as tally } from "./achievements.js";
+import { fishUpMap } from "./treasure.js";
 
 export const FISHING = { castMin: 5000, castMax: 9000, escape: 0.15, treasure: 0.03 };
 
@@ -54,6 +55,7 @@ export function bite(world, p, now) {
     const gold = 10 + skill;
     p.coins += gold;
     world.system(p, `Tangled in your line is a waterlogged purse: ${gold} gold!`, now);
+    fishUpMap(world, p, now);
   }
   for (const [id, def] of Object.entries(QUESTS)) {
     const q = p.quests[id];

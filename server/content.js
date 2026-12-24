@@ -61,6 +61,8 @@ export const ITEMS = {
     heal: 110,
   },
   // Alchemy from the herbs of the wider world.
+  "gravelace-draught": { name: "Gravelace draught", slot: "consumable", rarity: "Epic", damage: 0, armor: 0, maxHp: 0, heal: 540 },
+  "shardbloom-draught": { name: "Shardbloom draught", slot: "consumable", rarity: "Epic", damage: 0, armor: 0, maxHp: 0, heal: 600 },
   "amber-tonic": { name: "Amberroot tonic", slot: "consumable", rarity: "Uncommon", damage: 0, armor: 0, maxHp: 0, heal: 150 },
   "mire-salve": { name: "Bog myrtle salve", slot: "consumable", rarity: "Uncommon", damage: 0, armor: 0, maxHp: 0, heal: 190 },
   "frostbloom-elixir": { name: "Frostbloom elixir", slot: "consumable", rarity: "Uncommon", damage: 0, armor: 0, maxHp: 0, heal: 230 },
@@ -126,7 +128,10 @@ for (const k of DUNGEON_LOOT["hollow-crypt"]) ITEMS[k].dungeon ??= "hollow-crypt
 import { GEAR, LATE_ABILITIES, ABILITY_RANKS, WORLD_FOLK, WORLD_QUESTS, TRAVEL_FOLK, DUNGEON_LOOT } from "./content-world.js";
 import { ranked } from "../public/ui-model.js";
 import { MEAL_ITEMS } from "./cooking.js";
-Object.assign(ITEMS, MEAL_ITEMS);
+import { PHILTRE_ITEMS } from "./philtres.js";
+Object.assign(ITEMS, MEAL_ITEMS, PHILTRE_ITEMS, {
+  "treasure-map": { name: "Weathered treasure map", slot: "consumable", rarity: "Rare", damage: 0, armor: 0, maxHp: 0, map: true },
+});
 const town = (id) => TOWNS.find((t) => t.id === id);
 // Each town has a quest giver near its square and a provisioner beside the road.
 const TOWN_FOLK = [
@@ -216,6 +221,37 @@ export const NPCS = [
     z: 12,
     text: "Ore runs in every land past the Stillwood: copper in the Downs and the Marsh, iron in the cold and the crags, and stranger metals out in the Outer Ring. Learn to mine and to smith from me, and the anvil will make you gear worth wearing.",
   },
+  // Sprint 29: regular work at camp (HW-216).
+  {
+    id: "satchel",
+    name: "Bettany Moss",
+    role: "Satchel-bearer",
+    x: 8.5,
+    z: 13.2,
+    quest: "fill-the-satchel",
+    look: "npc-town-f",
+    text: "Mira brews, I carry. Every town wants its draughts, and there’s never enough in the satchel. Pick me eight herbs a day, from anywhere you like. Keep the herbs: Mira only needs to know where they’re growing.",
+  },
+  {
+    id: "tallier",
+    name: "Dunstan Pike",
+    role: "Ore-tallier",
+    x: 14.8,
+    z: 14,
+    quest: "tally-the-ore",
+    look: "npc-town",
+    text: "Bran forges faster than anyone digs. Work six lots of ore out of the rock each day and give me the count. The ore’s yours; I just need to know the veins aren’t running dry.",
+  },
+  {
+    id: "noticekeeper",
+    name: "Notice-keeper Avis Rudd",
+    role: "Keeper of the names",
+    x: -3,
+    z: 22.6,
+    quest: "three-names",
+    look: "npc-town-f",
+    text: "Every zone has a creature folk have given a name, and that’s never a good sign. Strike three off my list each week, the same one twice if you must. They always come back.",
+  },
   {
     id: "angler",
     merchant: true,
@@ -271,7 +307,7 @@ export function stats(p) {
   for (const id of Object.values(p.equipment ?? {})) {
     const instance = p.inventory.find((i) => i.id === id),
       item = ITEMS[instance?.template];
-    if (item) for (const key of Object.keys(result)) result[key] += item[key];
+    if (item) for (const key of Object.keys(result)) result[key] += item[key] + temperBonus(item[key], instance.temper);
   }
   // Talents add a share on top of level and gear.
   const mods = talentMods(p.classId, p.talents);
@@ -279,9 +315,19 @@ export function stats(p) {
   // A good meal adds a little more on top (HW-201). The world clears it when it wears off.
   const meal = ITEMS[p.wellFed?.template]?.meal;
   if (meal) for (const key of Object.keys(meal)) result[key] += meal[key];
+  // And so does a philtre (HW-213).
+  const philtre = ITEMS[p.philtre?.template]?.philtre;
+  if (philtre) for (const key of Object.keys(philtre)) result[key] += philtre[key];
   return result;
 }
-export const describeItem = (i) => ({ ...i, ...ITEMS[i.template] });
+// Tempered gear (HW-212): each step adds 4% to whatever a piece gives, and at least 1.
+export const temperBonus = (value, steps = 0) => (value > 0 && steps > 0 ? Math.max(steps, Math.round(value * 0.04 * steps)) : 0);
+export const itemName = (i) => `${ITEMS[i.template]?.name ?? "an item"}${i.temper ? ` +${i.temper}` : ""}`;
+export function describeItem(i) {
+  const def = ITEMS[i.template];
+  if (!i.temper || !def) return { ...i, ...def };
+  return { ...i, ...def, name: itemName(i), ...Object.fromEntries(["damage", "armor", "maxHp"].map((k) => [k, def[k] + temperBonus(def[k], i.temper)])) };
+}
 export function initAdventure(p) {
   p.classId ??= "warrior";
   p.gender ??= "male";

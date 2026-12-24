@@ -6,6 +6,7 @@ import { createAudio, loadVolumes } from "./audio.js";
 import { ranked, RANK_NAMES } from "./ui-model.js";
 import { REAGENTS, REAGENT_IDS, isFish, isOre } from "./reagents.js";
 import { WATERS, waterAt } from "./fishing.js";
+import { canDig } from "./treasure.js";
 import { withTalents } from "./talents.js";
 import { characterUi } from "./character-ui.js";
 import { accountUi } from "./accounts-ui.js";
@@ -189,7 +190,7 @@ function switchZone(instance) {
   sun.intensity = look.sun[1];
   zoom = Math.min(zoom, inside ? 9 : 30);
   // Models from the other zone are stale: drop and rebuild them.
-  for (const models of [playerModels, enemyModels, lootModels, portalModels])
+  for (const models of [playerModels, enemyModels, lootModels, portalModels, digModels])
     for (const [id, g] of models) {
       scene.remove(g);
       models.delete(id);
@@ -239,7 +240,8 @@ const portalModels = new Map(),
   enemyModels = new Map(),
   npcModels = new Map(),
   resourceModels = new Map(),
-  lootModels = new Map();
+  lootModels = new Map(),
+  digModels = new Map();
 function avatar(p, modelKey = heroLook(p.classId, p.gender)) {
   const rig = createRig(modelKey);
   let g;
@@ -562,6 +564,27 @@ function lootModel(l) {
   scene.add(g);
   return g;
 }
+// The spot a treasure map leads to (HW-210): a mound of loose earth with a red ✕ over it.
+function digModel() {
+  const g = new THREE.Group(),
+    earth = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 8), new THREE.MeshStandardMaterial({ color: "#6b4a2c", roughness: 1 })),
+    red = new THREE.MeshStandardMaterial({ color: "#c8372a", roughness: 0.8 }),
+    tag = label("Dig here · F", "#ffd2c8");
+  earth.scale.y = 0.22;
+  earth.receiveShadow = true;
+  g.add(earth);
+  for (const turn of [-1, 1]) {
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 0.26), red);
+    plank.position.y = 0.3;
+    plank.rotation.y = (turn * Math.PI) / 4;
+    g.add(plank);
+  }
+  tag.position.y = 1.9;
+  tag.scale.set(2.6, 0.5, 1);
+  g.add(tag);
+  scene.add(g);
+  return g;
+}
 function portalModel(pt) {
   const g = new THREE.Group();
   if (pt.type === "enter") {
@@ -636,6 +659,8 @@ function questHint(id, def) {
   if (def.deliver) return { label: "Where do I take it?", text: def.objective };
   if (def.boss) return { label: "Where is it?", text: `${def.objective}. ${def.area}.` };
   if (def.fish) return { label: "Where can I fish?", text: "Stand beside a pond, lake or mere and press F. Stillwater Pond is just north-west of camp. Angler Josse teaches Fishing." };
+  if (def.gather) return { label: def.gather === "ore" ? "Where is there ore?" : "Where are there herbs?", text: `${def.area}.` };
+  if (def.named) return { label: "Where are they?", text: "One in every zone. Type /named for the list; lairs you’ve cleared before are marked on your map." };
   if (def.worldBoss) return { label: "Where is it?", text: `${def.objective}. ${def.area}.` };
   return { label: "Find the nearest target", target: true };
 }
@@ -821,6 +846,8 @@ function updateBag() {
       p.equipment,
       p.stats,
       p.materials,
+      p.treasure,
+      p.professions.blacksmithing,
       Math.ceil(p.hp),
       p.potionReadyAt,
       Math.floor(state.serverTime / 1000),
@@ -957,9 +984,9 @@ function showItem(item) {
       wait = potion ? Math.max(0, Math.ceil((p.potionReadyAt - state.serverTime) / 1000)) : 0;
     const use = element(
       "button",
-      wait ? `Potion ready in ${wait}s` : item.food ? "Eat" : item.drink ? "Drink" : "Use draught",
+      wait ? `Potion ready in ${wait}s` : item.food ? "Eat" : item.drink || item.philtre ? "Drink" : item.map ? "Read the map" : "Use draught",
     );
-    use.disabled = wait > 0 || (potion && p.hp >= p.stats.maxHp) || (!!item.meal && p.level < item.level);
+    use.disabled = wait > 0 || (potion && p.hp >= p.stats.maxHp) || (!!(item.meal || item.philtre) && p.level < item.level) || (item.map && !!p.treasure);
     use.onclick = () => useItem(item);
     $("item-detail").replaceChildren(
       element("strong", `${item.name} ×${item.count ?? 1}`),
@@ -969,6 +996,10 @@ function showItem(item) {
           ? `Restores ${item.food} health over 18 seconds while sitting. Moving, attacking or being hit stops eating. Not usable in combat.${item.meal ? ` Sit for 8 seconds to be well fed: +${item.meal.maxHp} health and +${item.meal.damage} damage for 30 minutes. Requires level ${item.level}.` : ""}`
           : item.drink
             ? `Restores ${item.drink} mana or energy over 18 seconds while sitting. Moving, attacking or being hit stops drinking. Not usable in combat.`
+            : item.philtre
+            ? `${[["maxHp", "health"], ["damage", "damage"], ["armor", "armor"]].filter(([k]) => item.philtre[k]).map(([k, n]) => `+${item.philtre[k]} ${n}`).join(", ")} for 30 minutes. One philtre at a time, alongside a meal. Not usable in combat. Requires level ${item.level}.`
+            : item.map
+            ? p.treasure ? "You’re already following a map. Dig that one up first." : "Marks a buried chest on your map, in a zone that suits your level. Go there and press F to dig."
             : `Restores ${item.heal} health instantly. 20-second shared potion cooldown.`,
       ),
       element("small", "Tip: right-click it in your bags to use it."),
@@ -1009,6 +1040,13 @@ function showItem(item) {
   };
   if (equipped) send("Take off", { type: "unequip", slot: item.slot });
   else send("Equip", { type: "equip", item: item.id });
+  // Blacksmiths can work gear up to +3 (HW-212).
+  const t = item.temperCost;
+  if (t)
+    send(
+      `Temper to +${t.step} · ${t.count} ${REAGENTS[t.ore].name} (${p.materials[t.ore]}) + ${t.gold} gold${p.professions.blacksmithing < t.skill ? ` · needs Blacksmithing ${t.skill}` : ""}`,
+      { type: "temper", item: item.id },
+    );
   send(item.keep ? "★ Stop keeping" : "☆ Keep (can’t be sold)", { type: "keep", item: item.id, keep: !item.keep });
 }
 $("bag-search").oninput = () => {
@@ -1169,7 +1207,7 @@ function queueInteraction(command) {
   keys.clear();
   canvas.focus();
   if (command.type === "gather")
-    notice("Starleaf selected · moving within gathering reach…");
+    notice(`${REAGENTS[state?.resources.find((r) => r.id === command.target)?.kind ?? "starleaf"].name} selected · moving within gathering reach…`);
 }
 function interactNearest() {
   if (!state) return;
@@ -1190,6 +1228,8 @@ function interactNearest() {
   // Beside water with nobody and nothing in reach, F casts a line (HW-200).
   const { x, z, professions, instance } = state.self,
     close = options[0] && Math.hypot(options[0].x - x, options[0].z - z) <= 5;
+  // Standing on the ✕, F digs (HW-210).
+  if (canDig(state.self) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "dig" });
   if (!close && !instance && professions.fishing && waterAt(x, z)) return travelAction({ type: "fish" });
   if (options[0])
     queueInteraction({ type: options[0].type, target: options[0].id });
@@ -1372,6 +1412,10 @@ function animateEffects(t, dt) {
   }
 }
 
+const nearbyDig = () => {
+  const { treasure: t, instance, x, z } = state.self;
+  return t && !instance && Math.hypot(t.x - x, t.z - z) < 90 ? [{ id: `dig-${t.x}-${t.z}`, x: t.x, z: t.z }] : [];
+};
 function updateModels() {
   switchZone(state.self.instance ?? null);
   for (const [models, items, create] of [
@@ -1381,6 +1425,7 @@ function updateModels() {
     [resourceModels, state.resources.filter((r) => r.available), resourceModel],
     [lootModels, state.loot, lootModel],
     [portalModels, state.portals ?? [], portalModel],
+    [digModels, nearbyDig(), digModel],
     [telegraphModels, state.telegraphs ?? [], telegraphModel],
   ]) {
     const ids = new Set(items.map((e) => e.id));
@@ -1647,6 +1692,7 @@ const SLASH_HELP = [
   "/ginvite, /gkick, /gpromote, /gdemote, /gleader, /gquit, /gmotd, /groster · your guild",
   "/trade name · trade   /who · who’s online   /roll [max] · roll dice",
   "/ignore [name], /unignore name · hide someone’s chat   /afk, /dnd [message] · away or busy",
+  "/dig · dig at your map’s ✕   /treasure [drop] · where your map leads   /stirring · today’s richer zones",
   "/fish · cast a line beside water   /share quest name · offer a quest to your group",
   "/friend [name], /unfriend name · your friends list   /friends · who’s on it",
   "/me action · an emote for those nearby   /inspect name · someone’s level and gear",
@@ -1663,6 +1709,9 @@ async function slashCommand(text) {
   if (["ready", "readycheck", "rc"].includes(c)) return partyAction({ op: "ready" });
   if (["notready", "nr"].includes(c)) return partyAction({ op: "ready", answer: false });
   if (c === "fish") return travelAction({ type: "fish" });
+  if (c === "dig") return travelAction({ type: "dig" });
+  if (["treasure", "map"].includes(c)) return travelAction({ type: "treasure", drop: arg.toLowerCase() === "drop" });
+  if (["stirring", "stir"].includes(c)) return travelAction({ type: "stirring" });
   if (c === "share") {
     const want = arg.toLowerCase().replace(/’/g, "'"),
       q = want && Object.values(state.questDefinitions).find((d) => ["active", "ready"].includes(state.self.quests[d.id]?.status) && d.name.toLowerCase().replace(/’/g, "'").includes(want));

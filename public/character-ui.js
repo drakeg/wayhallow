@@ -26,6 +26,7 @@ export function characterUi({
         p.inventory,
         p.professions,
         p.wellFed && Math.ceil((p.wellFed.until - s.serverTime) / 60000),
+        p.philtre && Math.ceil((p.philtre.until - s.serverTime) / 60000),
         p.quests,
       ]);
     if (key === fingerprint) return;
@@ -60,6 +61,7 @@ export function characterUi({
       ["Fishing", `${p.professions.fishing ?? 0}/100`],
       ["Cooking", `${p.professions.cooking ?? 0}/100`],
       ...(p.wellFed ? [["Well fed", `${p.wellFed.name}: +${p.wellFed.maxHp} health, +${p.wellFed.damage} damage · ${Math.max(1, Math.ceil((p.wellFed.until - s.serverTime) / 60000))} min left`]] : []),
+      ...(p.philtre ? [["Philtre", `${p.philtre.name} · ${Math.max(1, Math.ceil((p.philtre.until - s.serverTime) / 60000))} min left`]] : []),
       ["Gold", String(p.coins)],
     ];
     const dl = el("dl", "");

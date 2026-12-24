@@ -3,7 +3,7 @@
 // the world, like everything else a character owns.
 import { count as tally } from "./achievements.js";
 import { randomUUID } from "node:crypto";
-import { ITEMS } from "./content.js";
+import { ITEMS, itemName } from "./content.js";
 import { slotsUsed } from "./commerce.js";
 
 export const MAIL = { postage: 1, mailboxRange: 8, maxLetters: 50, maxText: 500, maxSubject: 60, keepDays: 30 };
@@ -42,7 +42,7 @@ export class Mail {
         // Treasure won from dungeon and raid bosses stays with whoever won it.
         fail(ITEMS[item.template]?.dungeon, "Treasure from a dungeon or raid boss can’t be mailed.");
       }
-      const subject = clean(a.subject, MAIL.maxSubject) || (item ? ITEMS[item.template].name : coins ? `${coins} gold` : "A letter"),
+      const subject = clean(a.subject, MAIL.maxSubject) || (item ? itemName(item) : coins ? `${coins} gold` : "A letter"),
         body = clean(a.body, MAIL.maxText);
       fail(!coins && !item && !body, "Write something, or attach gold or an item.");
       p.coins -= coins + MAIL.postage;
@@ -65,7 +65,7 @@ export class Mail {
         p.inventory.push(letter.item);
       }
       p.coins += letter.coins;
-      const got = [letter.coins && `${letter.coins} gold`, letter.item && ITEMS[letter.item.template].name].filter(Boolean).join(" and ");
+      const got = [letter.coins && `${letter.coins} gold`, letter.item && itemName(letter.item)].filter(Boolean).join(" and ");
       letter.coins = 0;
       letter.item = null;
       letter.read = true;
@@ -86,7 +86,7 @@ export class Mail {
       unread: letters.filter((m) => !m.read).length,
       atMailbox: here,
       letters: here
-        ? [...letters].reverse().map((m) => ({ ...m, item: m.item ? { id: m.item.id, template: m.item.template, name: ITEMS[m.item.template]?.name, rarity: ITEMS[m.item.template]?.rarity } : null }))
+        ? [...letters].reverse().map((m) => ({ ...m, item: m.item ? { id: m.item.id, template: m.item.template, name: itemName(m.item), rarity: ITEMS[m.item.template]?.rarity } : null }))
         : [],
     };
   }
