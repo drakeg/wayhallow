@@ -138,7 +138,7 @@ export function createGuildUi({ getState, act, onOpen, focusWorld }) {
     const g = s.self.guildInfo,
       officer = g.rank <= 1,
       online = g.members.filter((m) => m.online).length;
-    win.append(header(`<${g.name}>`, `${g.members.length} members · ${online} online · You are ${g.rankName}`));
+    win.append(header(`<${g.name}>`, `${g.members.length} member${g.members.length === 1 ? "" : "s"} · ${online} online · You are ${g.rankName}`));
     const body = el("div", "gw-body");
     // Message of the day.
     const motd = el("div", "gw-motd");

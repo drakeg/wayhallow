@@ -63,8 +63,8 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **World boss:** **Gharrowmaw, the Wandering Colossus**, roams the Outer Ring. It is tuned for a level-35 group. Everyone online hears when it wakes, and everyone who helps bring it down earns an Epic.
 - **Professions:** at Wayfarer’s Camp, Herbalist Mira teaches **Herbalism** and **Alchemy**, Smith Bran Hollis teaches **Mining** and **Blacksmithing**, and Angler Josse Tarrow teaches **Fishing** and **Cooking**. Every zone has its own herb, and most have an ore (the Shardfields’ Rosecore makes the best forged gear, at Blacksmithing 95); turn on **Herbs & ore** on the map (**M**) to find them. Fish beside any pond, lake or mere (**F**). Brew potions, forge Rare gear and cook meals in Professions (**K**); a meal leaves you well fed, with extra health and damage for half an hour, and a philtre from Alchemy adds to that. Blacksmiths can also **temper** gear up to +3 from their bags, or **salvage** it for ore.
 - **Together:**
-  - **groups** of five (`/invite Name`, `/p` for party chat, `/ready` for a ready check, `/share` to offer a quest you’re on);
-  - **guilds** (charter from Registrar Corwin Hale; **J** for the roster, `/g` for guild chat);
+  - **groups** of five (`/invite Name`, `/p` for party chat, `/ready` for a ready check, `/share` to offer a quest you’re on, `/ping` to mark a spot on everyone’s map);
+  - **guilds** (charter from Registrar Corwin Hale; **J** for the roster and the week’s shared work, `/g` for guild chat);
   - **mail** at any provisioner's mailbox;
   - **face-to-face trading** (right-click a player, or `/trade Name`);
   - **chat** that only your own faction can read;
@@ -82,12 +82,16 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **The surveyor’s journal:** twenty-two lost pages, two in every zone, telling one story. `/journal` points the way.
 - **Bounties:** three a day from Orla Finch at Wayfarer’s Camp, matched to your level.
 - **Ashen war bands:** raiders who plant a banner in a zone until somebody breaks it.
-- **The deep descent:** at level 35, take any dungeon again at full strength for a tempered Epic (`/deep`).
+- **The deep descent:** at level 35, take any dungeon again at full strength for a tempered Epic (`/deep`). Each week brings a different omen.
+- **Strays:** somebody lost in every zone each day, to walk home on foot. `/strays` points the way.
+- **Gems:** knocked loose while mining, and set in your gear for damage, health or armor.
+- **After dark:** creatures out in the open are worth 25% more at night, and notice you sooner.
+- **Records:** the heaviest fish (`/records`) and your best dungeon times (`/times`).
 - **The zone ledger (Y):** what’s left to do in every zone, with gold for finishing one.
 - **The stirring lands:** two zones a day give 50% more experience and gold for kills. `/stirring` says which.
 - **Named creatures:** every zone has one, with its own lair and an Epic trophy. `/named` lists them and marks the ones you have brought down.
 - **Rested experience:** time in town or logged out builds up rest, and kills give double experience while it lasts.
-- **Achievements (Y):** 55 goals across the whole game. Twenty-two of them unlock a **title** for your nameplate.
+- **Achievements (Y):** 63 goals across the whole game. Twenty-five of them unlock a **title** for your nameplate.
 
 ## Controls
 
@@ -97,7 +101,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 | **Mouse** | Left-click to target, right-click to attack, talk, gather or loot; drag to look; wheel to zoom |
 | **1–0, −, =, G** | Action bar (**5** toggles auto-attack; **G** is the level-32 ability) |
 | **Tab** | Target the nearest enemy |
-| **F** | Talk, gather, loot, enter a dungeon, dig up treasure, touch a shrine, pick up a page, or fish beside water |
+| **F** | Talk, gather, loot, enter a dungeon, dig up treasure, touch a shrine, pick up a page, lead a stray home, or fish beside water |
 | **Space** | Jump |
 | **R** / Num Lock | Autorun |
 | **U** | Mount or dismount |

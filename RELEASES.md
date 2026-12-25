@@ -30,3 +30,5 @@ Ship a patch (0.N.1) with the fix. Never move or delete a published tag. Securit
 ## History
 
 Every release and its notes: [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/drakeg/wayhallow/releases).
+
+**The “latest” release** is always the highest version. When the catch-up job builds an older one afterwards, it’s published without taking that label (HW-249).
