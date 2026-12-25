@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 30](docs/agile/sprints/sprint-30.md)
+## Current sprint: [Sprint 31](docs/agile/sprints/sprint-31.md)
 
-Small company: HW-220 to HW-229
+The surveyor’s road: HW-230 to HW-239
 
 ## Priorities (updated 2026-12-10)
 
@@ -79,16 +79,26 @@ Small company: HW-220 to HW-229
 | HW-217 | Story | **Buy supplies** five or twenty at a time | Client | 1 | Done (Sprint 29) |
 | HW-218 | Story | **Achievements** for treasure and tempering | Achievements | 1 | Done (Sprint 29) |
 | HW-219 | Bug | Buying back overfilled a full bag; forged gear dropped from creatures; food and drink restored “undefined health” in the shop; every herb was announced as Starleaf when picked; coin-only chests read badly; marked gear was offered for mail and trades | Client | 2 | Done (Sprint 29) |
-| HW-220 | Story | **Companions:** one small creature for each zone, called with a whistle you find | World | 5 | In review (Sprint 30) |
-| HW-221 | Story | **Matched sets:** a bonus for wearing gear that belongs together | Gameplay | 3 | In review (Sprint 30) |
-| HW-222 | Story | **Wayside shrines:** one hidden in every zone, each with a daily blessing | World | 5 | In review (Sprint 30) |
-| HW-223 | Story | **Salvaging:** blacksmiths break gear down for ore | Professions | 3 | In review (Sprint 30) |
-| HW-224 | Story | **The peddler:** a different pack every day at camp | World | 3 | In review (Sprint 30) |
-| HW-225 | Story | **The bestiary:** know a creature well and you hit it harder | Gameplay | 5 | In review (Sprint 30) |
-| HW-226 | Story | **Outfits:** save what you’re wearing and change in one go | Client | 3 | In review (Sprint 30) |
-| HW-227 | Story | **The day’s first descent:** extra gold and experience for your first dungeon each day | Dungeons & Raids | 2 | In review (Sprint 30) |
-| HW-228 | Story | **Achievements:** for companions, sets, shrines and the bestiary | Achievements | 1 | In review (Sprint 30) |
-| HW-229 | Bug | Supplies were listed and sold one at a time; a full bag refused a chest’s gold; Starleaf could only be bought singly; digging at the cap didn’t say what the experience became | Client | 2 | In review (Sprint 30) |
+| HW-220 | Story | **Companions:** one small creature for each zone, called with a whistle you find | World | 5 | Done (Sprint 30) |
+| HW-221 | Story | **Matched sets:** a bonus for wearing gear that belongs together | Gameplay | 3 | Done (Sprint 30) |
+| HW-222 | Story | **Wayside shrines:** one hidden in every zone, each with a daily blessing | World | 5 | Done (Sprint 30) |
+| HW-223 | Story | **Salvaging:** blacksmiths break gear down for ore | Professions | 3 | Done (Sprint 30) |
+| HW-224 | Story | **The peddler:** a different pack every day at camp | World | 3 | Done (Sprint 30) |
+| HW-225 | Story | **The bestiary:** know a creature well and you hit it harder | Gameplay | 5 | Done (Sprint 30) |
+| HW-226 | Story | **Outfits:** save what you’re wearing and change in one go | Client | 3 | Done (Sprint 30) |
+| HW-227 | Story | **The day’s first descent:** extra gold and experience for your first dungeon each day | Dungeons & Raids | 2 | Done (Sprint 30) |
+| HW-228 | Story | **Achievements:** for companions, sets, shrines and the bestiary | Achievements | 1 | Done (Sprint 30) |
+| HW-229 | Bug | Supplies were listed and sold one at a time; a full bag refused a chest’s gold; Starleaf could only be bought singly; digging at the cap didn’t say what the experience became | Client | 2 | Done (Sprint 30) |
+| HW-230 | Story | **The surveyor’s journal:** two lost pages in every zone, telling one story | World | 5 | In review (Sprint 31) |
+| HW-231 | Story | **The bounty board:** three notices a day at camp, matched to your level | World | 3 | In review (Sprint 31) |
+| HW-232 | Story | **Swift riding:** a second riding lesson from level 25 | Gameplay | 2 | In review (Sprint 31) |
+| HW-233 | Story | **The deep descent:** any dungeon raised to level 35, with a tempered Epic at the end | Dungeons & Raids | 5 | In review (Sprint 31) |
+| HW-234 | Story | **Ashen war bands:** raiders who plant a banner in a zone until somebody breaks it | World | 5 | In review (Sprint 31) |
+| HW-235 | Story | **Gestures:** `/wave`, `/bow` and nine more, acted out | Social | 2 | In review (Sprint 31) |
+| HW-236 | Story | **The zone ledger:** what’s left to do in each zone, and gold for finishing | World | 3 | In review (Sprint 31) |
+| HW-237 | Story | **Store everything:** empty your pouch into the vault in one go | Client | 1 | In review (Sprint 31) |
+| HW-238 | Story | **Ten achievements** for the new work, four with titles | Achievements | 1 | In review (Sprint 31) |
+| HW-239 | Bug | Whispers couldn’t reach names with spaces; bosses who call three helpers got two; the Stillwood’s starter creatures never stirred; Elowen’s quest counted creatures from anywhere; you could eat in the saddle | Gameplay | 2 | In review (Sprint 31) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)

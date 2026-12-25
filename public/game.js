@@ -774,10 +774,10 @@ function updateQuests() {
   if (fingerprint === questFingerprint) return;
   questFingerprint = fingerprint;
   $("quest-list").replaceChildren();
-  // Today's bounties come first (HW-231).
-  for (const b of state.self.bounties ?? []) {
+  // Today's unpaid bounties come first (HW-231).
+  for (const b of (state.self.bounties ?? []).filter((b) => b.progress < b.required)) {
     const row = element("div", undefined, "quest-row");
-    row.append(element("h3", `Bounty: ${b.name}`), element("p", b.progress >= b.required ? "Paid" : `Defeat them: ${b.progress} / ${b.required}`), element("small", ZONES[b.zone].name));
+    row.append(element("h3", `Bounty: ${b.name}`), element("p", `Defeat them: ${b.progress} / ${b.required}`), element("small", ZONES[b.zone].name));
     $("quest-list").append(row);
   }
   for (const [id, q] of Object.entries(state.self.quests)) {

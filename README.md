@@ -27,7 +27,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 ## The game
 
 - **Accounts and characters:** make an account with a username and password, then up to twelve characters, each a **Warrior**, **Rogue**, **Warlock** or **Druid** of the **Dawnward** or the **Mossbound**. Each class has its own abilities, a spellbook (**P**), talents at levels 10, 20, 30 and 35, Rank II abilities from level 22, and a new ability at level 32.
-- **The world:** about 4 km across. The Stillwood (levels 1–6) is in the middle, with four zones around it, the Outer Ring (levels 20–30) beyond, and the Shardfields (levels 31–35) against the south wall. Every zone has a town with a provisioner, a quest giver and a graveyard. Get around on foot, by **riding** (from level 10), on **caravans** between towns, or with your **waystone** (**H**).
+- **The world:** about 4 km across. The Stillwood (levels 1–6) is in the middle, with four zones around it, the Outer Ring (levels 20–30) beyond, and the Shardfields (levels 31–35) against the south wall. Every zone has a town with a provisioner, a quest giver and a graveyard. Get around on foot, by **riding** (from level 10, and faster from level 25), on **caravans** between towns, or with your **waystone** (**H**).
 
   | Zone | Levels | Town |
   |---|---|---|
@@ -79,10 +79,15 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **The peddler:** Tibb Fennimore at Wayfarer’s Camp sells something different every day.
 - **Matched sets and outfits:** gear that belongs together gives a bonus, and you can save outfits to change in one go.
 - **The bestiary (Y):** the more of a creature you beat out in the open, the harder you hit it there.
+- **The surveyor’s journal:** twenty-two lost pages, two in every zone, telling one story. `/journal` points the way.
+- **Bounties:** three a day from Orla Finch at Wayfarer’s Camp, matched to your level.
+- **Ashen war bands:** raiders who plant a banner in a zone until somebody breaks it.
+- **The deep descent:** at level 35, take any dungeon again at full strength for a tempered Epic (`/deep`).
+- **The zone ledger (Y):** what’s left to do in every zone, with gold for finishing one.
 - **The stirring lands:** two zones a day give 50% more experience and gold for kills. `/stirring` says which.
 - **Named creatures:** every zone has one, with its own lair and an Epic trophy. `/named` lists them and marks the ones you have brought down.
 - **Rested experience:** time in town or logged out builds up rest, and kills give double experience while it lasts.
-- **Achievements (Y):** 45 goals across the whole game. Eighteen of them unlock a **title** for your nameplate.
+- **Achievements (Y):** 55 goals across the whole game. Twenty-two of them unlock a **title** for your nameplate.
 
 ## Controls
 
@@ -92,7 +97,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 | **Mouse** | Left-click to target, right-click to attack, talk, gather or loot; drag to look; wheel to zoom |
 | **1–0, −, =, G** | Action bar (**5** toggles auto-attack; **G** is the level-32 ability) |
 | **Tab** | Target the nearest enemy |
-| **F** | Talk, gather, loot, enter a dungeon, dig up treasure, touch a shrine, or fish beside water |
+| **F** | Talk, gather, loot, enter a dungeon, dig up treasure, touch a shrine, pick up a page, or fish beside water |
 | **Space** | Jump |
 | **R** / Num Lock | Autorun |
 | **U** | Mount or dismount |

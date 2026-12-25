@@ -1,3 +1,17 @@
+## 0.41.0 — The surveyor’s road (Sprint 31)
+
+- **The surveyor’s journal** (HW-230): Ysolde Wren set out to map the whole land and lost most of her book on the way. Two loose pages lie in every zone. Press **F** to pick one up, and read them under **Journal** in Achievements (**Y**). `/journal` says which way to look for those left in your zone.
+- **The bounty board** (HW-231): Bounty-clerk Orla Finch at Wayfarer’s Camp has three notices a day for creatures near your level. Each pays where you stand when it’s done, and clearing all three pays again. `/bounties` lists them.
+- **Swift riding** (HW-232): from level 25, any stablemaster teaches a second lesson for 600 gold. Mounts then run at twice your walking pace.
+- **The deep descent** (HW-233): at level 35, turn it on in the Dungeon Finder window (**O**) or with `/deep`, and any dungeon you walk into is raised to level 35, with a level-37 boss. Its Epic comes from the Heartglass Delve’s treasure, already tempered to +1. In a group, the leader chooses. Raids and groups made by the Finder are unchanged.
+- **Ashen war bands** (HW-234): every so often, raiders plant a banner in a zone that suits somebody online. It’s marked ⚑ on the map. Bring down all seven within twenty minutes, and everyone who fought shares the reward.
+- **Gestures** (HW-235): `/wave`, `/bow`, `/cheer`, `/thank`, `/laugh`, `/salute`, `/point`, `/shrug`, `/sigh`, `/kneel` and `/tumble`, on their own or with a name. Your character acts them out.
+- **The zone ledger** (HW-236): **Zones** in Achievements, or `/zones`, shows what’s left to do in each zone: its shrine, named creature, companion, pages and creatures. Finishing a zone pays gold.
+- **Store everything** (HW-237): one button in the vault puts away all your herbs, ore and fish.
+- **Ten new achievements** (HW-238), four with titles: “the Banner-Breaker”, “the Fathomless”, “the Surveyor” and “the Worldly”.
+- **Fixes** (HW-239): whispers reach adventurers with a space in their name. Bosses who call three helpers now get three, not two: Ossian, Corundra and Vulcaris. The creatures around camp count as the Stillwood’s when it stirs. Warden Elowen’s first quest counts woodland creatures only. Sitting down to eat gets you off your mount.
+- Two hundred and seventy-four checks, including new tests for every item above.
+
 ## 0.40.0 — Small company (Sprint 30)
 
 - **Companions** (HW-220): eleven small creatures, one for each zone, that follow you about. Their whistles turn up in buried chests, on named creatures and in the peddler’s pack. Call them from your character sheet (**C**) or with `/pet`. They don’t fight.
