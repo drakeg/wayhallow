@@ -439,6 +439,13 @@ export function createHud({
         label("✦", x, y + 5, `bold ${zoneMap ? 18 : 12}px Georgia`, n.ready ? "#9fe8ff" : "#8a969c");
         if (zoneMap) label(n.name, x, y + 20, "12px Georgia", n.ready ? "#d6f5ff" : "#aab4b8");
       }
+      // An Ashen war band's banner (HW-234).
+      const band = s.warband;
+      if (band && inView(band.x, band.z)) {
+        const [x, y] = pt(band.x, band.z);
+        label("⚑", x, y + 7, `bold ${zoneMap ? 24 : 18}px Georgia`, "#ff8a5a", "#2a0d08", 4);
+        if (zoneMap) label(`Ashen war band · ${band.left} of ${band.of} left`, x, y + 24, "bold 12px Georgia", "#ffd9c4");
+      }
       // The ✕ of a treasure map you're following (HW-210).
       const hoard = s.self.treasure;
       if (hoard && inView(hoard.x, hoard.z)) {
@@ -546,6 +553,8 @@ export function createHud({
     for (const l of s.loot) marker(l, "#ffe284", mini ? 3 : 4);
     if (mini && s.self.treasure && inView(s.self.treasure.x, s.self.treasure.z)) marker(s.self.treasure, "#ff5a48", 4.5);
     if (mini) for (const n of s.shrines ?? []) marker(n, "#9fe8ff", 4);
+    if (mini) for (const n of s.pages ?? []) marker(n, "#f3e6bf", 3.5);
+    if (mini && s.warband && !s.self.instance && inView(s.warband.x, s.warband.z)) marker(s.warband, "#ff8a5a", 4.5);
     // A named creature close enough to see (HW-190).
     if (!s.self.instance) for (const e of s.enemies) if (e.named && e.hp > 0) marker(e, "#e8ecf4", mini ? 4 : 6);
     // The roaming world boss shows on every big map while it's awake.

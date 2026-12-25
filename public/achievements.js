@@ -7,6 +7,7 @@ import { NAMED, namedDefeated } from "./named.js";
 import { FISH } from "./fishing.js";
 import { BESTIARY, knownKinds } from "./bestiary.js";
 import { SHRINE_NAMES } from "./shrines.js";
+import { PAGES } from "./journal.js";
 
 const DUNGEONS = DUNGEON_LIST.filter((d) => !d.raid).map((d) => d.id),
   RAIDS = DUNGEON_LIST.filter((d) => d.raid).map((d) => d.id),
@@ -39,6 +40,10 @@ export const ACHIEVEMENTS = [
   { id: "matched", category: "Adventure", name: "All of a Piece", text: "Wear all three pieces of a matched set.", points: 10, goal: 1, progress: (p) => t(p, "matched") },
   { id: "companion-1", category: "Adventure", name: "Small Company", text: "Win over a companion.", points: 10, goal: 1, progress: (p) => t(p, "companions") },
   { id: "companion-6", category: "Adventure", name: "A Following", text: "Win over 6 companions.", points: 25, title: "the Beast-Friend", goal: 6, progress: (p) => t(p, "companions") },
+  { id: "bounties-15", category: "Adventure", name: "On the Board", text: "Collect 15 bounties.", points: 10, goal: 15, progress: (p) => t(p, "bounties") },
+  { id: "warband-1", category: "Adventure", name: "Broken Banner", text: "Help break an Ashen war band.", points: 10, goal: 1, progress: (p) => t(p, "warbands") },
+  { id: "warband-10", category: "Adventure", name: "No Quarter Given", text: "Help break 10 Ashen war bands.", points: 25, title: "the Banner-Breaker", goal: 10, progress: (p) => t(p, "warbands") },
+  { id: "swift", category: "Adventure", name: "Wind at Your Back", text: "Learn swift riding.", points: 10, goal: 1, progress: (p) => (p.swift || p.rideSpeed >= 2 ? 1 : 0) },
   { id: "gold-1000", category: "Adventure", name: "Well-Off", text: "Hold 1,000 gold at once.", points: 10, goal: 1000, progress: (p) => p.coins ?? 0 },
   // Dungeons & Raids
   { id: "first-dungeon", category: "Dungeons & Raids", name: "Into the Dark", text: "Defeat the final boss of any dungeon.", points: 10, goal: 1, progress: (p) => DUNGEONS.filter((id) => cleared(p, id)).length },
@@ -46,6 +51,8 @@ export const ACHIEVEMENTS = [
   { id: "raid", category: "Dungeons & Raids", name: "Spirebreaker", text: "Defeat the final boss of a raid.", points: 25, title: "Spirebreaker", goal: 1, progress: (p) => RAIDS.filter((id) => cleared(p, id)).length },
   { id: "all-raids", category: "Dungeons & Raids", name: "Unbroken", text: `Defeat the final boss of all ${RAIDS.length} raids.`, points: 25, title: "the Unbroken", goal: RAIDS.length, progress: (p) => RAIDS.filter((id) => cleared(p, id)).length },
   { id: "world-boss", category: "Dungeons & Raids", name: "Colossus-Slayer", text: "Help bring down Gharrowmaw, the Wandering Colossus.", points: 25, title: "Colossus-Slayer", goal: 1, progress: (p) => t(p, "worldBoss") },
+  { id: "deep-1", category: "Dungeons & Raids", name: "Deeper Still", text: "Finish a dungeon on the deep descent.", points: 10, goal: 1, progress: (p) => t(p, "deep") },
+  { id: "deep-all", category: "Dungeons & Raids", name: "No Floor Below", text: `Finish all ${DUNGEONS.length} dungeons on the deep descent.`, points: 25, title: "the Fathomless", goal: DUNGEONS.length, progress: (p) => t(p, "deep") },
   // Exploration
   { id: "explore-5", category: "Exploration", name: "Wanderer", text: "Discover 5 zones.", points: 10, goal: 5, progress: (p) => ZONE_NAMES.filter((n) => p.explored?.includes(n)).length },
   { id: "explore-all", category: "Exploration", name: "Wayfarer", text: `Discover all ${ZONE_NAMES.length} zones.`, points: 25, title: "the Wayfarer", goal: ZONE_NAMES.length, progress: (p) => ZONE_NAMES.filter((n) => p.explored?.includes(n)).length },
@@ -53,6 +60,10 @@ export const ACHIEVEMENTS = [
   { id: "treasure-1", category: "Exploration", name: "Under the ✕", text: "Dig up a buried treasure.", points: 10, goal: 1, progress: (p) => t(p, "treasures") },
   { id: "treasure-10", category: "Exploration", name: "Spade and Lantern", text: "Dig up 10 buried treasures.", points: 25, title: "the Treasure-Hunter", goal: 10, progress: (p) => t(p, "treasures") },
   { id: "shrines-all", category: "Exploration", name: "Every Flame", text: `Find all ${Object.keys(SHRINE_NAMES).length} wayside shrines.`, points: 25, title: "the Pilgrim", goal: Object.keys(SHRINE_NAMES).length, progress: (p) => t(p, "shrines") },
+  { id: "pages-6", category: "Exploration", name: "Loose Leaves", text: "Find 6 pages of the surveyor’s journal.", points: 10, goal: 6, progress: (p) => t(p, "pages") },
+  { id: "pages-all", category: "Exploration", name: "The Last Page", text: `Find all ${PAGES.length} pages of the surveyor’s journal.`, points: 25, title: "the Surveyor", goal: PAGES.length, progress: (p) => t(p, "pages") },
+  { id: "ledger-1", category: "Exploration", name: "Local Knowledge", text: "Do all there is to do in a zone.", points: 10, goal: 1, progress: (p) => t(p, "ledger") },
+  { id: "ledger-all", category: "Exploration", name: "The Whole of the Land", text: `Do all there is to do in all ${ZONE_NAMES.length} zones.`, points: 25, title: "the Worldly", goal: ZONE_NAMES.length, progress: (p) => t(p, "ledger") },
   // Professions
   { id: "gather-100", category: "Professions", name: "Green Thumb", text: "Gather 100 herbs or ore.", points: 10, goal: 100, progress: (p) => t(p, "gathered") },
   { id: "craft-25", category: "Professions", name: "Handy", text: "Brew or forge 25 times.", points: 10, goal: 25, progress: (p) => t(p, "crafted") },

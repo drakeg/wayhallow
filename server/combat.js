@@ -39,6 +39,8 @@ export function applyLevel(e) {
     type = undead ? UNDEAD[slot % UNDEAD.length] : BEASTS[slot % BEASTS.length];
   e.kind = type.kind;
   e.name = type.name;
+  // The starter creatures live in the Stillwood too, so they stir with it (HW-239).
+  e.zoneId = "stillwood";
   return e;
 }
 // Aggro radius grows when a creature outlevels you and shrinks when you outlevel it.

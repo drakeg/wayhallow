@@ -217,6 +217,8 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       for (const id of REAGENT_IDS.filter((k) => v.pouch[k])) row(`${REAGENTS[id].name} ×${v.pouch[id]}`, `${p.materials[id]} in your pouch`, [move("take", `reagent-${id}`, "Take out")]);
       if (!v.items.length && !Object.keys(v.pouch).length) body.append(el("p", "Nothing yet."));
       body.append(el("h3", "In your bags"));
+      if (REAGENT_IDS.some((k) => p.materials[k] > (k === "starleaf" && ["active", "ready"].includes(p.quests.starleaf.status) ? 4 : 0)))
+        row("All herbs, ore and fish", "Empties your pouch into the vault, as far as it fits", [button("Store everything", { type: "vault", op: "store-all" })]);
       const worn = new Set(Object.values(p.equipment)),
         reserved = ["active", "ready"].includes(p.quests.starleaf.status) ? 4 : 0;
       for (const i of stackConsumables(p.inventory.filter((i) => !worn.has(i.id)))) row(`${i.name}${count(i.count)}`, detail(i), [move("store", i.ids?.[0] ?? i.id, "Store")]);

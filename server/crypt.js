@@ -9,6 +9,19 @@ import { randomUUID } from "node:crypto";
 import { CRYPT, DUNGEONS, DUNGEON_LIST, dungeonAt, dungeonOf, walkableIn } from "../public/dungeon-layout.js";
 import { mobStats, ZONE_CREATURES } from "./combat.js";
 
+// The deep descent (HW-233): at level 35, any dungeon (not the raids) can be entered at its deepest,
+// with everything in it raised to the cap and an Epic fit for it, already tempered, at the end.
+export const DEEP = { level: 35, pack: 35, boss: 37, loot: "heartglass", temper: 1 };
+export function setDeep(world, p, fail) {
+  fail(p.instance, "Leave the dungeon first.");
+  fail(world.levelCap < DEEP.level || p.level < DEEP.level, `The deep descent opens at level ${DEEP.level}.`);
+  const party = world.parties.of(p);
+  fail(party && party.leader !== p.id, "Only your group’s leader can choose the deep descent.");
+  p.deep = !p.deep;
+  const text = p.deep ? "The deep descent is on: the next dungeon you enter is raised to level 35 and beyond." : "The deep descent is off: dungeons are as you’ve known them.";
+  if (party) for (const q of world.parties.members(p)) if (q !== p) world.system(q, text);
+  return { message: text };
+}
 const EMPTY_RESET = 5 * 60 * 1000;
 const NAMES = {
   "ashen-cutthroat": "Crypt cutthroat",
@@ -181,7 +194,8 @@ BOSSES["molten-crown:2"] = {
 export const specOf = (b) => BOSSES[b.spec];
 const swing = (level) => mobStats(level).damage;
 // Telegraph and channel damage: fixed points, or a multiple of the boss level's normal swing.
-const hitOf = (m, level) => m.damage ?? Math.round(swing(level) * m.times);
+// In a deep copy, the Hollow Crypt's fixed points are scaled up from its own boss's swing.
+const hitOf = (m, level, deep = false) => (deep && m.damage ? Math.round((m.damage / swing(CRYPT.bossLevel)) * swing(level)) : (m.damage ?? Math.round(swing(level) * m.times)));
 
 // Instance-space coordinates. Without a dungeon these refer to the Hollow Crypt.
 export const toLocal = (x, z, d = CRYPT) => ({ x: x - d.origin.x, z: z - d.origin.z });
@@ -198,8 +212,15 @@ export class Crypts {
     this.world = world;
     this.instances = new Map();
   }
+  // Whether this player's next copy of a dungeon is a deep one: their leader's choice in a group. A
+  // group from the Dungeon Finder always gets the dungeon it queued for.
+  deepFor(p, d) {
+    const party = this.world.parties.of(p),
+      chooser = party ? this.world.players.get(party.leader) : p;
+    return !d.raid && party?.finder !== d.id && !!chooser?.deep;
+  }
   key(p, d) {
-    return `${d.id}|${p.partyId ? `party:${p.partyId}` : `solo:${p.id}`}`;
+    return `${d.id}|${this.deepFor(p, d) ? "deep|" : ""}${p.partyId ? `party:${p.partyId}` : `solo:${p.id}`}`;
   }
   find(p, d) {
     // Join a party member's copy of the same dungeon if one is already running.
@@ -223,6 +244,7 @@ export class Crypts {
       fail(!this.world.parties.of(p), `${d.name} is a raid: form a group (up to ten — convert it with /raid) before you go in.`);
       fail(p.level < d.minLevel, `You must be level ${d.minLevel} to enter ${d.name}.`);
     }
+    fail((this.find(p, d)?.deep ?? this.deepFor(p, d)) && p.level < DEEP.level, `Your group is on the deep descent, which opens at level ${DEEP.level}.`);
     return this.place(p, d, now);
   }
   // Puts a player inside their group's copy of a dungeon (a fresh one if none is running).
@@ -232,7 +254,7 @@ export class Crypts {
     p.fishing = null;
     p.travel = null;
     let inst = this.find(p, d);
-    if (!inst) inst = this.create(d, this.key(p, d), this.world.parties.members(p).length, now);
+    if (!inst) inst = this.create(d, this.key(p, d), this.world.parties.members(p).length, now, this.deepFor(p, d));
     p.instance = inst.id;
     p.casting = null;
     p.autoAttack = null;
@@ -242,7 +264,7 @@ export class Crypts {
     p.x = e.x;
     p.z = e.z;
     inst.emptySince = null;
-    return { message: `You enter ${d.name}.` };
+    return { message: `You enter ${d.name}${inst.deep ? ", at its deepest" : ""}.` };
   }
   exit(p, now, fail) {
     const d = dungeonOf(p.instance);
@@ -269,16 +291,16 @@ export class Crypts {
     p.x = d.door.x + (Math.random() - 0.5) * 2;
     p.z = d.door.z - 2.5;
   }
-  create(d, key, size, now) {
+  create(d, key, size, now, deep = false) {
     // Health scales with group size so a solo adventurer can still explore.
     const factor = d.raid ? Math.max(0.5, Math.min(2.2, size / 5)) : Math.max(0.45, Math.min(1.6, size / 3)),
       spec = BOSSES[d.id],
-      inst = { id: `${d.id}:${randomUUID()}`, dungeon: d, key, factor, created: now, enemies: [], telegraphs: [], emptySince: null, cleared: false, boss: null };
+      inst = { id: `${d.id}:${randomUUID()}`, dungeon: d, key, factor, deep, created: now, enemies: [], telegraphs: [], emptySince: null, cleared: false, boss: null };
     d.packs.forEach((pack, i) => {
-      for (const [kind, x, z] of pack) this.spawn(inst, kind, x, z, { level: i === d.packs.length - 1 ? d.levels[1] : d.levels[0], pack: `pack-${i}` });
+      for (const [kind, x, z] of pack) this.spawn(inst, kind, x, z, { level: deep ? DEEP.pack : i === d.packs.length - 1 ? d.levels[1] : d.levels[0], pack: `pack-${i}` });
     });
     // A dungeon has one boss; a raid has several, fought in turn, the last being its final boss.
-    const list = d.bosses ?? [{ ...d.boss, level: d.bossLevel }];
+    const list = d.bosses ?? [{ ...d.boss, level: deep ? DEEP.boss : d.bossLevel }];
     inst.bosses = list.map((bd, i) => {
       const key = d.bosses ? `${d.id}:${i}` : d.id,
         sp = BOSSES[key];
@@ -287,8 +309,8 @@ export class Crypts {
         boss: true,
         name: bd.name,
         spec: key,
-        maxHp: Math.round((sp.hp ?? mobStats(bd.level).maxHp * (sp.hpScale ?? 7.5)) * factor),
-        damage: sp.damage ?? Math.round(swing(bd.level) * (d.raid ? 1 : 0.85)),
+        maxHp: Math.round(((!deep && sp.hp) || mobStats(bd.level).maxHp * (sp.hpScale ?? 7.5)) * factor),
+        damage: (!deep && sp.damage) || Math.round(swing(bd.level) * (d.raid ? 1 : 0.85)),
       });
     });
     inst.boss = inst.bosses.at(-1);
@@ -317,6 +339,7 @@ export class Crypts {
         instance: inst.id,
         pack,
         boss,
+        ...(inst.deep && { deep: true }),
         spec,
         summoned,
       };
@@ -343,7 +366,7 @@ export class Crypts {
     }
   }
   telegraph(inst, b, m, x, z, now) {
-    const t = { id: randomUUID().slice(0, 8), x, z, radius: m.radius, explodeAt: now + m.delay, name: m.name, damage: hitOf(m, b.level), boss: b };
+    const t = { id: randomUUID().slice(0, 8), x, z, radius: m.radius, explodeAt: now + m.delay, name: m.name, damage: hitOf(m, b.level, b.deep), boss: b };
     inst.telegraphs.push(t);
     this.world.event("telegraph", { ...t, zone: inst.id }, now);
   }
@@ -374,9 +397,10 @@ export class Crypts {
       b.summonedAdds = true;
       yell(spec.adds.yell);
       const l = toLocal(b.x, b.z, inst.dungeon);
-      for (const dx of [-5, 5].slice(0, spec.adds.count)) {
+      // The third stands between the other two (HW-239: three used to come as two).
+      for (const dx of [-5, 5, 0].slice(0, spec.adds.count)) {
         const add = this.spawn(inst, spec.adds.kind, l.x + dx, l.z + 3, {
-          level: spec.adds.level ?? inst.dungeon.levels[1],
+          level: inst.deep ? DEEP.pack : spec.adds.level ?? inst.dungeon.levels[1],
           summoned: true,
           name: spec.adds.name,
         });
@@ -389,7 +413,7 @@ export class Crypts {
         const victim = this.world.players.get(b.casting.target),
           m = spec.mechanics.find((x) => x.name === b.casting.name) ?? { damage: 42, heal: 0.05 };
         if (victim && !victim.dead && victim.instance === inst.id) {
-          this.world.hurtPlayer(victim, Math.round(hitOf(m, b.level) * (b.damageScale ?? 1)), now, b, b.casting.name);
+          this.world.hurtPlayer(victim, Math.round(hitOf(m, b.level, b.deep) * (b.damageScale ?? 1)), now, b, b.casting.name);
           b.hp = Math.min(b.maxHp, b.hp + Math.round(b.maxHp * (m.heal ?? 0)));
         }
         b.casting = null;

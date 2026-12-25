@@ -1,7 +1,7 @@
 // Getting around a big world: riding, caravans between towns, and the waystone home.
 import { ROADS, TOWNS, GRAVEYARDS } from "../public/terrain.js";
 
-export const RIDING = { level: 10, cost: 50, speed: 1.6 };
+export const RIDING = { level: 10, cost: 50, speed: 1.6, swift: { level: 25, cost: 600, speed: 2 } };
 export const CARAVAN_SPEED = 16; // metres per second along the road
 export const WAYSTONE = { castTime: 10000, cooldown: 15 * 60 * 1000 };
 // Caravan stops and waystone homes: Wayfarer's Camp and every town.
