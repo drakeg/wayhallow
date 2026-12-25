@@ -9,7 +9,7 @@ export const NAMED_RULES = { hpScale: 4, damageScale: 1.35, xpScale: 4, trophyCh
 export const namedDelay = (random) => NAMED_RULES.respawnMin + Math.floor(random() * (NAMED_RULES.respawnMax - NAMED_RULES.respawnMin + 1));
 
 // A small seeded generator: the same lairs in every world, without touching the world's own dice.
-function seeded(seed) {
+export function seeded(seed) {
   let s = seed >>> 0;
   return () => {
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0;

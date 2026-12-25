@@ -446,6 +446,13 @@ export function createHud({
         label("⚑", x, y + 7, `bold ${zoneMap ? 24 : 18}px Georgia`, "#ff8a5a", "#2a0d08", 4);
         if (zoneMap) label(`Ashen war band · ${band.left} of ${band.of} left`, x, y + 24, "bold 12px Georgia", "#ffd9c4");
       }
+      // Spots your group has marked with /ping (HW-247).
+      for (const m of s.self.party?.members ?? []) {
+        if (!m.ping || !inView(m.ping.x, m.ping.z)) continue;
+        const [x, y] = pt(m.ping.x, m.ping.z);
+        label("◎", x, y + 9, "bold 28px Georgia", "#7fe0ff", "#0c2530", 4);
+        label(m.name, x, y + 26, "bold 12px Georgia", "#d6f5ff");
+      }
       // The ✕ of a treasure map you're following (HW-210).
       const hoard = s.self.treasure;
       if (hoard && inView(hoard.x, hoard.z)) {
@@ -553,6 +560,8 @@ export function createHud({
     for (const l of s.loot) marker(l, "#ffe284", mini ? 3 : 4);
     if (mini && s.self.treasure && inView(s.self.treasure.x, s.self.treasure.z)) marker(s.self.treasure, "#ff5a48", 4.5);
     if (mini) for (const n of s.shrines ?? []) marker(n, "#9fe8ff", 4);
+    if (mini) for (const n of s.strays ?? []) marker(n, "#ffb7d5", 4);
+    if (mini) for (const m of s.self.party?.members ?? []) if (m.ping && inView(m.ping.x, m.ping.z)) marker(m.ping, "#7fe0ff", 5);
     if (mini) for (const n of s.pages ?? []) marker(n, "#f3e6bf", 3.5);
     if (mini && s.warband && !s.self.instance && inView(s.warband.x, s.warband.z)) marker(s.warband, "#ff8a5a", 4.5);
     // A named creature close enough to see (HW-190).

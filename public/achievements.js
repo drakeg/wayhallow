@@ -43,6 +43,9 @@ export const ACHIEVEMENTS = [
   { id: "bounties-15", category: "Adventure", name: "On the Board", text: "Collect 15 bounties.", points: 10, goal: 15, progress: (p) => t(p, "bounties") },
   { id: "warband-1", category: "Adventure", name: "Broken Banner", text: "Help break an Ashen war band.", points: 10, goal: 1, progress: (p) => t(p, "warbands") },
   { id: "warband-10", category: "Adventure", name: "No Quarter Given", text: "Help break 10 Ashen war bands.", points: 25, title: "the Banner-Breaker", goal: 10, progress: (p) => t(p, "warbands") },
+  { id: "stray-1", category: "Adventure", name: "This Way Home", text: "Walk a stray home.", points: 10, goal: 1, progress: (p) => t(p, "strays") },
+  { id: "strays-all", category: "Adventure", name: "Nobody Left Out", text: `Walk a stray home in all ${ZONE_NAMES.length} zones.`, points: 25, title: "the Shepherd", goal: ZONE_NAMES.length, progress: (p) => t(p, "strayZones") },
+  { id: "night-100", category: "Adventure", name: "Night Work", text: "Defeat 100 creatures out in the open after dark.", points: 10, title: "the Nightwalker", goal: 100, progress: (p) => t(p, "nightKills") },
   { id: "swift", category: "Adventure", name: "Wind at Your Back", text: "Learn swift riding.", points: 10, goal: 1, progress: (p) => (p.swift || p.rideSpeed >= 2 ? 1 : 0) },
   { id: "gold-1000", category: "Adventure", name: "Well-Off", text: "Hold 1,000 gold at once.", points: 10, goal: 1000, progress: (p) => p.coins ?? 0 },
   // Dungeons & Raids
@@ -53,6 +56,8 @@ export const ACHIEVEMENTS = [
   { id: "world-boss", category: "Dungeons & Raids", name: "Colossus-Slayer", text: "Help bring down Gharrowmaw, the Wandering Colossus.", points: 25, title: "Colossus-Slayer", goal: 1, progress: (p) => t(p, "worldBoss") },
   { id: "deep-1", category: "Dungeons & Raids", name: "Deeper Still", text: "Finish a dungeon on the deep descent.", points: 10, goal: 1, progress: (p) => t(p, "deep") },
   { id: "deep-all", category: "Dungeons & Raids", name: "No Floor Below", text: `Finish all ${DUNGEONS.length} dungeons on the deep descent.`, points: 25, title: "the Fathomless", goal: DUNGEONS.length, progress: (p) => t(p, "deep") },
+  { id: "omen-4", category: "Dungeons & Raids", name: "Read the Signs", text: "Face the deep descent’s omen in 4 different weeks.", points: 25, title: "the Forewarned", goal: 4, progress: (p) => t(p, "omens") },
+  { id: "best-time", category: "Dungeons & Raids", name: "Quicker This Time", text: "Beat your own best time in a dungeon.", points: 10, goal: 1, progress: (p) => t(p, "bestTimes") },
   // Exploration
   { id: "explore-5", category: "Exploration", name: "Wanderer", text: "Discover 5 zones.", points: 10, goal: 5, progress: (p) => ZONE_NAMES.filter((n) => p.explored?.includes(n)).length },
   { id: "explore-all", category: "Exploration", name: "Wayfarer", text: `Discover all ${ZONE_NAMES.length} zones.`, points: 25, title: "the Wayfarer", goal: ZONE_NAMES.length, progress: (p) => ZONE_NAMES.filter((n) => p.explored?.includes(n)).length },
@@ -74,9 +79,12 @@ export const ACHIEVEMENTS = [
   { id: "fishing-100", category: "Professions", name: "Master Angler", text: "Reach Fishing 100.", points: 25, title: "the Angler", goal: 100, progress: (p) => p.professions?.fishing ?? 0 },
   { id: "cooking-100", category: "Professions", name: "Master Cook", text: "Reach Cooking 100.", points: 25, title: "the Cook", goal: 100, progress: (p) => p.professions?.cooking ?? 0 },
   { id: "temper-3", category: "Professions", name: "Fine Edge", text: "Temper a piece of gear to +3.", points: 10, goal: 1, progress: (p) => t(p, "temperedFull") },
+  { id: "gem-1", category: "Professions", name: "Well Set", text: "Set a gem in a piece of gear.", points: 10, goal: 1, progress: (p) => t(p, "gemsSet") },
+  { id: "big-fish", category: "Professions", name: "This Big", text: "Land a fish at least three quarters as heavy as its kind ever grows.", points: 10, goal: 1, progress: (p) => t(p, "bigFish") },
   // Social
   { id: "group", category: "Social", name: "Better Together", text: "Join a group.", points: 10, goal: 1, progress: (p) => (p.partyId ? 1 : 0) },
   { id: "guild", category: "Social", name: "Sworn In", text: "Join a guild.", points: 10, goal: 1, progress: (p) => (p.guildId || p.guild ? 1 : 0) },
+  { id: "guild-work", category: "Social", name: "Many Hands", text: "Earn a share of your guild’s weekly work.", points: 10, goal: 1, progress: (p) => t(p, "guildWork") },
   { id: "trade", category: "Social", name: "Fair Exchange", text: "Complete a trade with another player.", points: 10, goal: 1, progress: (p) => t(p, "trades") },
   { id: "mail", category: "Social", name: "Pen Pal", text: "Send a letter.", points: 10, goal: 1, progress: (p) => t(p, "mailSent") },
 ];

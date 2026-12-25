@@ -8,6 +8,7 @@
 import { randomUUID } from "node:crypto";
 import { CRYPT, DUNGEONS, DUNGEON_LIST, dungeonAt, dungeonOf, walkableIn } from "../public/dungeon-layout.js";
 import { mobStats, ZONE_CREATURES } from "./combat.js";
+import { omenAt } from "../public/omens.js";
 
 // The deep descent (HW-233): at level 35, any dungeon (not the raids) can be entered at its deepest,
 // with everything in it raised to the cap and an Epic fit for it, already tempered, at the end.
@@ -264,7 +265,7 @@ export class Crypts {
     p.x = e.x;
     p.z = e.z;
     inst.emptySince = null;
-    return { message: `You enter ${d.name}${inst.deep ? ", at its deepest" : ""}.` };
+    return { message: `You enter ${d.name}${inst.deep ? `, at its deepest. ${inst.omen.name}: ${inst.omen.text}` : ""}.` };
   }
   exit(p, now, fail) {
     const d = dungeonOf(p.instance);
@@ -295,7 +296,7 @@ export class Crypts {
     // Health scales with group size so a solo adventurer can still explore.
     const factor = d.raid ? Math.max(0.5, Math.min(2.2, size / 5)) : Math.max(0.45, Math.min(1.6, size / 3)),
       spec = BOSSES[d.id],
-      inst = { id: `${d.id}:${randomUUID()}`, dungeon: d, key, factor, deep, created: now, enemies: [], telegraphs: [], emptySince: null, cleared: false, boss: null };
+      inst = { id: `${d.id}:${randomUUID()}`, dungeon: d, key, factor, deep, created: now, enemies: [], telegraphs: [], emptySince: null, cleared: false, boss: null, omen: deep ? omenAt(now) : null };
     d.packs.forEach((pack, i) => {
       for (const [kind, x, z] of pack) this.spawn(inst, kind, x, z, { level: deep ? DEEP.pack : i === d.packs.length - 1 ? d.levels[1] : d.levels[0], pack: `pack-${i}` });
     });
@@ -318,8 +319,10 @@ export class Crypts {
     return inst;
   }
   spawn(inst, kind, x, z, { level = 4, pack = null, boss = false, name, maxHp, damage, summoned = false, spec = null } = {}) {
-    const w = toWorld(x, z, inst.dungeon),
-      hp = maxHp ?? Math.round(mobStats(level).maxHp * inst.factor * 1.15),
+    // The week's omen touches everything in a deep copy (HW-244).
+    const { hp: tougher = 1, damage: harder = 1 } = inst.omen ?? {},
+      w = toWorld(x, z, inst.dungeon),
+      hp = Math.round((maxHp ?? mobStats(level).maxHp * inst.factor * 1.15) * tougher),
       e = {
         id: `${inst.id}:${randomUUID().slice(0, 8)}`,
         kind,
@@ -331,7 +334,7 @@ export class Crypts {
         homeZ: w.z,
         hp,
         maxHp: hp,
-        damage: damage ?? null,
+        damage: harder === 1 ? (damage ?? null) : Math.round((damage ?? swing(level)) * harder),
         respawnAt: Infinity,
         lastAttack: 0,
         contributors: new Set(),
@@ -366,7 +369,8 @@ export class Crypts {
     }
   }
   telegraph(inst, b, m, x, z, now) {
-    const t = { id: randomUUID().slice(0, 8), x, z, radius: m.radius, explodeAt: now + m.delay, name: m.name, damage: hitOf(m, b.level, b.deep), boss: b };
+    const { radius = 1, damage = 1 } = inst.omen ?? {},
+      t = { id: randomUUID().slice(0, 8), x, z, radius: m.radius * radius, explodeAt: now + m.delay, name: m.name, damage: Math.round(hitOf(m, b.level, b.deep) * damage), boss: b };
     inst.telegraphs.push(t);
     this.world.event("telegraph", { ...t, zone: inst.id }, now);
   }
@@ -413,7 +417,7 @@ export class Crypts {
         const victim = this.world.players.get(b.casting.target),
           m = spec.mechanics.find((x) => x.name === b.casting.name) ?? { damage: 42, heal: 0.05 };
         if (victim && !victim.dead && victim.instance === inst.id) {
-          this.world.hurtPlayer(victim, Math.round(hitOf(m, b.level, b.deep) * (b.damageScale ?? 1)), now, b, b.casting.name);
+          this.world.hurtPlayer(victim, Math.round(hitOf(m, b.level, b.deep) * (inst.omen?.damage ?? 1) * (b.damageScale ?? 1)), now, b, b.casting.name);
           b.hp = Math.min(b.maxHp, b.hp + Math.round(b.maxHp * (m.heal ?? 0)));
         }
         b.casting = null;
@@ -427,7 +431,7 @@ export class Crypts {
         if (now < (b.castLockUntil ?? 0)) continue;
         const top = [...b.threat.entries()].sort((a, c) => c[1] - a[1])[0];
         b.casting = { name: m.name, startedAt: now, endsAt: now + m.castTime, interruptible: true, target: top[0] };
-        b.timers[i] = now + m.every;
+        b.timers[i] = now + m.every * (inst.omen?.every ?? 1);
         return;
       }
       if (m.type === "circles")
@@ -436,7 +440,7 @@ export class Crypts {
           this.telegraph(inst, b, m, p.x + (k ? (Math.random() - 0.5) * 8 : 0), p.z + (k ? (Math.random() - 0.5) * 8 : 0), now);
         }
       if (m.type === "nova") this.telegraph(inst, b, m, b.x, b.z, now);
-      b.timers[i] = now + m.every;
+      b.timers[i] = now + m.every * (inst.omen?.every ?? 1);
     }
   }
 }

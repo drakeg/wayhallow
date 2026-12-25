@@ -160,7 +160,10 @@ jobs:
           TITLE=$(grep -m1 "^## $V" CHANGELOG.md | sed "s/^## $V — //")
           # Replace any half-finished draft left by an earlier attempt.
           gh release delete "v$V" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "v$V" --repo "$GITHUB_REPOSITORY" --target "$TARGET" \
+          # Only the newest version is "latest": a catch-up run used to take that from it (HW-249).
+          TOP=$( (gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft | not) | .tag_name'; echo "v$V") | sort -V | tail -1)
+          LATEST=$([ "$TOP" = "v$V" ] && echo true || echo false)
+          gh release create "v$V" --repo "$GITHUB_REPOSITORY" --target "$TARGET" --latest="$LATEST" \
             --title "Wayhallow $V — ${TITLE:-Release}" --notes-file notes.md release/*
 
   # Releases any version with a CHANGELOG entry but no GitHub Release, each from the commit

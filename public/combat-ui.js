@@ -405,6 +405,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
       p.level >= MAX_LEVEL ? "Maximum level" : `Level ${p.level} · XP ${p.xp} / ${p.xpNeeded}${p.rested ? ` · Rested +${p.rested}` : ""}`;
     if (p.wellFed) xpText.textContent += ` · Well fed ${Math.max(1, Math.ceil((p.wellFed.until - serverNow()) / 60000))} min`;
     if (p.blessing) xpText.textContent += ` · Blessed ${Math.max(1, Math.ceil((p.blessing.until - serverNow()) / 60000))} min`;
+    if (state.night && !p.instance) xpText.textContent += " · ☾ Night: +25%";
     if (p.philtre) xpText.textContent += ` · ${p.philtre.name} ${Math.max(1, Math.ceil((p.philtre.until - serverNow()) / 60000))} min`;
   }
 

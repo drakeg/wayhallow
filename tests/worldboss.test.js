@@ -45,6 +45,8 @@ test("in a fight it stomps a telegraphed ring; standing in it hurts", () => {
   Object.assign(h.p, { x: b.x + 3, z: b.z });
   online(w, 1000);
   w.addThreat(b, h.p, 10, 1000);
+  // Alone with it: creatures near where it wakes could otherwise kill the hero first (HW-249).
+  w.enemies = [b];
   // Keep the beast from swinging so only the stomp counts.
   b.stunnedUntil = Infinity;
   let now = 1000;

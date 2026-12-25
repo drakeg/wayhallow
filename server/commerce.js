@@ -4,6 +4,7 @@ import { PHILTRE_PRICES, PHILTRE_RECIPES, PHILTRE_TIME, bonusText } from "./phil
 import { randomUUID } from "node:crypto";
 import { GEAR_PRICES, SMITH_RECIPES } from "./content-world.js";
 import { WHISTLE_PRICES } from "./companions.js";
+import { GEMS } from "../public/gems.js";
 import { COOK_RECIPES, MEAL_PRICES, WELL_FED } from "./cooking.js";
 export { SMITH_RECIPES };
 import { REAGENTS, POUCH_LIMIT } from "../public/reagents.js";
@@ -34,6 +35,7 @@ export const PRICES = {
   ...MEAL_PRICES,
   ...PHILTRE_PRICES,
   ...WHISTLE_PRICES,
+  ...Object.fromEntries(Object.values(GEMS).map((g) => [g.id, [null, g.sell]])),
 };
 export const RECIPES = {
   "healing-draught": { name: "Starleaf healing draught", herbs: { starleaf: 2 }, skill: 1, heal: 60 },
@@ -63,7 +65,7 @@ const BUYBACK = 10;
 export const spareGear = (p) =>
   p.inventory.filter((i) => {
     const def = ITEMS[i.template];
-    return def?.rarity === "Uncommon" && def.slot !== "consumable" && !i.keep && !i.temper && Object.hasOwn(PRICES, i.template) && !Object.values(p.equipment).includes(i.id);
+    return def?.rarity === "Uncommon" && def.slot !== "consumable" && !i.keep && !i.temper && !i.jewel && Object.hasOwn(PRICES, i.template) && !Object.values(p.equipment).includes(i.id);
   });
 // Herbs free to sell or brew: four Starleaf stay reserved while the gathering quest is active.
 export function surplus(p, kind = "starleaf") {
@@ -230,6 +232,7 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
   if (a.type === "craft") return craft(p, a, professionCap);
   const item = p.inventory.find((i) => i.id === a.item),
     def = ITEMS[item?.template];
+  requireThat(!def?.gem, "Pick a piece of gear in your bags to set that in.");
   if (def?.food || def?.drink) {
     requireThat(!((p.combatUntil ?? 0) > now), "You can’t eat or drink while in combat.");
     requireThat(

@@ -24,7 +24,7 @@ import {
 } from "./content.js";
 import { commerce, slotsUsed, PRICES, RECIPES } from "./commerce.js";
 import { COOK_RECIPES, WELL_FED } from "./cooking.js";
-import { cast, bite, reelIn } from "./fishing.js";
+import { cast, bite, listRecords, reelIn } from "./fishing.js";
 import { createHerbs, respawnHerbs, HERB_RESPAWN } from "./resources.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Parties } from "./party.js";
@@ -61,6 +61,10 @@ import { bountiesView, bountyOffer, listBounties, noteBounty, takeBounties } fro
 import { Warbands } from "./warbands.js";
 import { ledgerGold, zoneDone } from "../public/ledger.js";
 import { GESTURES } from "../public/gestures.js";
+import { findStray, followHome, listStrays, straysNear } from "./strays.js";
+import { gemFor, setGem, strikeGem } from "./gems.js";
+import { NIGHT, isNight } from "../public/sky.js";
+import { OMEN_PURSE, omenAt } from "../public/omens.js";
 // The first dungeon you finish each day pays extra (HW-227), if it's anywhere near your level.
 export const DESCENT = { gold: 5, xp: 60, within: 5 };
 // Rested experience (HW-193): a full pool is a level and a half of experience. It takes 24 hours in
@@ -176,6 +180,7 @@ export class World {
     this.loot = saved.loot ?? [];
     this.events = [];
     this.eventSequence = 0;
+    this.fishRecords = saved.fishRecords ?? {};
     this.resources = createHerbs(this.random, saved.resources);
     this.enemies = [...createMonsters(this.random, saved.enemies), ...createNamed(saved.enemies)];
     this.enemyGrid = new Grid(100).build(this.enemies);
@@ -196,11 +201,22 @@ export class World {
   }
   // What other players see, including the guild name under their nameplate.
   pub(p) {
-    return { ...publicPlayer(p), guild: this.guilds.nameOf(p), mounted: !!(p.mounted || p.travel), companion: p.companion ?? null };
+    return { ...publicPlayer(p), guild: this.guilds.nameOf(p), mounted: !!(p.mounted || p.travel), companion: p.companion ?? null, leading: p.leading?.zone ?? null };
   }
   // Riding ends the moment you fight, get hurt, die or go underground.
   dismount(p) {
     p.mounted = false;
+  }
+  // Fighting, by an ability or a plain swing, gets you up, off your mount and away from the water. A
+  // plain swing used to miss all this, so you could fight from the saddle or a caravan (HW-249).
+  takeUpArms(p, now) {
+    reject(p.travel, "You can’t fight from a caravan.");
+    p.eating = null;
+    this.dismount(p);
+    this.breakRecall(p, now);
+  }
+  isNight(now) {
+    return isNight(now);
   }
   // A waystone recall is broken by moving, fighting or taking a hit.
   breakRecall(p, now, why) {
@@ -642,6 +658,7 @@ export class World {
         blessing: p.blessing ?? null,
         shrines: shrinesFound(p, now),
         pages: p.pages ?? [],
+        times: p.times ?? {},
         ledger: Object.keys(p.ledger ?? {}),
         bounties: bountiesView(p, now),
         deep: !!p.deep,
@@ -712,6 +729,9 @@ export class World {
       stirring: stirringZones(now, this.demo),
       shrines: shrinesNear(this, p, VIEW.resources),
       pages: pagesNear(this, p, VIEW.resources),
+      strays: straysNear(this, p, VIEW.resources, now),
+      night: this.isNight(now),
+      omen: omenAt(now),
       warband: this.warbands.where(),
       telegraphs: p.instance ? (this.crypts.instances.get(p.instance)?.telegraphs ?? []).map(({ boss, ...t }) => t) : this.worldBoss.near(p),
       worldBoss: this.worldBoss.where(),
@@ -806,6 +826,11 @@ export class World {
     if (a.type === "page") return takePage(this, p, now, reject);
     if (a.type === "journal") return listPages(this, p, now);
     if (a.type === "bounties") return a.op === "take" ? takeBounties(this, p, now, reject) : listBounties(this, p, now);
+    if (a.type === "stray") return findStray(this, p, now, reject);
+    if (a.type === "strays") return listStrays(this, p, now);
+    if (a.type === "gem") return setGem(this, p, a, reject);
+    if (a.type === "records") return listRecords(this, p, now);
+    if (a.type === "times") return this.listTimes(p, now);
     if (a.type === "deep") return setDeep(this, p, reject);
     if (a.type === "gesture") return this.gesture(p, a, now, reject);
     if (a.type === "outfit") return outfitAct(p, a, reject);
@@ -834,6 +859,7 @@ export class World {
       const target = this.enemiesFor(p).find((e) => e.id === a.target);
       reject(!target || target.hp <= 0, "You have no target.");
       reject(target.evading, "Target is evading.");
+      this.takeUpArms(p, now);
       this.startAutoAttack(p, target, now);
       return;
     }
@@ -993,6 +1019,7 @@ export class World {
       const r = this.resources.find((r) => r.id === a.target);
       reject(!r, "Choose a herb to gather.");
       reject(distance(p, r) > 3.2, "Move closer to gather.");
+      reject(p.travel, "You’re riding with the caravan.");
       const kind = r.kind ?? "starleaf",
         herb = REAGENTS[kind];
       reject(r.depleted, `This plant is regrowing. Look for another ${herb.name} patch.`);
@@ -1000,6 +1027,9 @@ export class World {
       // Ore needs a miner. Gatherers improve as they work, and a skilled one often finds extra.
       const craft = REAGENTS[kind].type === "ore" ? "mining" : "herbalism";
       reject(craft === "mining" && !p.professions.mining, "Learn Mining from Smith Bran at Wayfarer’s Camp to mine ore.");
+      // Hands in the soil, not on the reins (HW-249).
+      this.dismount(p);
+      this.breakRecall(p, now);
       let count = 1;
       if (p.professions[craft]) {
         if (this.random() < p.professions[craft] / 250) count = 2;
@@ -1013,6 +1043,8 @@ export class World {
         Math.floor(this.random() * (HERB_RESPAWN.max - HERB_RESPAWN.min + 1));
       p.materials[kind] += count;
       tally(p, "gathered");
+      this.guilds.helped(p, "gathered", 1, now);
+      const gem = craft === "mining" ? strikeGem(this, p, kind) : null;
       const q = p.quests.starleaf;
       if (kind === "starleaf" && ["active", "ready"].includes(q.status)) {
         q.progress = Math.min(4, p.materials.starleaf);
@@ -1030,7 +1062,7 @@ export class World {
       }
       const questNote = kind !== "starleaf" ? "" : q.status === "ready" ? " · Quest ready — return to Herbalist Mira!" : q.status === "active" ? ` · Quest ${q.progress}/4` : "";
       return {
-        message: `${craft === "mining" ? "Mined" : "Gathered"} ${herb.name} ×${count} · ${p.materials[kind]} in your pouch${p.professions[craft] ? ` · ${craft === "mining" ? "Mining" : "Herbalism"} ${p.professions[craft]}` : ""}${questNote}`,
+        message: `${craft === "mining" ? "Mined" : "Gathered"} ${herb.name} ×${count} · ${p.materials[kind]} in your pouch${p.professions[craft] ? ` · ${craft === "mining" ? "Mining" : "Herbalism"} ${p.professions[craft]}` : ""}${gem ? ` · A ${gem.toLowerCase()} falls loose!` : ""}${questNote}`,
       };
     }
     if (a.type === "loot") {
@@ -1084,12 +1116,7 @@ export class World {
       else item.keep = true;
       return { message: item.keep ? `Keeping ${itemName(item)}: it can’t be sold, mailed or traded.` : `${itemName(item)} is no longer marked to keep.` };
     }
-    if (["ability", "attack", "autoattack"].includes(a.type)) {
-      reject(p.travel, "You can’t fight from a caravan.");
-      p.eating = null;
-      this.dismount(p);
-      this.breakRecall(p, now);
-    }
+    if (["ability", "attack"].includes(a.type)) this.takeUpArms(p, now);
     if (a.type === "ability" || a.type === "attack") {
       const base = ABILITIES[p.classId].find(
         (b) => b.id === (a.ability ?? ABILITIES[p.classId][0].id),
@@ -1279,11 +1306,14 @@ export class World {
     }
     const share = Math.max(1, eligible.size),
       // Creatures of a zone where the land stirs today are worth more (HW-215).
-      stirred = !e.instance && !e.worldBoss && stirringZones(now, this.demo).includes(e.zoneId) ? STIRRING.bonus : 1;
+      stirred = !e.instance && !e.worldBoss && stirringZones(now, this.demo).includes(e.zoneId) ? STIRRING.bonus : 1,
+      // And so are any out in the open after dark (HW-243).
+      dark = !e.instance && !e.worldBoss && this.isNight(now),
+      worth = stirred * (dark ? NIGHT.bonus : 1);
     for (const q of eligible) {
       const template = this.rollLoot(e),
         // Groups split kill experience, with a bonus for grouping.
-        base = Math.round((killExperience(e.level ?? 1, q.level) * (e.boss ? 8 : e.named ? NAMED_RULES.xpScale : 1) * (share > 1 ? 1.25 : 1) * stirred * blessed(q, now)) / share),
+        base = Math.round((killExperience(e.level ?? 1, q.level) * (e.boss ? 8 : e.named ? NAMED_RULES.xpScale : 1) * (share > 1 ? 1.25 : 1) * worth * blessed(q, now)) / share),
         // Rested characters earn double for kills until the pool runs dry (HW-193).
         rested = q.level < this.levelCap ? Math.min(base, Math.floor(q.rested ?? 0)) : 0,
         xp = base + rested;
@@ -1293,6 +1323,8 @@ export class World {
         this.system(q, `You have brought down ${e.name}!`, now);
       }
       q.kills++;
+      if (dark) tally(q, "nightKills");
+      this.guilds.helped(q, "kills", 1, now);
       // The bestiary counts creatures out in the open (HW-225).
       if (!e.instance && inBestiary(e.kind)) {
         const before = rankFor(slain(q, e.kind));
@@ -1309,7 +1341,7 @@ export class World {
         : e.named
           ? [{ id: randomUUID(), template: this.random() < NAMED_RULES.trophyChance ? TROPHIES[e.named] : this.zoneRare(e) }]
         : e.captain
-          ? [{ id: randomUUID(), template: this.zoneRare(e) }]
+          ? [{ id: randomUUID(), template: this.zoneRare(e) }, gemFor(this, e.level)]
         : e.summoned
           ? []
           : template
@@ -1323,7 +1355,7 @@ export class World {
         ownerId: q.id,
         x: e.x,
         z: e.z,
-        coins: e.worldBoss ? WORLD_BOSS.coins : e.boss ? (dungeonOf(e.instance)?.raid || e.deep ? 150 : 60) : Math.round(this.rollCoins(e) * (e.named ? 4 : 1) * stirred * blessed(q, now)),
+        coins: e.worldBoss ? WORLD_BOSS.coins : e.boss ? (dungeonOf(e.instance)?.raid || e.deep ? 150 : 60) : Math.round(this.rollCoins(e) * (e.named ? 4 : 1) * worth * blessed(q, now)),
         items,
         expiresAt: now + 300000,
         zone: zoneOf(e),
@@ -1369,6 +1401,9 @@ export class World {
     if (e.boss && this.crypts.instances.get(e.instance)?.boss === e) {
       const inst = this.crypts.instances.get(e.instance);
       for (const q of eligible) markCleared(q, inst.dungeon.id);
+      for (const q of eligible) this.guilds.helped(q, "bosses", 1, now);
+      for (const q of eligible) this.noteTime(q, inst, now);
+      if (inst.deep) for (const q of eligible) this.omenPurse(q, inst, now);
       for (const q of eligible) this.firstDescent(q, inst.dungeon, now, inst.deep);
       if (inst.deep) for (const q of eligible) if (!q.tally?.[`deep:${inst.dungeon.id}`]) tally(q, `deep:${inst.dungeon.id}`), tally(q, "deep");
       // A group the Dungeon Finder put together earns a satchel of coin and experience.
@@ -1390,6 +1425,30 @@ export class World {
         inst.enemies = inst.enemies.filter((o) => !o.summoned || o.hp > 0);
       }
     }
+  }
+  // The week's first deep descent pays a purse on top, for facing its omen (HW-244).
+  omenPurse(q, inst, now) {
+    if (q.omenWeek === questWeek(now)) return;
+    q.omenWeek = questWeek(now);
+    q.coins += OMEN_PURSE;
+    tally(q, "omens");
+    this.system(q, `You’ve faced the ${inst.omen.name} this week: ${OMEN_PURSE} gold.`, now);
+  }
+  // Best times (HW-245): from the first of the group setting foot inside to the final boss falling.
+  noteTime(q, inst, now) {
+    const id = `${inst.deep ? "deep:" : ""}${inst.dungeon.id}`,
+      time = Math.max(1000, now - inst.created),
+      best = q.times?.[id];
+    if (!best || time < best) (q.times ??= {})[id] = time;
+    if (best && time < best) tally(q, "bestTimes");
+    this.system(q, `${inst.dungeon.name} finished in ${playedText(time)}.${best ? (time < best ? ` Your best yet: it was ${playedText(best)}.` : ` Your best is ${playedText(best)}.`) : ""}`, now);
+  }
+  // /times: your best time in each dungeon you've finished.
+  listTimes(p, now) {
+    const list = DUNGEON_LIST.flatMap((d) => [d.id, `deep:${d.id}`].filter((id) => p.times?.[id]).map((id) => ({ id, name: `${d.name}${id.startsWith("deep:") ? " · deep" : ""}`, time: p.times[id] })));
+    this.system(p, list.length ? "Your best dungeon times:" : "Finish a dungeon and your time will be listed here.", now);
+    for (const t of list) this.system(p, `${t.name}: ${playedText(t.time)}`, now);
+    return { times: list };
   }
   // The day's first descent (HW-227): a dungeon near your level, not a raid.
   firstDescent(q, dungeon, now, deep = false) {
@@ -1776,10 +1835,16 @@ export class World {
       this.trades.tick(now);
       this.parties.tick(now);
       for (const p of online) {
+        followHome(this, p, now);
         this.settleLedger(p, now);
         award(this, p, now);
       }
     }
+    // Nightfall and daybreak (HW-243). Nothing is said when the world first wakes.
+    const night = this.isNight(now);
+    if (this.night !== undefined && this.night !== night)
+      for (const p of online) this.system(p, night ? `Night falls. Creatures out in the open are worth ${Math.round((NIGHT.bonus - 1) * 100)}% more until dawn, and they’ll notice you from further off.` : "The sun is up.", now);
+    this.night = night;
     this.playerGrid.build(online.filter((p) => !p.instance && !p.dead));
     // The world boss roams the Outer Ring, which isn’t in the demo.
     if (!this.demo) this.worldBoss.tick(now, online.filter((p) => !p.instance), dt);
@@ -1837,7 +1902,7 @@ export class World {
           !p.travel &&
           !inSanctuary(p) &&
           !e.threat.has(p.id) &&
-          distance(e, p) < aggroRadius(e.level ?? 1, p.level)
+          distance(e, p) < Math.min(14, aggroRadius(e.level ?? 1, p.level) * (!inst && !e.worldBoss && this.night ? NIGHT.notice : 1))
         )
           this.addThreat(e, p, 1, now);
       // Drop players who died, left, or fled into the camp's sanctuary.
@@ -1923,6 +1988,7 @@ export class World {
       resources: this.resources.map((r) => ({ ...r })),
       guilds: this.guilds.save(),
       loot: this.loot,
+      fishRecords: this.fishRecords,
       worldBoss: this.worldBoss.save(),
       enemies: this.enemies.filter((e) => !e.worldBoss && !e.band).map((e) => ({
         id: e.id,
@@ -1959,6 +2025,10 @@ export class World {
         pages: p.pages ?? [],
         bounties: p.bounties ?? null,
         ledger: p.ledger ?? {},
+        strays: p.strays ?? null,
+        fishRecords: p.fishRecords ?? {},
+        times: p.times ?? {},
+        omenWeek: p.omenWeek ?? null,
         home: p.home ?? "camp",
         waystoneReadyAt: p.waystoneReadyAt ?? 0,
         talents: p.talents ?? {},

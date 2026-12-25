@@ -11,6 +11,8 @@ import { COMPANION } from "./companions.js";
 import { SHRINE_REACH } from "./shrines.js";
 import { PAGE_REACH } from "./journal.js";
 import { GESTURES } from "./gestures.js";
+import { STRAY_REACH, strayOf } from "./strays.js";
+import { GEMS } from "./gems.js";
 import { withTalents } from "./talents.js";
 import { characterUi } from "./character-ui.js";
 import { accountUi } from "./accounts-ui.js";
@@ -194,7 +196,7 @@ function switchZone(instance) {
   sun.intensity = look.sun[1];
   zoom = Math.min(zoom, inside ? 9 : 30);
   // Models from the other zone are stale: drop and rebuild them.
-  for (const models of [playerModels, enemyModels, lootModels, portalModels, digModels, shrineModels, pageModels, bannerModels, petModels])
+  for (const models of [playerModels, enemyModels, lootModels, portalModels, digModels, shrineModels, pageModels, strayModels, bannerModels, petModels])
     for (const [id, g] of models) {
       scene.remove(g);
       models.delete(id);
@@ -248,6 +250,7 @@ const portalModels = new Map(),
   digModels = new Map(),
   shrineModels = new Map(),
   pageModels = new Map(),
+  strayModels = new Map(),
   bannerModels = new Map(),
   petModels = new Map();
 function avatar(p, modelKey = heroLook(p.classId, p.gender)) {
@@ -633,6 +636,16 @@ function pageModel() {
   scene.add(g);
   return g;
 }
+// Somebody lost (HW-240), waiting to be found.
+function strayModel(s) {
+  const g = npcModel({ ...s, role: "Lost" }),
+    tag = label("Walk them home · F", "#ffd6e6");
+  g.userData.interaction = null;
+  tag.position.y = 3;
+  tag.scale.set(3, 0.5, 1);
+  g.add(tag);
+  return g;
+}
 // The banner of an Ashen war band (HW-234).
 function bannerModel() {
   const g = new THREE.Group(),
@@ -657,17 +670,21 @@ const nearbyBanner = () => {
 function petModel(q) {
   const c = COMPANION[q.companion],
     g = new THREE.Group(),
-    rig = createRig(c.model, { tint: c.tint, size: c.size });
+    // Or a stray being walked home (HW-240).
+    rig = q.stray ? createRig(strayOf(q.stray).look) : createRig(c.model, { tint: c.tint, size: c.size });
   if (rig) g.add(rig.root);
   g.userData.rig = rig;
   g.userData.owner = q.owner;
   scene.add(g);
   return g;
 }
-const petsNearby = () =>
-  state.players
-    .filter((q) => COMPANION[q.companion] && !q.mounted && !q.dead)
-    .map((q) => ({ id: `${q.id}:${q.companion}`, owner: q.id, companion: q.companion, x: q.x - 1.2, z: q.z + 1 }));
+const petsNearby = () => {
+  const out = state.players.filter((q) => !q.mounted && !q.dead);
+  return [
+    ...out.filter((q) => COMPANION[q.companion]).map((q) => ({ id: `${q.id}:${q.companion}`, owner: q.id, companion: q.companion, x: q.x - 1.2, z: q.z + 1 })),
+    ...out.filter((q) => strayOf(q.leading)).map((q) => ({ id: `${q.id}:stray:${q.leading}`, owner: q.id, stray: q.leading, x: q.x + 1.6, z: q.z + 1.6 })),
+  ];
+};
 function animatePets(dt) {
   for (const g of petModels.values()) {
     const owner = playerModels.get(g.userData.owner);
@@ -1090,6 +1107,17 @@ function showItem(item) {
     $("item-detail").replaceChildren(element("strong", `${item.name} ×${item.count}`), element("small", `${reagentType(item.kind)} · kept in your pouch`), element("p", reagentText(item.kind)));
     return;
   }
+  // A gem isn't used: it's set from the gear it goes in (HW-241).
+  if (item.gem) {
+    selectedItem = item.template;
+    const g = GEMS[item.gem];
+    $("item-detail").replaceChildren(
+      element("strong", `${item.name} ×${item.count ?? 1}`),
+      element("p", `${g.text} when set in a piece of gear of level ${g.level} or higher. Setting it costs ${g.cost} gold.`),
+      element("small", "Select a weapon, chest piece or charm in your bags to set it."),
+    );
+    return;
+  }
   if (item.slot === "consumable") {
     selectedItem = item.template;
     const p = state.self,
@@ -1157,6 +1185,13 @@ function showItem(item) {
   };
   if (equipped) send("Take off", { type: "unequip", slot: item.slot });
   else send("Equip", { type: "equip", item: item.id });
+  // The gem it holds, and any in your bags that would fit (HW-241).
+  if (item.jewel) $("item-detail").append(element("small", `◆ ${GEMS[item.jewel].name}: ${GEMS[item.jewel].text}`));
+  for (const s of stackConsumables(p.inventory.filter((i) => i.gem))) {
+    const g = GEMS[s.gem];
+    if (item.jewel !== g.id && item.level >= g.level)
+      send(`${item.jewel ? "Replace its gem (lost for good) with a" : "Set a"} ${g.name.toLowerCase()} · ${g.text} · ${g.cost} gold`, { type: "gem", item: item.id, gem: s.ids[0] });
+  }
   // Blacksmiths can work gear up to +3 (HW-212).
   const t = item.temperCost;
   if (t)
@@ -1378,6 +1413,8 @@ function interactNearest() {
   if (canDig(state.self) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "dig" });
   // Over a loose page (HW-230).
   if ((state.pages ?? []).some((s) => Math.hypot(s.x - x, s.z - z) <= PAGE_REACH) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "page" });
+  // Beside somebody lost (HW-240).
+  if (!state.self.leading && (state.strays ?? []).some((s) => Math.hypot(s.x - x, s.z - z) <= STRAY_REACH) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "stray" });
   // At a wayside shrine (HW-222).
   const shrine = (state.shrines ?? []).find((s) => Math.hypot(s.x - x, s.z - z) <= SHRINE_REACH),
     answered = shrine && state.self.shrines.some((s) => s.name === shrine.name && !s.ready);
@@ -1584,6 +1621,7 @@ function updateModels() {
     [digModels, nearbyDig(), digModel],
     [shrineModels, state.shrines ?? [], shrineModel],
     [pageModels, state.pages ?? [], pageModel],
+    [strayModels, state.strays ?? [], strayModel],
     [bannerModels, nearbyBanner(), bannerModel],
     [petModels, petsNearby(), petModel],
     [telegraphModels, state.telegraphs ?? [], telegraphModel],
@@ -1856,7 +1894,8 @@ const SLASH_HELP = [
   "/pet [name] · call or dismiss a companion   /shrines · wayside shrines   /bestiary · creatures you know",
   "/outfit name, /outfit save name, /outfit forget name · change clothes in one go",
   "/journal · the surveyor’s lost pages   /zones · what’s left to do in each zone   /bounties · today’s notices",
-  "/deep · the deep descent: dungeons raised to level 35",
+  "/strays · who’s lost today   /records · the heaviest fish   /times · your best dungeon times",
+  "/deep · the deep descent: dungeons raised to level 35   /ping · mark where you stand on your group’s maps",
   `/${Object.keys(GESTURES).join(", /")} [name] · gestures`,
   "/fish · cast a line beside water   /share quest name · offer a quest to your group",
   "/friend [name], /unfriend name · your friends list   /friends · who’s on it",
@@ -1883,6 +1922,10 @@ async function slashCommand(text) {
   if (["zones", "ledger"].includes(c)) return achievementsUi.openTab("Zones");
   if (["journal", "pages"].includes(c)) return travelAction({ type: "journal" });
   if (["bounties", "bounty"].includes(c)) return travelAction({ type: "bounties" });
+  if (["strays", "stray", "lost"].includes(c)) return travelAction({ type: "strays" });
+  if (["records", "record"].includes(c)) return travelAction({ type: "records" });
+  if (["times", "time"].includes(c)) return travelAction({ type: "times" });
+  if (["ping", "mark"].includes(c)) return partyAction({ op: "ping" });
   if (c === "deep") return travelAction({ type: "deep" });
   if (Object.hasOwn(GESTURES, c)) return travelAction({ type: "gesture", id: c, name: arg });
   if (["outfit", "wear"].includes(c)) {
@@ -2495,7 +2538,7 @@ function render() {
   animateEffects(t, dt);
   animateCorpses(t);
   for (const g of shrineModels.values()) g.userData.flame.scale.set(1, 1 + Math.sin(t * 5 + g.position.x) * 0.15, 1);
-  for (const g of npcModels.values()) g.userData.rig?.update(dt, {});
+  for (const models of [npcModels, strayModels]) for (const g of models.values()) g.userData.rig?.update(dt, {});
   predictOwnMovement(dt);
   for (const models of [playerModels, enemyModels])
     for (const g of models.values()) {

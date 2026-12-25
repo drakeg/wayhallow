@@ -3,6 +3,8 @@ import { ITEMS, isGear, itemName } from "./content.js";
 import { spareGear } from "./commerce.js";
 import { SMITH_TIERS } from "./content-world.js";
 import { REAGENTS, POUCH_LIMIT } from "../public/reagents.js";
+import { GEMS } from "../public/gems.js";
+import { randomUUID } from "node:crypto";
 import { count as tally } from "./achievements.js";
 
 const YIELD = { Uncommon: 2, Rare: 4, Epic: 7 };
@@ -34,7 +36,9 @@ export function salvage(world, p, a, fail) {
   for (const [ore, n] of Object.entries(got)) fail(p.materials[ore] + n > POUCH_LIMIT, `Your pouch can’t hold ${n} more ${REAGENTS[ore].name}.`);
   for (const [ore, n] of Object.entries(got)) p.materials[ore] += n;
   const gone = new Set(list);
-  p.inventory = p.inventory.filter((i) => !gone.has(i));
+  // A set gem comes out whole, into the space the piece leaves (HW-241).
+  const gems = list.filter((i) => GEMS[i.jewel]).map((i) => ({ id: randomUUID(), template: i.jewel }));
+  p.inventory = [...p.inventory.filter((i) => !gone.has(i)), ...gems];
   tally(p, "salvaged", list.length);
-  return { message: `Salvaged ${list.length > 1 ? `${list.length} pieces` : itemName(list[0])}: ${Object.entries(got).map(([ore, n]) => `${REAGENTS[ore].name} ×${n}`).join(", ")}.` };
+  return { message: `Salvaged ${list.length > 1 ? `${list.length} pieces` : itemName(list[0])}: ${Object.entries(got).map(([ore, n]) => `${REAGENTS[ore].name} ×${n}`).join(", ")}${gems.length ? `, and the ${GEMS[gems[0].template].name.toLowerCase()} set in it` : ""}.` };
 }
