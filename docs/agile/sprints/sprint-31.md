@@ -43,7 +43,7 @@
 ## Progress log
 - **2026-12-25, loop 1:** all ten items. `npm run check` and `npm test` pass (274), in the cloud workspace on Node 22 and on the Product Owner’s MacBook Air (M2) on Node 26.
 - **Browser check** on that Mac, in headless Chrome with a throwaway world: taking bounties, learning swift riding, picking up a page, two gestures, a war band and its flag on the map, the Zones and Journal tabs, storing everything, and entering a deep Hollow Crypt. No page errors, and about 60 frames a second inside the crypt. This isn’t the busy-zone measurement HW-105 asks for.
-- **After that check:** paid bounties were taking up the objectives list, so it now shows unpaid ones only. That change was tested by CI, not on the Mac.
+- **Loop 2:** paid bounties were taking up the objectives list, so it now shows unpaid ones only. The same browser run passed again on the Mac with it in.
 - Fixed a flaky test from Sprint 29: a chest’s 20% chance of a whistle, added in Sprint 30, could give it a third item.
 - Not played through: a whole war band or a deep boss fight. Tests cover their rules and rewards, not how hard they feel.
 
