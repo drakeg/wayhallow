@@ -62,6 +62,7 @@ test("HW-210: digging at the ✕ turns up a chest, once, and the map survives a 
   const w = new World({}),
     { a, p, act } = hero(w, "Digger");
   w.enemies = [];
+  w.random = () => 0.5; // no lucky whistle in the chest (HW-220)
   p.level = 8;
   assert.throws(() => act({ type: "dig" }), /no treasure map/);
   p.treasure = { zone: "downs", x: 700, z: 60 };
