@@ -227,7 +227,7 @@ export class World {
     fail(want && !to, "Nobody by that name is close enough to notice.");
     p.lastGesture = now;
     this.back(p, now);
-    for (const q of near) if (q === p || !this.ignores(q, p)) this.system(q, `${p.name} ${to ? g.at.replace("%", to === q ? "you" : to.name) : g.alone}`, now);
+    for (const q of near) if (q === p || !this.ignores(q, p)) this.system(q, `${p.name} ${to ? g.at.replaceAll("%", to === q ? "you" : to.name) : g.alone}`, now);
     this.event("gesture", { from: p.id, clip: g.clip, x: p.x, z: p.z, zone: zoneOf(p) }, now);
     return { gesture: a.id };
   }
