@@ -30,6 +30,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Parties } from "./party.js";
 import { Guilds } from "./guild.js";
 import { Crypts, walkableAt } from "./crypt.js";
+import { DEEP, setDeep } from "./crypt.js";
 import { CRYPT, DUNGEON_LIST, DUNGEONS, dungeonOf } from "../public/dungeon-layout.js";
 import { DUNGEON_LOOT, SMITH_RECIPES } from "./content-world.js";
 import { Grid, VIEW, AWAKE_RADIUS, contentKey } from "./interest.js";
@@ -55,6 +56,11 @@ import { inBestiary, quarryBonus, rankFor, slain } from "../public/bestiary.js";
 import { salvage, salvageYield } from "./salvage.js";
 import { peddle, waresView } from "./peddler.js";
 import { outfitAct, outfitsView } from "./outfits.js";
+import { listPages, pagesNear, takePage } from "./journal.js";
+import { bountiesView, bountyOffer, listBounties, noteBounty, takeBounties } from "./bounties.js";
+import { Warbands } from "./warbands.js";
+import { ledgerGold, zoneDone } from "../public/ledger.js";
+import { GESTURES } from "../public/gestures.js";
 // The first dungeon you finish each day pays extra (HW-227), if it's anywhere near your level.
 export const DESCENT = { gold: 5, xp: 60, within: 5 };
 // Rested experience (HW-193): a full pool is a level and a half of experience. It takes 24 hours in
@@ -183,6 +189,7 @@ export class World {
     this.trades = new Trades(this);
     this.crypts = new Crypts(this);
     this.worldBoss = new WorldBoss(this, saved.worldBoss);
+    this.warbands = new Warbands(this);
     this.guilds = new Guilds(this, saved.guilds, {
       signatures: charterSignatures ?? (Number(process.env.WAYHALLOW_CHARTER_SIGNATURES ?? process.env.HEARTHWILD_CHARTER_SIGNATURES) || 2),
     });
@@ -204,7 +211,36 @@ export class World {
     this.system(p, `Waystone interrupted${why ? ` (${why})` : ""}.`, now);
   }
   zoneName(p) {
-    return p.instance ? (dungeonOf(p.instance) ?? CRYPT).name : subzoneAt(p.x, p.z);
+    return p.instance ? `${(dungeonOf(p.instance) ?? CRYPT).name}${this.crypts.instances.get(p.instance)?.deep ? " · deep" : ""}` : subzoneAt(p.x, p.z);
+  }
+  rideSpeed(p) {
+    return p.swift ? RIDING.swift.speed : RIDING.speed;
+  }
+  // /wave and the rest (HW-235): everyone of your faction close by sees it, and you act it out.
+  gesture(p, a, now, fail) {
+    const g = Object.hasOwn(GESTURES, a.id ?? "") ? GESTURES[a.id] : null;
+    fail(!g, "Choose a gesture. /help lists them.");
+    fail(now - (p.lastGesture ?? -Infinity) < 1500, "One thing at a time.", 429);
+    const want = typeof a.name === "string" ? a.name.trim().toLowerCase() : "",
+      near = [...this.players.values()].filter((q) => q.faction === p.faction && now - q.seen < 15000 && zoneOf(q) === zoneOf(p) && distance(q, p) <= 18),
+      to = want ? near.find((q) => q !== p && q.name.toLowerCase() === want) : null;
+    fail(want && !to, "Nobody by that name is close enough to notice.");
+    p.lastGesture = now;
+    this.back(p, now);
+    for (const q of near) if (q === p || !this.ignores(q, p)) this.system(q, `${p.name} ${to ? g.at.replaceAll("%", to === q ? "you" : to.name) : g.alone}`, now);
+    this.event("gesture", { from: p.id, clip: g.clip, x: p.x, z: p.z, zone: zoneOf(p) }, now);
+    return { gesture: a.id };
+  }
+  // A zone with nothing left to do in it pays once (HW-236).
+  settleLedger(p, now) {
+    for (const zone of Object.keys(ZONES)) {
+      if (p.ledger?.[zone] || !zoneDone(p, zone)) continue;
+      (p.ledger ??= {})[zone] = true;
+      const gold = ledgerGold(zone);
+      p.coins += gold;
+      tally(p, "ledger");
+      this.system(p, `You’ve done all there is to do in ${ZONES[zone].name}: ${gold} gold.`, now);
+    }
   }
   // Enemies that share the player's zone: the open world, or their dungeon copy.
   enemiesFor(p) {
@@ -605,6 +641,11 @@ export class World {
         outfits: outfitsView(p),
         blessing: p.blessing ?? null,
         shrines: shrinesFound(p, now),
+        pages: p.pages ?? [],
+        ledger: Object.keys(p.ledger ?? {}),
+        bounties: bountiesView(p, now),
+        deep: !!p.deep,
+        rideSpeed: this.rideSpeed(p),
         wares: waresView(this, p, now),
         rested: Math.floor(p.rested ?? 0),
         professions: p.professions,
@@ -635,7 +676,7 @@ export class World {
         inCombat: (p.combatUntil ?? 0) > now,
         dead: !!p.dead,
         eating: p.eating ?? null,
-        subzone: p.instance ? (dungeonOf(p.instance) ?? CRYPT).name : subzoneAt(p.x, p.z),
+        subzone: p.instance ? this.zoneName(p) : subzoneAt(p.x, p.z),
         zone: p.instance ? (dungeonOf(p.instance) ?? CRYPT).name : ZONES[zoneAt(p.x, p.z)].name,
         sanctuary: !p.instance && inSanctuary(p),
         instance: p.instance ?? null,
@@ -670,6 +711,8 @@ export class World {
       demo: this.demo,
       stirring: stirringZones(now, this.demo),
       shrines: shrinesNear(this, p, VIEW.resources),
+      pages: pagesNear(this, p, VIEW.resources),
+      warband: this.warbands.where(),
       telegraphs: p.instance ? (this.crypts.instances.get(p.instance)?.telegraphs ?? []).map(({ boss, ...t }) => t) : this.worldBoss.near(p),
       worldBoss: this.worldBoss.where(),
       // The herb finder: every patch ready to pick in the zone the map shows (or the whole world).
@@ -719,6 +762,8 @@ export class World {
     }
     const trade = a.type === "vault" ? vaultAct(this, p, a, reject) : commerce(p, a, this.npcs, now, this.professionCap);
     if (trade) {
+      // Nobody eats in the saddle (HW-239).
+      if (a.type === "consume" && p.eating) this.dismount(p);
       if (["active", "ready"].includes(p.quests.starleaf.status)) {
         p.quests.starleaf.progress = Math.min(4, p.materials.starleaf);
         p.quests.starleaf.status =
@@ -758,6 +803,11 @@ export class World {
     if (a.type === "shrine") return touchShrine(this, p, now, reject);
     if (a.type === "shrines") return listShrines(this, p, now);
     if (a.type === "peddle") return peddle(this, p, a, now, reject);
+    if (a.type === "page") return takePage(this, p, now, reject);
+    if (a.type === "journal") return listPages(this, p, now);
+    if (a.type === "bounties") return a.op === "take" ? takeBounties(this, p, now, reject) : listBounties(this, p, now);
+    if (a.type === "deep") return setDeep(this, p, reject);
+    if (a.type === "gesture") return this.gesture(p, a, now, reject);
     if (a.type === "outfit") return outfitAct(p, a, reject);
     if (a.type === "named") return this.namedList(p, now);
     if (a.type === "inspect") return this.inspect(p, a, now, reject);
@@ -806,6 +856,16 @@ export class World {
     if (a.type === "riding") {
       const npc = this.npcs.find((n) => n.id === p.talkedNpc && n.stable);
       reject(!npc || distance(p, npc) > 4.5, "Speak to a stablemaster to learn riding.");
+      if (a.swift) {
+        const { level, cost } = RIDING.swift;
+        reject(!p.riding, "Learn to ride first.");
+        reject(p.swift, "You already ride as fast as anyone can teach you.");
+        reject(p.level < level, `Swift riding is taught from level ${level}.`);
+        reject(p.coins < cost, `Swift riding lessons cost ${cost} gold.`);
+        p.coins -= cost;
+        p.swift = true;
+        return { message: "You learned swift riding! Every mount you call is faster for it." };
+      }
       reject(p.riding, "You already know how to ride.");
       reject(p.level < RIDING.level, `Riding is taught from level ${RIDING.level}.`);
       reject(p.coins < RIDING.cost, `Riding lessons cost ${RIDING.cost} gold.`);
@@ -885,9 +945,9 @@ export class World {
             return { id: s.id, name: s.name, known: this.knownStop(p, s), fare: r ? caravanFare(r.length) : null, seconds: r ? Math.round(r.length / CARAVAN_SPEED) : null };
           })
         : null;
-      const riding = npc.stable ? { known: !!p.riding, level: RIDING.level, cost: RIDING.cost } : null;
+      const riding = npc.stable ? { known: !!p.riding, level: RIDING.level, cost: RIDING.cost, swift: { known: !!p.swift, level: RIDING.swift.level, cost: RIDING.swift.cost } } : null;
       const inn = npc.inn ? { home: p.home ?? "camp", here: npc.inn, name: stopById(npc.inn).name } : null;
-      return { npc, quest: QUESTS[npc.quest], progress: p.quests[npc.quest], locked: this.questLock(p, QUESTS[npc.quest]), deliveries, destinations, riding, inn };
+      return { npc, quest: QUESTS[npc.quest], progress: p.quests[npc.quest], locked: this.questLock(p, QUESTS[npc.quest]), deliveries, destinations, riding, inn, ...(npc.bounties && { bounties: bountyOffer(this, p, now) }) };
     }
     if (a.type === "quest") {
       const quest =
@@ -1092,6 +1152,14 @@ export class World {
       429,
     );
     let recipients, whisperTo;
+    // "/w name message": names can have spaces, so the longest one that fits wins (HW-239).
+    if (a.channel === "whisper" && a.byLine) {
+      const line = a.text.trim(),
+        q = this.online(now).filter((q) => line.toLowerCase().startsWith(`${q.name.toLowerCase()} `)).sort((x, y) => y.name.length - x.name.length)[0];
+      reject(!q, "Whisper to an online adventurer of the same faction.");
+      a = { ...a, to: q.name, text: line.slice(q.name.length + 1) };
+      reject(!a.text.trim(), "Write 1–280 characters without control characters.");
+    }
     if (a.channel === "whisper") {
       // /r answers whoever whispered you last (HW-174).
       if (a.reply) reject(!p.replyTo, "No one has whispered you yet.");
@@ -1230,15 +1298,18 @@ export class World {
         const before = rankFor(slain(q, e.kind));
         tally(q, `slain:${e.kind}`);
         const rank = rankFor(slain(q, e.kind));
+        noteBounty(this, q, e, now);
         if (rank !== before) this.system(q, `Bestiary: you are now ${rank.name} with the ${e.named ? "kin of " : ""}${e.name}: +${Math.round(rank.bonus * 100)}% damage against them.`, now);
       }
       const capped = this.levelCap >= MAX_LEVEL && q.level >= this.levelCap,
         gold = addExperience(q, xp, this.levelCap);
       if (xp) this.event("xp", { to: q.id, amount: xp, name: e.name, x: e.x, z: e.z, zone: zoneOf(e), ...(rested && { rested }), ...(capped && { capped, gold }) }, now);
       const items = e.boss
-        ? [{ id: randomUUID(), template: ((list) => list[Math.floor(this.random() * list.length)])(DUNGEON_LOOT[e.spec] ?? DUNGEON_LOOT[dungeonOf(e.instance)?.id] ?? DUNGEON_LOOT["hollow-crypt"]) }]
+        ? [{ id: randomUUID(), ...(e.deep && { temper: DEEP.temper }), template: ((list) => list[Math.floor(this.random() * list.length)])(DUNGEON_LOOT[e.deep ? DEEP.loot : e.spec] ?? DUNGEON_LOOT[dungeonOf(e.instance)?.id] ?? DUNGEON_LOOT["hollow-crypt"]) }]
         : e.named
           ? [{ id: randomUUID(), template: this.random() < NAMED_RULES.trophyChance ? TROPHIES[e.named] : this.zoneRare(e) }]
+        : e.captain
+          ? [{ id: randomUUID(), template: this.zoneRare(e) }]
         : e.summoned
           ? []
           : template
@@ -1252,13 +1323,14 @@ export class World {
         ownerId: q.id,
         x: e.x,
         z: e.z,
-        coins: e.worldBoss ? WORLD_BOSS.coins : e.boss ? (dungeonOf(e.instance)?.raid ? 150 : 60) : Math.round(this.rollCoins(e) * (e.named ? 4 : 1) * stirred * blessed(q, now)),
+        coins: e.worldBoss ? WORLD_BOSS.coins : e.boss ? (dungeonOf(e.instance)?.raid || e.deep ? 150 : 60) : Math.round(this.rollCoins(e) * (e.named ? 4 : 1) * stirred * blessed(q, now)),
         items,
         expiresAt: now + 300000,
         zone: zoneOf(e),
       });
       const progress = q.quests.wildgrowth;
-      if (progress.status === "active") {
+      // Woodland creatures, as Elowen asks: not just anything, anywhere (HW-239).
+      if (progress.status === "active" && !e.instance && (e.zoneId ?? "stillwood") === "stillwood") {
         progress.progress = Math.min(3, progress.progress + 1);
         if (progress.progress === 3) progress.status = "ready";
       }
@@ -1285,6 +1357,7 @@ export class World {
           }
         }
     }
+    if (e.band) this.warbands.fell(e, eligible, now);
     if (e.worldBoss) {
       for (const q of eligible) tally(q, "worldBoss");
       // The Colossus Bounty is ready for everyone who earned credit for the kill (HW-183).
@@ -1296,7 +1369,8 @@ export class World {
     if (e.boss && this.crypts.instances.get(e.instance)?.boss === e) {
       const inst = this.crypts.instances.get(e.instance);
       for (const q of eligible) markCleared(q, inst.dungeon.id);
-      for (const q of eligible) this.firstDescent(q, inst.dungeon, now);
+      for (const q of eligible) this.firstDescent(q, inst.dungeon, now, inst.deep);
+      if (inst.deep) for (const q of eligible) if (!q.tally?.[`deep:${inst.dungeon.id}`]) tally(q, `deep:${inst.dungeon.id}`), tally(q, "deep");
       // A group the Dungeon Finder put together earns a satchel of coin and experience.
       const finderParty = inst && [...this.parties.byId.values()].find((g) => g.finder === inst.dungeon.id && inst.key.endsWith(`party:${g.id}`));
       if (finderParty && !inst.finderPaid) {
@@ -1318,8 +1392,8 @@ export class World {
     }
   }
   // The day's first descent (HW-227): a dungeon near your level, not a raid.
-  firstDescent(q, dungeon, now) {
-    const level = dungeon.bossLevel ?? dungeon.levels[1];
+  firstDescent(q, dungeon, now, deep = false) {
+    const level = deep ? DEEP.boss : dungeon.bossLevel ?? dungeon.levels[1];
     if (dungeon.raid || q.firstDescent === questDay(now) || level < q.level - DESCENT.within) return;
     q.firstDescent = questDay(now);
     const gold = level * DESCENT.gold,
@@ -1664,7 +1738,7 @@ export class World {
     }
     for (const p of online)
       if (now - p.inputAt < 400 && !p.dead && !p.travel) {
-        const speed = 5 * (p.mounted ? RIDING.speed : 1);
+        const speed = 5 * (p.mounted ? this.rideSpeed(p) : 1);
         if (p.instance) {
           // Inside the crypt, slide along walls instead of passing through them.
           const nx = p.x + p.input.x * 5 * dt,
@@ -1701,11 +1775,15 @@ export class World {
       this.finder.tick(now);
       this.trades.tick(now);
       this.parties.tick(now);
-      for (const p of online) award(this, p, now);
+      for (const p of online) {
+        this.settleLedger(p, now);
+        award(this, p, now);
+      }
     }
     this.playerGrid.build(online.filter((p) => !p.instance && !p.dead));
     // The world boss roams the Outer Ring, which isn’t in the demo.
     if (!this.demo) this.worldBoss.tick(now, online.filter((p) => !p.instance), dt);
+    this.warbands.tick(now, online);
     this.tickEnemies(this.enemies, online.filter((p) => !p.instance), dt, now, null);
     this.enemyGrid.build(this.enemies);
     for (const inst of this.crypts.instances.values())
@@ -1714,7 +1792,7 @@ export class World {
   tickEnemies(enemies, online, dt, now, inst) {
     for (const e of enemies) {
       if (e.hp <= 0) {
-        if (inst || e.worldBoss) continue;
+        if (inst || e.worldBoss || e.band) continue;
         if (now >= e.respawnAt) {
           const pos = monsterPosition(
             this.random,
@@ -1846,7 +1924,7 @@ export class World {
       guilds: this.guilds.save(),
       loot: this.loot,
       worldBoss: this.worldBoss.save(),
-      enemies: this.enemies.filter((e) => !e.worldBoss).map((e) => ({
+      enemies: this.enemies.filter((e) => !e.worldBoss && !e.band).map((e) => ({
         id: e.id,
         x: e.x,
         z: e.z,
@@ -1877,6 +1955,10 @@ export class World {
         quests: p.quests,
         explored: p.explored,
         riding: !!p.riding,
+        swift: !!p.swift,
+        pages: p.pages ?? [],
+        bounties: p.bounties ?? null,
+        ledger: p.ledger ?? {},
         home: p.home ?? "camp",
         waystoneReadyAt: p.waystoneReadyAt ?? 0,
         talents: p.talents ?? {},

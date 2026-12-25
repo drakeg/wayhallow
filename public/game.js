@@ -1,7 +1,7 @@
 import { gameMenu } from "./game-menu.js";
 import { servicesUi } from "./services-ui.js";
 import { WORLD_HALF, WORLD_SIZE, WORLD_LIMIT } from "./world-config.js";
-import { zoneWeights, zoneAt, insideHouse } from "./terrain.js";
+import { ZONES, zoneWeights, zoneAt, insideHouse } from "./terrain.js";
 import { createAudio, loadVolumes } from "./audio.js";
 import { ranked, RANK_NAMES } from "./ui-model.js";
 import { REAGENTS, REAGENT_IDS, isFish, isOre } from "./reagents.js";
@@ -9,6 +9,8 @@ import { WATERS, waterAt } from "./fishing.js";
 import { canDig } from "./treasure.js";
 import { COMPANION } from "./companions.js";
 import { SHRINE_REACH } from "./shrines.js";
+import { PAGE_REACH } from "./journal.js";
+import { GESTURES } from "./gestures.js";
 import { withTalents } from "./talents.js";
 import { characterUi } from "./character-ui.js";
 import { accountUi } from "./accounts-ui.js";
@@ -192,7 +194,7 @@ function switchZone(instance) {
   sun.intensity = look.sun[1];
   zoom = Math.min(zoom, inside ? 9 : 30);
   // Models from the other zone are stale: drop and rebuild them.
-  for (const models of [playerModels, enemyModels, lootModels, portalModels, digModels, shrineModels, petModels])
+  for (const models of [playerModels, enemyModels, lootModels, portalModels, digModels, shrineModels, pageModels, bannerModels, petModels])
     for (const [id, g] of models) {
       scene.remove(g);
       models.delete(id);
@@ -245,6 +247,8 @@ const portalModels = new Map(),
   lootModels = new Map(),
   digModels = new Map(),
   shrineModels = new Map(),
+  pageModels = new Map(),
+  bannerModels = new Map(),
   petModels = new Map();
 function avatar(p, modelKey = heroLook(p.classId, p.gender)) {
   const rig = createRig(modelKey);
@@ -613,6 +617,42 @@ function shrineModel(s) {
   scene.add(g);
   return g;
 }
+// A loose page of the surveyor's journal (HW-230), pinned under a stone.
+function pageModel() {
+  const g = new THREE.Group(),
+    paper = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.03, 0.75), new THREE.MeshStandardMaterial({ color: "#f3e6bf", roughness: 0.9, emissive: "#6a5a2a", emissiveIntensity: 0.5 })),
+    stone = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshStandardMaterial({ color: "#8d877b", roughness: 1 })),
+    tag = label("Loose page · F", "#f7ebc4");
+  paper.position.y = 0.16;
+  paper.rotation.set(0.12, 0.5, 0.05);
+  stone.position.set(0.1, 0.24, -0.12);
+  stone.scale.y = 0.7;
+  tag.position.y = 1.3;
+  tag.scale.set(2.6, 0.5, 1);
+  g.add(paper, stone, tag);
+  scene.add(g);
+  return g;
+}
+// The banner of an Ashen war band (HW-234).
+function bannerModel() {
+  const g = new THREE.Group(),
+    pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 4.6, 6), new THREE.MeshStandardMaterial({ color: "#4a3a2a", roughness: 0.9 })),
+    cloth = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2, 0.05), new THREE.MeshStandardMaterial({ color: "#8c2f22", roughness: 0.9 })),
+    mark = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.08), new THREE.MeshStandardMaterial({ color: "#d9d2c4", roughness: 0.9 }));
+  pole.position.y = 2.3;
+  cloth.position.set(0.72, 3.4, 0);
+  mark.position.set(0.72, 3.5, 0);
+  mark.rotation.z = Math.PI / 4;
+  for (const m of [pole, cloth, mark]) (m.castShadow = true), g.add(m);
+  scene.add(g);
+  return g;
+}
+const nearbyBanner = () => {
+  const b = state.warband,
+    { x, z, instance } = state.self;
+  // Two paces off its captain, who stands at the middle.
+  return b && !instance && Math.hypot(b.x - x, b.z - z) < 110 ? [{ id: `banner-${b.x}-${b.z}`, x: b.x + 2, z: b.z - 1 }] : [];
+};
 // A companion (HW-220) trotting after its adventurer. Purely for show: the server only knows whose it is.
 function petModel(q) {
   const c = COMPANION[q.companion],
@@ -730,10 +770,16 @@ function questHint(id, def) {
   return { label: "Find the nearest target", target: true };
 }
 function updateQuests() {
-  const fingerprint = JSON.stringify(state.self.quests);
+  const fingerprint = JSON.stringify([state.self.quests, state.self.bounties]);
   if (fingerprint === questFingerprint) return;
   questFingerprint = fingerprint;
   $("quest-list").replaceChildren();
+  // Today's unpaid bounties come first (HW-231).
+  for (const b of (state.self.bounties ?? []).filter((b) => b.progress < b.required)) {
+    const row = element("div", undefined, "quest-row");
+    row.append(element("h3", `Bounty: ${b.name}`), element("p", `Defeat them: ${b.progress} / ${b.required}`), element("small", ZONES[b.zone].name));
+    $("quest-list").append(row);
+  }
   for (const [id, q] of Object.entries(state.self.quests)) {
     const def = state.questDefinitions[id],
       // A delivery is handed to whoever it's addressed to, not back to its giver (HW-209).
@@ -1223,6 +1269,20 @@ function dialogueExtras(data) {
       () => api("/api/actions", { type: "riding" }),
       data.riding.known || state.self.level < data.riding.level,
     );
+  // The second lesson, once you've had the first (HW-232).
+  if (data.riding?.known)
+    option(
+      data.riding.swift.known ? "You already know swift riding" : `Learn swift riding · ${data.riding.swift.cost} gold`,
+      data.riding.swift.known ? "Your mounts run at twice your walking pace" : `Requires level ${data.riding.swift.level} · mounts run at twice your walking pace`,
+      () => api("/api/actions", { type: "riding", swift: true }),
+      data.riding.swift.known || state.self.level < data.riding.swift.level,
+    );
+  // The bounty board (HW-231).
+  if (data.bounties) {
+    for (const b of data.bounties.list)
+      box.append(element("p", `${b.progress >= b.required ? "✓ " : ""}${b.name}: ${data.bounties.taken ? `${b.progress} / ${b.required}` : `defeat ${b.required}`} · ${ZONES[b.zone].name} · ${b.gold} gold + ${b.xp} XP`));
+    option(data.bounties.taken ? "Today’s notices are yours" : "Take today’s three notices", data.bounties.taken ? "Three more tomorrow" : "Paid wherever you stand when each is done", () => api("/api/actions", { type: "bounties", op: "take" }), data.bounties.taken);
+  }
   if (data.inn)
     option(
       data.inn.home === data.inn.here ? `${data.inn.name} is your home` : `Make ${data.inn.name} your home`,
@@ -1316,6 +1376,8 @@ function interactNearest() {
     close = options[0] && Math.hypot(options[0].x - x, options[0].z - z) <= 5;
   // Standing on the ✕, F digs (HW-210).
   if (canDig(state.self) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "dig" });
+  // Over a loose page (HW-230).
+  if ((state.pages ?? []).some((s) => Math.hypot(s.x - x, s.z - z) <= PAGE_REACH) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "page" });
   // At a wayside shrine (HW-222).
   const shrine = (state.shrines ?? []).find((s) => Math.hypot(s.x - x, s.z - z) <= SHRINE_REACH),
     answered = shrine && state.self.shrines.some((s) => s.name === shrine.name && !s.ready);
@@ -1430,6 +1492,10 @@ function showEvents() {
     seenEvents.add(key);
     if (seenEvents.size > 200)
       seenEvents.delete(seenEvents.values().next().value);
+    if (event.kind === "gesture") {
+      playerModels.get(event.from)?.userData.rig?.play(event.clip);
+      continue;
+    }
     if (event.kind === "hit") {
       // A creature strikes a player: creature attack animation, player flinch.
       const mob = enemyModels.get(event.from),
@@ -1517,6 +1583,8 @@ function updateModels() {
     [portalModels, state.portals ?? [], portalModel],
     [digModels, nearbyDig(), digModel],
     [shrineModels, state.shrines ?? [], shrineModel],
+    [pageModels, state.pages ?? [], pageModel],
+    [bannerModels, nearbyBanner(), bannerModel],
     [petModels, petsNearby(), petModel],
     [telegraphModels, state.telegraphs ?? [], telegraphModel],
   ]) {
@@ -1787,6 +1855,9 @@ const SLASH_HELP = [
   "/dig · dig at your map’s ✕   /treasure [drop] · where your map leads   /stirring · today’s richer zones",
   "/pet [name] · call or dismiss a companion   /shrines · wayside shrines   /bestiary · creatures you know",
   "/outfit name, /outfit save name, /outfit forget name · change clothes in one go",
+  "/journal · the surveyor’s lost pages   /zones · what’s left to do in each zone   /bounties · today’s notices",
+  "/deep · the deep descent: dungeons raised to level 35",
+  `/${Object.keys(GESTURES).join(", /")} [name] · gestures`,
   "/fish · cast a line beside water   /share quest name · offer a quest to your group",
   "/friend [name], /unfriend name · your friends list   /friends · who’s on it",
   "/me action · an emote for those nearby   /inspect name · someone’s level and gear",
@@ -1808,7 +1879,12 @@ async function slashCommand(text) {
   if (["stirring", "stir"].includes(c)) return travelAction({ type: "stirring" });
   if (["pet", "companion"].includes(c)) return travelAction({ type: "companion", id: arg || null });
   if (["shrines", "shrine"].includes(c)) return travelAction({ type: "shrines" });
-  if (["bestiary", "beasts"].includes(c)) return achievementsUi.openBestiary();
+  if (["bestiary", "beasts"].includes(c)) return achievementsUi.openTab("Bestiary");
+  if (["zones", "ledger"].includes(c)) return achievementsUi.openTab("Zones");
+  if (["journal", "pages"].includes(c)) return travelAction({ type: "journal" });
+  if (["bounties", "bounty"].includes(c)) return travelAction({ type: "bounties" });
+  if (c === "deep") return travelAction({ type: "deep" });
+  if (Object.hasOwn(GESTURES, c)) return travelAction({ type: "gesture", id: c, name: arg });
   if (["outfit", "wear"].includes(c)) {
     const [, op, name] = arg.match(/^(?:(save|forget)\s+)?(.*)$/i);
     return travelAction({ type: "outfit", op: op?.toLowerCase() ?? "wear", name });
@@ -1851,7 +1927,7 @@ async function slashCommand(text) {
   if (["s", "say"].includes(c)) return send("nearby", arg);
   if (["me", "e", "emote"].includes(c)) return send("emote", arg);
   if (["f", "faction"].includes(c)) return send("faction", arg);
-  if (["w", "whisper", "tell", "t"].includes(c)) return send("whisper", rest.slice(1).join(" "), rest[0]);
+  if (["w", "whisper", "tell", "t"].includes(c)) return act({ type: "chat", channel: "whisper", text: arg, byLine: true });
   if (["r", "reply"].includes(c))
     return api("/api/actions", { type: "chat", channel: "whisper", text: arg, reply: true }).catch((e) => uiError(e.message));
   uiError(`Unknown command /${cmd}. Type /help for the list.`);
@@ -2219,7 +2295,7 @@ function predictOwnMovement(dt) {
           return !!d && walkableIn(d, x - d.origin.x, z - d.origin.z);
         }
       : (x, z) => Math.abs(x) <= WORLD_LIMIT && Math.abs(z) <= WORLD_LIMIT && !insideHouse(x, z),
-    speed = self.instance ? 5 : 5 * (self.mounted ? 1.6 : 1),
+    speed = self.instance ? 5 : 5 * (self.mounted ? (self.rideSpeed ?? 1.6) : 1),
     pos = predictor.step(now, dt, input, speed, canStand);
   own.userData.target = { x: pos.x, z: pos.z };
 }

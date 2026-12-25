@@ -71,7 +71,7 @@ export function createFinderUi({ getState, act, serverNow, onOpen, focusWorld })
     const s = getState();
     if (!s || win.hidden) return;
     const f = s.self.finder,
-      key = JSON.stringify([f, s.self.level, s.self.party?.leader, chosen && [...chosen]]);
+      key = JSON.stringify([f, s.self.level, s.self.party?.leader, s.self.deep, chosen && [...chosen]]);
     if (key === fingerprint) return updateClock(s);
     fingerprint = key;
     win.replaceChildren();
@@ -136,6 +136,15 @@ export function createFinderUi({ getState, act, serverNow, onOpen, focusWorld })
       body.append(el("p", "gw-hint", "When a group is found, everyone gets a ready check. Accept, and you’re carried straight into a fresh copy of the dungeon. Walk out through the portal to return here. Finishing the dungeon pays a bonus satchel of gold and experience."));
     }
     body.append(actions);
+    // The deep descent (HW-233), for walking in through a dungeon's own door.
+    if (s.self.level >= 35) {
+      const b = button(s.self.deep ? "Deep descent: on" : "Deep descent: off", () => act({ type: "deep" }), "gw-button gw-secondary"),
+        row = el("div", "gw-actions");
+      b.disabled = !leader;
+      b.setAttribute("aria-pressed", !!s.self.deep);
+      row.append(b);
+      body.append(row, el("p", "gw-hint", "While it’s on, any dungeon you walk into (not raids, or groups from the Finder) is raised to level 35, with a level-37 boss who gives up a tempered Epic. Your group’s leader chooses."));
+    }
     updateClock(s);
   }
   function updateClock(s) {

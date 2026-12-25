@@ -2,6 +2,8 @@
 // earn, your points, and a choice of title from the ones you've unlocked.
 import { BESTIARY, knownKinds, nextRank, rankFor, slain } from "./bestiary.js";
 import { ZONES } from "./terrain.js";
+import { PAGES } from "./journal.js";
+import { ledger, ledgerGold } from "./ledger.js";
 import { ACHIEVEMENTS, CATEGORIES, TITLES, titled } from "./achievements.js";
 
 const el = (tag, className, text) => {
@@ -38,7 +40,7 @@ export function createAchievementsUi({ act, onOpen, focusWorld }) {
     if (!state || win.hidden) return;
     const p = state.self,
       got = p.achievements ?? {},
-      key = JSON.stringify([got, p.titleId, category, p.level, p.kills, p.tally, p.explored?.length, p.professions, p.coins, p.partyId]);
+      key = JSON.stringify([got, p.titleId, category, p.level, p.kills, p.tally, p.explored?.length, p.professions, p.coins, p.partyId, p.pages, p.ledger, p.companions, p.shrines?.length]);
     if (key === fingerprint) return;
     fingerprint = key;
     win.replaceChildren();
@@ -82,19 +84,23 @@ export function createAchievementsUi({ act, onOpen, focusWorld }) {
       tabs.append(b);
     }
     // The bestiary (HW-225) has a tab of its own.
-    const book = el("button", `ach-tab${category === "Bestiary" ? " active" : ""}`, `Bestiary ${knownKinds(p)}/${BESTIARY.length}`);
-    book.type = "button";
-    book.setAttribute("role", "tab");
-    book.setAttribute("aria-selected", category === "Bestiary");
-    book.onclick = () => {
-      category = "Bestiary";
-      fingerprint = "";
-      render();
-    };
-    tabs.append(book);
+    // So do the zone ledger (HW-236) and the surveyor's journal (HW-230).
+    const books = { Bestiary: [`${knownKinds(p)}/${BESTIARY.length}`, bestiary], Zones: [`${p.ledger?.length ?? 0}/${Object.keys(ZONES).length}`, zones], Journal: [`${p.pages?.length ?? 0}/${PAGES.length}`, journal] };
+    for (const [id, [count]] of Object.entries(books)) {
+      const book = el("button", `ach-tab${category === id ? " active" : ""}`, `${id} ${count}`);
+      book.type = "button";
+      book.setAttribute("role", "tab");
+      book.setAttribute("aria-selected", category === id);
+      book.onclick = () => {
+        category = id;
+        fingerprint = "";
+        render();
+      };
+      tabs.append(book);
+    }
     body.append(tabs);
-    if (category === "Bestiary") {
-      body.append(bestiary(p));
+    if (books[category]) {
+      body.append(books[category][1](p));
       win.append(header, body);
       return;
     }
@@ -124,6 +130,36 @@ export function createAchievementsUi({ act, onOpen, focusWorld }) {
     win.append(header, body);
   }
 
+  // Every zone, and what's left to do in it.
+  function zones(p) {
+    const list = el("ul", "ach-list");
+    for (const [id, z] of Object.entries(ZONES)) {
+      const lines = ledger(p, id),
+        paid = p.ledger?.includes(id),
+        li = el("li", `ach${paid ? " earned" : ""}`),
+        text = el("div", "ach-text"),
+        side = el("div", "ach-side");
+      text.append(el("strong", "", `${z.name} · levels ${z.levels[0]}–${z.levels[1]}`));
+      for (const l of lines) text.append(el("span", "", `${l.done ? "✓" : "–"} ${l.text}${l.goal > 1 ? ` (${l.have} / ${l.goal})` : ""}`));
+      side.append(el("b", "ach-points", `${lines.filter((l) => l.done).length}/${lines.length}`), el("small", "", paid ? "Finished" : `${ledgerGold(id)} gold`));
+      li.append(text, side);
+      list.append(li);
+    }
+    return list;
+  }
+  // The pages you've found, in the order they were written.
+  function journal(p) {
+    const list = el("ul", "ach-list");
+    for (const g of PAGES) {
+      const found = p.pages?.includes(g.id),
+        li = el("li", `ach${found ? " earned" : ""}`),
+        text = el("div", "ach-text");
+      text.append(el("strong", "", found ? g.title : "A missing page"), el("span", "", found ? g.text : "Type /journal in its zone for a hint."), el("em", "", ZONES[g.zone].name));
+      li.append(text);
+      list.append(li);
+    }
+    return list;
+  }
   function bestiary(p) {
     const list = el("ul", "ach-list");
     for (const b of BESTIARY) {
@@ -154,8 +190,8 @@ export function createAchievementsUi({ act, onOpen, focusWorld }) {
     open,
     close,
     toggle: () => (win.hidden ? open() : close()),
-    openBestiary() {
-      category = "Bestiary";
+    openTab(id) {
+      category = id;
       open();
     },
     isOpen: () => !win.hidden,

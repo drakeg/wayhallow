@@ -45,6 +45,7 @@ docker compose up -d --build               # LAN test server in Docker (port 418
 | Vault, treasure maps, stirring lands | `server/vault.js`, `server/treasure.js`, `public/treasure.js`, `public/stirring.js` |
 | Companions, shrines, peddler | `server/companions.js`, `server/shrines.js`, `server/peddler.js`, `public/companions.js`, `public/shrines.js` |
 | Salvaging, outfits, bestiary | `server/salvage.js`, `server/outfits.js`, `public/bestiary.js`, `public/creatures.js` |
+| Journal, bounties, war bands, zone ledger, gestures | `server/journal.js`, `server/bounties.js`, `server/warbands.js`, `public/journal.js`, `public/ledger.js`, `public/gestures.js` |
 | Achievements | `public/achievements.js` (shared), `server/achievements.js` |
 | Client | `public/game.js` (scene and input), `public/hud.js`, `public/*-ui.js` |
 | HTTP, accounts, admin | `server/http.js`, `server/accounts.js` |

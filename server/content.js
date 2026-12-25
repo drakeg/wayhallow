@@ -267,6 +267,17 @@ export const NPCS = [
     look: "npc-town",
     text: "Fresh pack every morning, and never the same one twice running. Good gear, a map I haven’t the knees to follow, and a whistle for something small that’ll love you. One of each to a customer. Prices are the prices.",
   },
+  // Sprint 31: the bounty board (HW-231).
+  {
+    id: "bounties",
+    bounties: true,
+    name: "Bounty-clerk Orla Finch",
+    role: "Keeper of the bounty board",
+    x: 3.4,
+    z: 22.4,
+    look: "npc-town-f",
+    text: "Three notices a day, for whatever’s been troubling folk near enough to your measure. No need to come back and tell me: word travels, and so does the money. Clear all three and there’s a bit extra.",
+  },
   {
     id: "angler",
     merchant: true,

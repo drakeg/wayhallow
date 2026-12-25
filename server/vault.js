@@ -10,6 +10,20 @@ const used = (v) => slotsUsed({ inventory: v.items });
 
 export function vaultAct(world, p, a, fail) {
   fail(!world.mail.nearMailbox(p), "Find a merchant: every one keeps a key to the vault.");
+  // Empty the pouch in one go, as far as it fits (HW-237).
+  if (a.op === "store-all") {
+    const v = open(p);
+    let n = 0;
+    for (const kind of Object.keys(REAGENTS)) {
+      const m = Math.min(surplus(p, kind), VAULT.pouch - (v.pouch[kind] ?? 0));
+      if (m < 1) continue;
+      p.materials[kind] -= m;
+      v.pouch[kind] = (v.pouch[kind] ?? 0) + m;
+      n += m;
+    }
+    fail(!n, "You have no herbs, ore or fish to store, or no room for more.");
+    return { message: `Stored ${n} herbs, ore and fish.` };
+  }
   fail(!["store", "take"].includes(a.op), "Choose store or take.");
   const storing = a.op === "store",
     v = open(p),

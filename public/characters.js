@@ -32,6 +32,10 @@ const CLIPS = {
   hit: { name: "Hit_Chest", once: true, timeScale: 1.3 },
   death: { name: "Death01", once: true },
   interact: { name: "Interact", once: true },
+  // Gestures (HW-235).
+  bow: { name: "PickUp_Table", once: true },
+  kneel: { name: "Fixing_Kneeling", once: true },
+  tumble: { name: "Roll", once: true },
   talk: { name: "Idle_Talking_Loop" },
   sit: { name: "Sitting_Idle_Loop" },
 };
