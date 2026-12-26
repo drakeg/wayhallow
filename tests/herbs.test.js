@@ -67,7 +67,8 @@ test("the herb finder lists ready patches for the zone the map shows", () => {
   const s = w.state(h.a.token, 0, 2000, null, "dunes");
   // Ore veins show on the finder too.
   assert.equal(s.herbMap.length, HERB_POPULATION.dunes + ORE_POPULATION.dunes);
-  assert.ok(s.herbMap.every(([x, z, k]) => ["sunpetal", "sunsteel"].includes(k) && zoneAt(x, z) === "dunes"));
+  // Places are sent as whole paces, which can round a patch on the border into the zone next door (HW-259).
+  assert.ok(s.herbMap.every(([x, z, k]) => ["sunpetal", "sunsteel"].includes(k) && [[0, 0], [0.5, 0.5], [0.5, -0.5], [-0.5, 0.5], [-0.5, -0.5]].some(([dx, dz]) => zoneAt(x + dx, z + dz) === "dunes")));
   assert.equal(w.state(h.a.token, 0, 2000).herbMap, undefined, "only when asked");
   assert.ok(w.state(h.a.token, 0, 2000, null, "world").herbMap.length > 400);
 });

@@ -280,6 +280,27 @@ export const NPCS = [
     look: "npc-town-f",
     text: "Three notices a day, for whatever’s been troubling folk near enough to your measure. No need to come back and tell me: word travels, and so does the money. Clear all three and there’s a bit extra.",
   },
+  // Sprint 33: the garden (HW-253) and Linnet Wren's round (HW-254).
+  {
+    id: "gardener",
+    garden: true,
+    name: "Posy Underhill",
+    role: "Keeper of the camp garden",
+    x: -8,
+    z: 7,
+    look: "npc-town-f",
+    text: "Four beds each, and nobody picks from anyone else’s. Give me a sprig of something, go and be brave for six hours, and there’ll be a handful waiting. Things want to grow, mostly. It’s only manners to let them.",
+  },
+  {
+    id: "mapwright",
+    name: "Linnet Wren",
+    role: "Mapwright",
+    x: 8,
+    z: 7,
+    quest: "round-copy",
+    look: "npc-town-f",
+    text: "My aunt walked the whole of the land and drew it true, and by the time she’d finished it was wrong. “Come and correct it,” she wrote. So I am. This is the first fair copy. Take it to Rafe Ollerby in Harrowford, and mind the corners. Then go on as he tells you: it’s a long round, and it comes back here.",
+  },
   {
     id: "angler",
     merchant: true,

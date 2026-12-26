@@ -286,6 +286,19 @@ const FOLK = [
     "Gharrowmaw walks the roads and flattens whatever it finds. The towns pool a bounty each week for anyone who helps bring it down. Find it, fight it, and come back.", "colossus-bounty"],
   ["brightcairn", "brightcairn-spirescout", "Spire-scout Neve Holt", "Watcher of the Spire", "npc-town-f", -3, -10,
     "The Sundered Spire rebuilds itself stone by stone. Once a week, climb it with a full company and break whatever sits at the top.", "spire-due"],
+  // Sprint 33: Linnet Wren's round, from camp to the moor and home again (HW-254). Each one names the next.
+  ["harrowford", "round-harrowford", "Chainman Rafe Ollerby", "Surveyor’s chainman", "npc-town", 3, 11,
+    "Linnet’s copy says the road runs straight here. It did, until the bandits pulled up her aunt’s marker posts and set them where the ambushes are better. Fetch me six and I’ll put them back. After that, look for Edda Sallow in Reedwatch: she’s got the marsh to draw, poor soul.", "round-posts"],
+  ["reedwatch", "round-reedwatch", "Punt-pilot Edda Sallow", "Pilot of the pools", "npc-town-f", 2, 4,
+    "The old map has us in pencil, and quite right. I can sound the new channels, but not with something chewing on the pole. Clear me eight of the marsh’s creatures. Then take yourself north to the Lodge and ask for Torvi Lind.", "round-soundings"],
+  ["hollowfrost", "round-hollowfrost", "Lamp-minder Torvi Lind", "Minder of the second lantern", "npc-town-f", 2, 4,
+    "There’s a lantern in the pines that a surveyor once left hers beside. I keep it filled. The reavers have been stealing the oil, five flasks so far, and I’ll not have it go out while I’m the one minding it. When it’s burning, there’s a mason at Cragmoor who’ll want to know: Hale Brannock.", "round-lantern"],
+  ["cragmoor", "round-cragmoor", "Mason Hale Brannock", "Cutter of waystones", "npc-town", 3, 11,
+    "My grandfather took toll on that pass until a woman drew him a mountain of his own. He hung it over the fire and never charged another soul. The new lot aren’t so easily moved. Move eight of them for me. Then go down to Duskhollow, where Ansel Thread keeps the old lines.", "round-toll"],
+  ["duskhollow", "round-duskhollow", "Ansel Thread", "Keeper of the lines", "npc-town", 3, 11,
+    "People used to tie a thread to the last post and walk out along it. The Thornweavers cut them, every one. Bring me six spools and I’ll string the paths again, properly this time. And if you’re going as far as Lanternwatch, there’s someone there you ought to meet: Old Wenna.", "round-threads"],
+  ["lanternwatch", "round-lanternwatch", "Old Wenna", "Walker, retired", "npc-town-f", 2, 4,
+    "So Linnet’s drawing it again. Good. Tell her the arch is taller on the side you’re leaving from: that’s all it ever was. Here, take her this lantern. It hasn’t any oil in it. She’ll manage. No, I shan’t come. I’ve only gone on a little way ahead.", "round-home"],
 ];
 export const WORLD_FOLK = FOLK.map(([townId, id, name, role, look, dx, dz, text, quest]) => {
   const t = town(townId);
@@ -372,6 +385,14 @@ export const WORLD_QUESTS = {
   "hold-the-reach": { name: "Hold the Reach", npc: "starfall-skywarden", required: 10, reward: 400, xp: 5500, objective: "Defeat creatures of Starfall Reach (daily)", area: "Starfall Reach · north-east · resets each day", kill: { zone: "reach" }, minLevel: 35, daily: true },
   "colossus-bounty": { name: "The Colossus Bounty", npc: "brightcairn-bounty", required: 1, reward: 1200, xp: 12000, objective: "Help defeat Gharrowmaw, the Wandering Colossus (weekly)", area: "Gharrowmaw · roams the Outer Ring · resets each Monday", worldBoss: true, minLevel: 35, weekly: true },
   "voidmaw-hunt": { name: "Cracks in the Sky", npc: "starfall-sentinel", required: 8, reward: 500, xp: 4000, objective: "Defeat Voidmaws", area: "Starfall Reach", requires: "starstone-shards", kill: { kind: "voidmaw" } },
+  // The Wayfinder's Round (HW-254): seven quests, each opened by the one before.
+  "round-copy": { name: "Come and Correct It", npc: "mapwright", required: 1, reward: 50, xp: 400, objective: "Carry the fair copy to Chainman Rafe Ollerby in Harrowford", area: "Harrowford · east along the road", deliver: { to: "round-harrowford" }, minLevel: 5 },
+  "round-posts": { name: "A Road That Moved", npc: "round-harrowford", required: 6, reward: 130, xp: 700, objective: "Recover marker posts from the Downs’ bandits and poachers", area: "The Amber Downs · bandit camps", requires: "round-copy", minLevel: 7, collect: { kinds: ["harrow-bandit", "downs-poacher"], chance: 0.65, item: "Marker post" } },
+  "round-soundings": { name: "Pencil, Not Ink", npc: "round-reedwatch", required: 8, reward: 170, xp: 1000, objective: "Defeat creatures of Saltreed Marsh", area: "Saltreed Marsh · south of the Stillwood · levels 9–13", requires: "round-posts", minLevel: 10, kill: { zone: "marsh" } },
+  "round-lantern": { name: "The Second Lantern", npc: "round-hollowfrost", required: 5, reward: 210, xp: 1300, objective: "Take back flasks of lamp oil from Hollowfrost reavers", area: "Frostmere Vale · pine forests", requires: "round-soundings", minLevel: 13, collect: { kinds: ["frost-reaver"], chance: 0.65, item: "Flask of lamp oil" } },
+  "round-toll": { name: "A Smaller Mountain", npc: "round-cragmoor", required: 8, reward: 280, xp: 1800, objective: "Defeat Greyspire brigands", area: "Greyspire Crags · pass roads", requires: "round-lantern", minLevel: 16, kill: { kind: "greyspire-brigand" } },
+  "round-threads": { name: "Old Threads", npc: "round-duskhollow", required: 6, reward: 400, xp: 2900, objective: "Recover spools of thread from Thornweavers", area: "Gloamwood · deep hollows", requires: "round-toll", minLevel: 22, collect: { kinds: ["thornweaver"], chance: 0.65, item: "Spool of old thread" } },
+  "round-home": { name: "A Little Way Ahead", npc: "round-lanternwatch", required: 1, reward: 700, xp: 5000, objective: "Carry Old Wenna’s lantern to Linnet Wren at Wayfarer’s Camp", area: "Wayfarer’s Camp · the long way home", requires: "round-threads", minLevel: 28, deliver: { to: "mapwright" } },
 };
 
 // ---------- Travel folk ----------

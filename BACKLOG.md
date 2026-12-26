@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 32](docs/agile/sprints/sprint-32.md)
+## Current sprint: [Sprint 33](docs/agile/sprints/sprint-33.md)
 
-After dark: HW-240 to HW-249
+Weather and stone: HW-250 to HW-259
 
 ## Priorities (updated 2026-12-10)
 
@@ -109,6 +109,16 @@ After dark: HW-240 to HW-249
 | HW-247 | Story | **`/ping`:** mark where you stand on your group’s maps | Social | 2 | In review (Sprint 32) |
 | HW-248 | Story | **Eight achievements** for the new work, three with titles | Achievements | 1 | In review (Sprint 32) |
 | HW-249 | Bug | You could swing from the saddle or a caravan, and pick herbs from either; GitHub’s “latest release” had fallen back to v0.38.0; two tests depended on luck or the hour | Gameplay | 2 | In review (Sprint 32) |
+| HW-250 | Story | **Trial stones:** one in every zone, with three waves to beat each day | World | 5 | In review (Sprint 33) |
+| HW-251 | Story | **Weather:** each zone’s own, shared by everyone, with small effects | World | 5 | In review (Sprint 33) |
+| HW-252 | Story | **Campfires:** light one out in the open to mend, rest and eat by | World | 3 | In review (Sprint 33) |
+| HW-253 | Story | **The camp garden:** four beds of herbs that grow while you’re away | Professions | 3 | In review (Sprint 33) |
+| HW-254 | Story | **Linnet Wren’s round:** seven linked quests across six towns | World | 3 | In review (Sprint 33) |
+| HW-255 | Story | **Lost property:** Rare and Epic things left behind come by mail | Gameplay | 2 | In review (Sprint 33) |
+| HW-256 | Story | **`/fight`:** a fight meter for you and your group | Social | 2 | In review (Sprint 33) |
+| HW-257 | Story | **Marks on the map,** with an arrow on the minimap | Client | 2 | In review (Sprint 33) |
+| HW-258 | Story | **Seven achievements** for the new work, three with titles | Achievements | 1 | In review (Sprint 33) |
+| HW-259 | Bug | The objectives list showed every quest in the game; quest log buttons picked the wrong quest while you had bounties; spells went off after you’d mounted, set off by caravan or used your waystone; a map mark never cleared; a herb test failed now and then | Client | 3 | In review (Sprint 33) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)

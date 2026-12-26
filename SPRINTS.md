@@ -8,13 +8,14 @@ Sprints are one week. Each has a goal, committed stories from the [backlog](BACK
 
 | Sprint | Goal | Release | Status |
 |---|---|---|---|
+| [33](docs/agile/sprints/sprint-33.md) | Weather and stone: trials, weather, campfires, a garden, a long round | 0.43.0 | In review |
 | [32](docs/agile/sprints/sprint-32.md) | After dark: strays, gems, night, omens, guild work | 0.42.0 | In review |
 
 ## Planned
 
 | Sprint | Goal (draft, ordered by the Product Owner) |
 |---|---|
-| 33 | More game, as the Product Owner picks; a real playtest of the level-35 raids (HW-104) is next in the backlog |
+| 34 | More game, as the Product Owner picks; a real playtest of the level-35 raids (HW-104) is next in the backlog |
 | Later | **Store launch** (HW-124, HW-139) and name follow-ups (HW-147), only once the Product Owner says the game is ready |
 
 ## Done

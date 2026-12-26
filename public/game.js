@@ -3,7 +3,7 @@ import { servicesUi } from "./services-ui.js";
 import { WORLD_HALF, WORLD_SIZE, WORLD_LIMIT } from "./world-config.js";
 import { ZONES, zoneWeights, zoneAt, insideHouse } from "./terrain.js";
 import { createAudio, loadVolumes } from "./audio.js";
-import { ranked, RANK_NAMES } from "./ui-model.js";
+import { trackedQuests, ranked, RANK_NAMES } from "./ui-model.js";
 import { REAGENTS, REAGENT_IDS, isFish, isOre } from "./reagents.js";
 import { WATERS, waterAt } from "./fishing.js";
 import { canDig } from "./treasure.js";
@@ -13,6 +13,10 @@ import { PAGE_REACH } from "./journal.js";
 import { GESTURES } from "./gestures.js";
 import { STRAY_REACH, strayOf } from "./strays.js";
 import { GEMS } from "./gems.js";
+import { TRIAL_REACH } from "./trials.js";
+import { GARDEN } from "./garden.js";
+import { WEATHER } from "./weather.js";
+import { createWeather } from "./weather-fx.js";
 import { withTalents } from "./talents.js";
 import { characterUi } from "./character-ui.js";
 import { accountUi } from "./accounts-ui.js";
@@ -93,6 +97,7 @@ scene.add(sun.target);
 // The sky dome and the day's light outdoors (HW-152); updated with each zone's air.
 const skyDome = createSkyDome(THREE);
 scene.add(skyDome);
+const weatherFx = createWeather(THREE, scene);
 let lightDir = [-0.6, 0.7, -0.36];
 const hemiDay = new THREE.Color("#cfe4ff"),
   hemiTint = new THREE.Color(),
@@ -174,6 +179,8 @@ function outdoorAir(x, z) {
   let density = OUTDOOR.density;
   for (const [id, a] of Object.entries(AIR)) density += (a.density - OUTDOOR.density) * w[id];
   scene.fog.density = density;
+  // Rain, fog and the rest close in the view and take the edge off the sun (HW-251).
+  weatherFx.shade(scene, sun, u);
 }
 function switchZone(instance) {
   if (instance === currentZone) return;
@@ -184,6 +191,7 @@ function switchZone(instance) {
   const look = inside ? (dungeon.theme.indoor ?? INDOOR) : OUTDOOR;
   worldRoot.visible = !inside;
   skyDome.visible = !inside;
+  weatherFx.reset();
   dungeon?.setActive(true);
   setIndoors(inside);
   scene.background.set(look.bg);
@@ -196,7 +204,7 @@ function switchZone(instance) {
   sun.intensity = look.sun[1];
   zoom = Math.min(zoom, inside ? 9 : 30);
   // Models from the other zone are stale: drop and rebuild them.
-  for (const models of [playerModels, enemyModels, lootModels, portalModels, digModels, shrineModels, pageModels, strayModels, bannerModels, petModels])
+  for (const models of [playerModels, enemyModels, lootModels, portalModels, digModels, shrineModels, pageModels, strayModels, stoneModels, fireModels, bannerModels, petModels])
     for (const [id, g] of models) {
       scene.remove(g);
       models.delete(id);
@@ -251,6 +259,8 @@ const portalModels = new Map(),
   shrineModels = new Map(),
   pageModels = new Map(),
   strayModels = new Map(),
+  stoneModels = new Map(),
+  fireModels = new Map(),
   bannerModels = new Map(),
   petModels = new Map();
 function avatar(p, modelKey = heroLook(p.classId, p.gender)) {
@@ -646,6 +656,103 @@ function strayModel(s) {
   g.add(tag);
   return g;
 }
+// A trial stone (HW-250): one tall stone in a ring of small ones, its carving lit when it will answer you.
+function stoneModel(s) {
+  const g = new THREE.Group(),
+    rock = new THREE.MeshStandardMaterial({ color: "#77736c", roughness: 1 }),
+    glow = new THREE.MeshBasicMaterial({ color: "#ffb84d" }),
+    tall = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.75, 3.4, 5), rock),
+    tag = label(`${s.name} · F`, "#ffdca8");
+  tall.position.y = 1.6;
+  tall.rotation.set(0.05, 0.6, -0.06);
+  tall.castShadow = tall.receiveShadow = true;
+  g.add(tall);
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2,
+      small = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3 + (i % 3) * 0.08), rock);
+    small.position.set(Math.cos(a) * 3, 0.12, Math.sin(a) * 3);
+    small.castShadow = true;
+    g.add(small);
+  }
+  for (const [y, w] of [[1.3, 1.28], [1.75, 1.18], [2.2, 1.06]]) {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(w / 2, 0.035, 5, 5), glow);
+    band.position.set((y - 1.6) * 0.06, y, (y - 1.6) * 0.05);
+    band.rotation.x = Math.PI / 2;
+    g.add(band);
+  }
+  g.userData.glow = glow;
+  g.userData.zone = s.zone;
+  tag.position.y = 4.1;
+  tag.scale.set(4.2, 0.65, 1);
+  g.add(tag);
+  scene.add(g);
+  return g;
+}
+// A soft round glow on the ground.
+function emberGlow() {
+  const c = document.createElement("canvas"),
+    x = c.getContext("2d");
+  c.width = c.height = 128;
+  const g = x.createRadialGradient(64, 64, 4, 64, 64, 64);
+  g.addColorStop(0, "#ff9a3c");
+  g.addColorStop(0.45, "#7a3a10");
+  g.addColorStop(1, "#000000");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+// A campfire (HW-252): a ring of stones, crossed logs and a flame. No lamp of its own: adding one to the
+// scene would make every material recompile.
+function fireModel(f) {
+  const g = new THREE.Group(),
+    rock = new THREE.MeshStandardMaterial({ color: "#6d675f", roughness: 1 }),
+    wood = new THREE.MeshStandardMaterial({ color: "#4a3220", roughness: 1, emissive: "#ff5a14", emissiveIntensity: 0.35 }),
+    flame = new THREE.Group(),
+    warmth = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshBasicMaterial({ map: emberGlow(), transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending })),
+    tag = label(`${f.name}’s fire`, "#ffd9a0");
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2,
+      stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.17), rock);
+    stone.position.set(Math.cos(a) * 0.68, 0.08, Math.sin(a) * 0.68);
+    g.add(stone);
+  }
+  for (const turn of [0, 1, 2]) {
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.05, 6), wood);
+    log.position.y = 0.16;
+    log.rotation.set(Math.PI / 2 - 0.25, 0, (turn * Math.PI) / 3);
+    g.add(log);
+  }
+  for (const [r, h, color, opacity] of [[0.34, 1.05, "#ff7a1e", 0.75], [0.22, 0.8, "#ffc04a", 0.85], [0.11, 0.5, "#fff3c0", 0.95]]) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false }));
+    cone.position.y = h / 2;
+    flame.add(cone);
+  }
+  flame.position.y = 0.18;
+  warmth.rotation.x = -Math.PI / 2;
+  warmth.position.y = 0.09;
+  tag.position.y = 1.9;
+  tag.scale.set(2.8, 0.45, 1);
+  g.add(flame, warmth, tag);
+  g.userData.flame = flame;
+  g.userData.warmth = warmth;
+  scene.add(g);
+  return g;
+}
+function animateStonesAndFires(t) {
+  for (const g of fireModels.values()) {
+    const k = t * 9 + g.position.x;
+    g.userData.flame.scale.set(1 + Math.sin(k) * 0.08, 1 + Math.sin(k * 1.7) * 0.16, 1 + Math.cos(k * 1.3) * 0.08);
+    g.userData.warmth.material.opacity = 0.42 + Math.sin(k * 0.8) * 0.07;
+  }
+  for (const g of stoneModels.values()) {
+    const s = state?.trials?.find((x) => x.zone === g.userData.zone),
+      done = state?.self.stones?.some((x) => x.name === s?.name && !x.ready),
+      k = s?.awake ? 0.75 + Math.sin(t * 7) * 0.25 : done ? 0.12 : 0.55 + Math.sin(t * 1.6) * 0.15;
+    g.userData.glow.color.set(s?.awake ? "#ff5a3c" : "#ffb84d").multiplyScalar(k);
+  }
+}
 // The banner of an Ashen war band (HW-234).
 function bannerModel() {
   const g = new THREE.Group(),
@@ -787,21 +894,33 @@ function questHint(id, def) {
   return { label: "Find the nearest target", target: true };
 }
 function updateQuests() {
-  const fingerprint = JSON.stringify([state.self.quests, state.self.bounties]);
+  const shown = trackedQuests(state.self.quests, state.questDefinitions, state.npcs, state.self),
+    { trial } = state.self,
+    fingerprint = JSON.stringify([state.self.quests, state.self.bounties, trial, shown]);
   if (fingerprint === questFingerprint) return;
   questFingerprint = fingerprint;
   $("quest-list").replaceChildren();
+  // The trial you're standing (HW-250).
+  if (trial) {
+    const row = element("div", undefined, "quest-row");
+    row.append(element("h3", `Trial: ${trial.name}`), element("p", trial.wave ? `Wave ${trial.wave} of ${trial.of}: ${trial.left ? `${trial.left} left` : "beaten. Catch your breath"}` : "Stand ready…"));
+    $("quest-list").append(row);
+  }
   // Today's unpaid bounties come first (HW-231).
   for (const b of (state.self.bounties ?? []).filter((b) => b.progress < b.required)) {
     const row = element("div", undefined, "quest-row");
     row.append(element("h3", `Bounty: ${b.name}`), element("p", `Defeat them: ${b.progress} / ${b.required}`), element("small", ZONES[b.zone].name));
     $("quest-list").append(row);
   }
-  for (const [id, q] of Object.entries(state.self.quests)) {
-    const def = state.questDefinitions[id],
+  // Every quest keeps a row, for the quest log's buttons; only those worth following are seen.
+  for (const id of [...shown, ...Object.keys(state.self.quests).filter((id) => !shown.includes(id))]) {
+    const q = state.self.quests[id],
+      def = state.questDefinitions[id],
       // A delivery is handed to whoever it's addressed to, not back to its giver (HW-209).
       npc = state.npcs.find((n) => n.id === (def.deliver && q.status === "ready" ? def.deliver.to : def.npc)),
       row = element("div", undefined, "quest-row");
+    row.dataset.quest = id;
+    row.hidden = !shown.includes(id);
     row.append(
       element("h3", def.name),
       element(
@@ -1318,6 +1437,22 @@ function dialogueExtras(data) {
       box.append(element("p", `${b.progress >= b.required ? "✓ " : ""}${b.name}: ${data.bounties.taken ? `${b.progress} / ${b.required}` : `defeat ${b.required}`} · ${ZONES[b.zone].name} · ${b.gold} gold + ${b.xp} XP`));
     option(data.bounties.taken ? "Today’s notices are yours" : "Take today’s three notices", data.bounties.taken ? "Three more tomorrow" : "Paid wherever you stand when each is done", () => api("/api/actions", { type: "bounties", op: "take" }), data.bounties.taken);
   }
+  // The camp garden (HW-253).
+  if (data.garden) {
+    const { known, beds, size, gives, herbs } = data.garden,
+      left = (at) => {
+        const m = Math.max(1, Math.ceil((at - combatUi.serverNow()) / 60000));
+        return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+      };
+    if (!known) box.append(element("p", "Learn Herbalism from Herbalist Mira first, and four of these beds are yours."));
+    else {
+      for (const b of beds) box.append(element("p", `${b.ready ? "✓" : "◌"} ${REAGENTS[b.kind].name} · ${b.ready ? "ready to pick" : `ready in ${left(b.readyAt)}`}`));
+      if (beds.length < size) box.append(element("p", `${size - beds.length} empty bed${size - beds.length === 1 ? "" : "s"}. One herb in, ${gives} out, after ${GARDEN.time / 3600000} hours.`));
+      if (beds.some((b) => b.ready)) option("Pick what’s ready", "Goes into your pouch", () => api("/api/actions", { type: "garden", op: "pick" }));
+      if (beds.length < size) for (const h of herbs) option(`Plant ${REAGENTS[h.kind].name}`, `${h.have} to spare in your pouch`, () => api("/api/actions", { type: "garden", op: "plant", kind: h.kind }));
+      if (beds.length < size && !herbs.length) box.append(element("p", "You’ve no herbs to plant."));
+    }
+  }
   if (data.inn)
     option(
       data.inn.home === data.inn.here ? `${data.inn.name} is your home` : `Make ${data.inn.name} your home`,
@@ -1415,6 +1550,9 @@ function interactNearest() {
   if ((state.pages ?? []).some((s) => Math.hypot(s.x - x, s.z - z) <= PAGE_REACH) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "page" });
   // Beside somebody lost (HW-240).
   if (!state.self.leading && (state.strays ?? []).some((s) => Math.hypot(s.x - x, s.z - z) <= STRAY_REACH) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "stray" });
+  // At a trial stone that will answer (HW-250).
+  const stone = (state.trials ?? []).find((s) => Math.hypot(s.x - x, s.z - z) <= TRIAL_REACH);
+  if (stone && !stone.awake && !state.self.stones.some((s) => s.name === stone.name && !s.ready) && !(options[0] && close)) return travelAction({ type: "trial" });
   // At a wayside shrine (HW-222).
   const shrine = (state.shrines ?? []).find((s) => Math.hypot(s.x - x, s.z - z) <= SHRINE_REACH),
     answered = shrine && state.self.shrines.some((s) => s.name === shrine.name && !s.ready);
@@ -1622,6 +1760,8 @@ function updateModels() {
     [shrineModels, state.shrines ?? [], shrineModel],
     [pageModels, state.pages ?? [], pageModel],
     [strayModels, state.strays ?? [], strayModel],
+    [stoneModels, state.trials ?? [], stoneModel],
+    [fireModels, state.fires ?? [], fireModel],
     [bannerModels, nearbyBanner(), bannerModel],
     [petModels, petsNearby(), petModel],
     [telegraphModels, state.telegraphs ?? [], telegraphModel],
@@ -1895,6 +2035,7 @@ const SLASH_HELP = [
   "/outfit name, /outfit save name, /outfit forget name · change clothes in one go",
   "/journal · the surveyor’s lost pages   /zones · what’s left to do in each zone   /bounties · today’s notices",
   "/strays · who’s lost today   /records · the heaviest fish   /times · your best dungeon times",
+  "/trials · trial stones   /weather · the sky here and elsewhere   /campfire · light a fire to rest by   /fight · your last fight in numbers",
   "/deep · the deep descent: dungeons raised to level 35   /ping · mark where you stand on your group’s maps",
   `/${Object.keys(GESTURES).join(", /")} [name] · gestures`,
   "/fish · cast a line beside water   /share quest name · offer a quest to your group",
@@ -1926,6 +2067,10 @@ async function slashCommand(text) {
   if (["records", "record"].includes(c)) return travelAction({ type: "records" });
   if (["times", "time"].includes(c)) return travelAction({ type: "times" });
   if (["ping", "mark"].includes(c)) return partyAction({ op: "ping" });
+  if (["trials", "trial"].includes(c)) return travelAction({ type: "trials" });
+  if (["weather", "sky"].includes(c)) return travelAction({ type: "weather" });
+  if (["campfire", "fire", "camp"].includes(c)) return travelAction({ type: "campfire" });
+  if (["fight", "meter", "damage"].includes(c)) return travelAction({ type: "fight" });
   if (c === "deep") return travelAction({ type: "deep" });
   if (Object.hasOwn(GESTURES, c)) return travelAction({ type: "gesture", id: c, name: arg });
   if (["outfit", "wear"].includes(c)) {
@@ -2537,6 +2682,8 @@ function render() {
     if (g.userData.glow) g.userData.glow.material.opacity = 0.28 + Math.sin(t * 2.2) * 0.1;
   animateEffects(t, dt);
   animateCorpses(t);
+  animateStonesAndFires(t);
+  weatherFx.update(dt, state && !state.self.instance ? WEATHER[state.weather?.id] && state.weather.id : null, camera);
   for (const g of shrineModels.values()) g.userData.flame.scale.set(1, 1 + Math.sin(t * 5 + g.position.x) * 0.15, 1);
   for (const models of [npcModels, strayModels]) for (const g of models.values()) g.userData.rig?.update(dt, {});
   predictOwnMovement(dt);
@@ -2863,8 +3010,9 @@ const hud = createHud({
       queueInteraction({ type: "talk", target: "merchant" });
       return;
     }
-    const index = Object.keys(state.self.quests).indexOf(id);
-    $("quest-list").children[index]?.querySelector("button")?.click();
+    // By name, not by place in the list: bounties sit above the quests, which used to send you after the
+    // wrong one (HW-259).
+    $("quest-list").querySelector(`[data-quest="${CSS.escape(id)}"] button`)?.click();
   },
 });
 const services = servicesUi({
