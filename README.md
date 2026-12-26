@@ -87,11 +87,17 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **Gems:** knocked loose while mining, and set in your gear for damage, health or armor.
 - **After dark:** creatures out in the open are worth 25% more at night, and notice you sooner.
 - **Records:** the heaviest fish (`/records`) and your best dungeon times (`/times`).
+- **Trial stones:** one in every zone, with three waves of creatures to beat each day. `/trials` points the way.
+- **Weather:** rain, snow, fog, sandstorms and more, each with a small effect. `/weather` says what’s next.
+- **Campfires:** `/campfire` lights one to rest and eat by, for you and anyone passing.
+- **The camp garden:** plant herbs with Posy Underhill and pick them six hours later.
+- **Linnet Wren’s round:** seven quests across the land, from Wayfarer’s Camp and back.
+- **The fight meter:** `/fight` shows who did what in your last fight.
 - **The zone ledger (Y):** what’s left to do in every zone, with gold for finishing one.
 - **The stirring lands:** two zones a day give 50% more experience and gold for kills. `/stirring` says which.
 - **Named creatures:** every zone has one, with its own lair and an Epic trophy. `/named` lists them and marks the ones you have brought down.
 - **Rested experience:** time in town or logged out builds up rest, and kills give double experience while it lasts.
-- **Achievements (Y):** 63 goals across the whole game. Twenty-five of them unlock a **title** for your nameplate.
+- **Achievements (Y):** 70 goals across the whole game. Twenty-eight of them unlock a **title** for your nameplate.
 
 ## Controls
 
@@ -101,7 +107,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 | **Mouse** | Left-click to target, right-click to attack, talk, gather or loot; drag to look; wheel to zoom |
 | **1–0, −, =, G** | Action bar (**5** toggles auto-attack; **G** is the level-32 ability) |
 | **Tab** | Target the nearest enemy |
-| **F** | Talk, gather, loot, enter a dungeon, dig up treasure, touch a shrine, pick up a page, lead a stray home, or fish beside water |
+| **F** | Talk, gather, loot, enter a dungeon, dig up treasure, touch a shrine or trial stone, pick up a page, lead a stray home, or fish beside water |
 | **Space** | Jump |
 | **R** / Num Lock | Autorun |
 | **U** | Mount or dismount |

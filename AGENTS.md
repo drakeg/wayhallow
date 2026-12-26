@@ -47,6 +47,8 @@ docker compose up -d --build               # LAN test server in Docker (port 418
 | Salvaging, outfits, bestiary | `server/salvage.js`, `server/outfits.js`, `public/bestiary.js`, `public/creatures.js` |
 | Journal, bounties, war bands, zone ledger, gestures | `server/journal.js`, `server/bounties.js`, `server/warbands.js`, `public/journal.js`, `public/ledger.js`, `public/gestures.js` |
 | Strays, gems, omens | `server/strays.js`, `server/gems.js`, `public/strays.js`, `public/gems.js`, `public/omens.js` |
+| Trial stones, weather, campfires, garden | `server/trials.js`, `server/campfire.js`, `server/garden.js`, `public/trials.js`, `public/weather.js`, `public/weather-fx.js`, `public/campfire.js`, `public/garden.js` |
+| Lost property, fight meter | `server/lost.js`, `server/fight.js` |
 | Achievements | `public/achievements.js` (shared), `server/achievements.js` |
 | Client | `public/game.js` (scene and input), `public/hud.js`, `public/*-ui.js` |
 | HTTP, accounts, admin | `server/http.js`, `server/accounts.js` |
