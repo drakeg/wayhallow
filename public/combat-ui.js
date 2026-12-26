@@ -409,7 +409,6 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
     if (state.night && !p.instance) xpText.textContent += " · ☾ Night: +25%";
     const sky = WEATHER[state.weather?.id];
     if (sky?.icon) xpText.textContent += ` · ${sky.icon} ${sky.name}`;
-    if (p.trial) xpText.textContent += ` · ${p.trial.name}: ${p.trial.wave ? `wave ${p.trial.wave} of ${p.trial.of}, ${p.trial.left} left` : "stand ready"}`;
     if (p.philtre) xpText.textContent += ` · ${p.philtre.name} ${Math.max(1, Math.ceil((p.philtre.until - serverNow()) / 60000))} min`;
   }
 

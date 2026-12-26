@@ -3,7 +3,7 @@ import { servicesUi } from "./services-ui.js";
 import { WORLD_HALF, WORLD_SIZE, WORLD_LIMIT } from "./world-config.js";
 import { ZONES, zoneWeights, zoneAt, insideHouse } from "./terrain.js";
 import { createAudio, loadVolumes } from "./audio.js";
-import { ranked, RANK_NAMES } from "./ui-model.js";
+import { trackedQuests, ranked, RANK_NAMES } from "./ui-model.js";
 import { REAGENTS, REAGENT_IDS, isFish, isOre } from "./reagents.js";
 import { WATERS, waterAt } from "./fishing.js";
 import { canDig } from "./treasure.js";
@@ -879,22 +879,33 @@ function questHint(id, def) {
   return { label: "Find the nearest target", target: true };
 }
 function updateQuests() {
-  const fingerprint = JSON.stringify([state.self.quests, state.self.bounties]);
+  const shown = trackedQuests(state.self.quests, state.questDefinitions, state.npcs, state.self),
+    { trial } = state.self,
+    fingerprint = JSON.stringify([state.self.quests, state.self.bounties, trial, shown]);
   if (fingerprint === questFingerprint) return;
   questFingerprint = fingerprint;
   $("quest-list").replaceChildren();
+  // The trial you're standing (HW-250).
+  if (trial) {
+    const row = element("div", undefined, "quest-row");
+    row.append(element("h3", `Trial: ${trial.name}`), element("p", trial.wave ? `Wave ${trial.wave} of ${trial.of}: ${trial.left ? `${trial.left} left` : "beaten. Catch your breath"}` : "Stand ready…"));
+    $("quest-list").append(row);
+  }
   // Today's unpaid bounties come first (HW-231).
   for (const b of (state.self.bounties ?? []).filter((b) => b.progress < b.required)) {
     const row = element("div", undefined, "quest-row");
     row.append(element("h3", `Bounty: ${b.name}`), element("p", `Defeat them: ${b.progress} / ${b.required}`), element("small", ZONES[b.zone].name));
     $("quest-list").append(row);
   }
-  for (const [id, q] of Object.entries(state.self.quests)) {
-    const def = state.questDefinitions[id],
+  // Every quest keeps a row, for the quest log's buttons; only those worth following are seen.
+  for (const id of [...shown, ...Object.keys(state.self.quests).filter((id) => !shown.includes(id))]) {
+    const q = state.self.quests[id],
+      def = state.questDefinitions[id],
       // A delivery is handed to whoever it's addressed to, not back to its giver (HW-209).
       npc = state.npcs.find((n) => n.id === (def.deliver && q.status === "ready" ? def.deliver.to : def.npc)),
       row = element("div", undefined, "quest-row");
     row.dataset.quest = id;
+    row.hidden = !shown.includes(id);
     row.append(
       element("h3", def.name),
       element(

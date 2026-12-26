@@ -1,4 +1,5 @@
 import { CRYPT, DUNGEON_LIST, dungeonOf } from "./dungeon-layout.js";
+import { WEATHER } from "./weather.js";
 import { WORLD_HALF, WORLD_SIZE, WORLD_LIMIT, ZONES, TOWNS } from "./world-config.js";
 import { zoneWeights, zoneAt, terrainHeight, lakeAt, ROADS, HOUSES, LAKES } from "./terrain.js";
 import { mapPoint, filterQuests, questMarker, questPoint, zoneBounds, RANK_NAMES } from "./ui-model.js";
@@ -742,7 +743,7 @@ export function createHud({
     if (waypoint && !s.self.instance && Math.hypot(waypoint.x - s.self.x, waypoint.z - s.self.z) < 6) waypoint = null;
     drawMap($("minimap"), s, true);
     $("map-coordinates").textContent =
-      `${Math.round(mapPoint(s.self.x, s.self.z).x)}, ${Math.round(mapPoint(s.self.x, s.self.z).y)}`;
+      `${Math.round(mapPoint(s.self.x, s.self.z).x)}, ${Math.round(mapPoint(s.self.x, s.self.z).y)}${WEATHER[s.weather?.id]?.icon ? ` · ${WEATHER[s.weather.id].icon} ${WEATHER[s.weather.id].name}` : ""}`;
     if (!$("atlas").hidden) {
       drawMap($("world-map"), s);
       journal(s);

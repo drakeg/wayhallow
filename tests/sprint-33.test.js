@@ -25,6 +25,7 @@ import { GEMS } from "../public/gems.js";
 import { WATERS } from "../public/fishing.js";
 import { ACHIEVEMENT } from "../public/achievements.js";
 import { weatherAmbience } from "../public/audio.js";
+import { trackedQuests } from "../public/ui-model.js";
 import { DEMO, ZONES, dryLand, zoneAt } from "../public/world-config.js";
 
 const T0 = new Date(2026, 11, 29, 12).getTime(),
@@ -432,4 +433,21 @@ test("HW-257 and HW-259: the map takes a mark anywhere, and the quest log finds 
     game = readFileSync(new URL("../public/game.js", import.meta.url), "utf8");
   assert.match(hud, /waypoint = \{ x, z \}/);
   assert.ok(!/quest-list"\)\.children\[/.test(game) && /data-quest=/.test(game));
+});
+
+test("HW-259: the objectives list shows what matters now, not every quest in the game", () => {
+  const w = world(),
+    { a, p, act } = hero(w, "Tidy", 12);
+  at(p, npc("warden"), 1);
+  const list = () => ((s) => trackedQuests(s.self.quests, s.questDefinitions, s.npcs, s.self))(w.state(a.token, 0, T0));
+  assert.ok(list().includes("wildgrowth") && list().length <= 4);
+  act({ type: "talk", target: "warden" });
+  act({ type: "quest", quest: "wildgrowth", operation: "accept" });
+  p.quests.harrow = { status: "ready", progress: 8 };
+  p.quests.starleaf = { status: "complete", progress: 4 };
+  assert.deepEqual(list().slice(0, 2), ["harrow", "wildgrowth"]);
+  assert.ok(!list().includes("starleaf") && !list().includes("round-posts"), "finished and locked ones stay out");
+  // Far from anybody, only the nearest couple.
+  at(p, { x: 1400, z: 700 });
+  assert.ok(list().length >= 3);
 });

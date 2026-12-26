@@ -114,6 +114,18 @@ export function bagItems(inventory, materials) {
     })),
   ];
 }
+// What the objectives list shows (HW-259): quests to hand in, quests under way, then up to four you could
+// take from whoever's nearest. It used to list every quest in the game, finished and locked ones too.
+export function trackedQuests(quests, definitions, npcs, self) {
+  const ids = Object.keys(quests).filter((id) => definitions[id]),
+    far = (id) => {
+      const n = npcs.find((n) => n.id === definitions[id].npc);
+      return n ? Math.hypot(n.x - self.x, n.z - self.z) : Infinity;
+    },
+    offered = ids.filter((id) => quests[id].status === "offered" && !quests[id].locked).map((id) => [far(id), id]).sort((a, b) => a[0] - b[0]),
+    near = offered.filter(([d]) => d < 150);
+  return [...ids.filter((id) => quests[id].status === "ready"), ...ids.filter((id) => quests[id].status === "active"), ...(near.length ? near.slice(0, 4) : offered.slice(0, 2)).map(([, id]) => id)];
+}
 export function questMarker(status, locked = false) {
   if (locked && status === "offered") return { symbol: "", label: "Not yet available", color: "#b8beb4" };
   if (status === "ready")
