@@ -39,6 +39,13 @@ export const MOODS = {
   dungeon: { root: 57, mode: "minor", bpm: 48, progression: "dark", pad: "sawtooth", lead: "sine", leadChance: 0.2, brightness: 600, ambience: { drips: 0.8, rumble: 0.3 } },
   raid: { root: 61, mode: "phrygian", bpm: 50, progression: "dark", pad: "sawtooth", lead: "bell", leadChance: 0.24, brightness: 750, ambience: { drips: 0.5, rumble: 0.6 } },
 };
+// Weather changes what you hear (HW-251): rain falls and the birds hush, and storms bring wind.
+export function weatherAmbience(ambience, weather) {
+  if (weather === "rain") return { ...ambience, rain: 0.7, birds: 0, crickets: 0 };
+  if (weather === "sand") return { ...ambience, wind: 1, birds: 0 };
+  if (weather === "snow" || weather === "fog") return { ...ambience, wind: (ambience.wind ?? 0) * 0.5, birds: (ambience.birds ?? 0) * 0.3 };
+  return ambience;
+}
 // Which mood plays where: a dungeon or raid when inside one, otherwise the zone's own.
 export function moodFor({ zone, instance, raid }) {
   if (instance) return raid ? "raid" : "dungeon";
@@ -300,6 +307,7 @@ export function createAudio({ AudioCtx = globalThis.AudioContext ?? globalThis.w
       lfo.start();
     },
     rumble: (g) => noiseLoop(g, "lowpass", 120, 0.5),
+    rain: (g) => noiseLoop(g, "bandpass", 2600, 0.35),
     shimmer: (g) => {
       const f = noiseLoop(g, "highpass", 7000, 0.5),
         lfo = ctx.createOscillator(),
@@ -385,9 +393,9 @@ export function createAudio({ AudioCtx = globalThis.AudioContext ?? globalThis.w
     },
   };
   const CHANCE = { birds: 0.35, crickets: 0.5, frogs: 0.3, drips: 0.25 };
-  function updateAmbience(mood, dt) {
+  function updateAmbience(mood, dt, weather) {
     const t = ctx.currentTime,
-      want = mood.ambience;
+      want = weatherAmbience(mood.ambience, weather);
     for (const name of Object.keys(builders)) {
       const level = want[name] ?? 0;
       if (!level && !layers[name]) continue;
@@ -466,7 +474,7 @@ export function createAudio({ AudioCtx = globalThis.AudioContext ?? globalThis.w
       dt = Math.min(1, t - lastUpdate);
     lastUpdate = t;
     scheduleMusic(!!self.inCombat);
-    updateAmbience(track.mood, dt);
+    updateAmbience(track.mood, dt, state.weather?.id);
     // Effects from what changed since last time.
     const now = {
       level: self.level,

@@ -13,8 +13,9 @@ export function gemFor(world, level) {
 }
 // Called for each vein worked; `ore` is the reagent.
 const ORE_LEVEL = { copper: 6, iron: 13, emberite: 21, duskiron: 24, sunsteel: 27, starmetal: 30, rosecore: 34 };
-export function strikeGem(world, p, ore) {
-  if (world.random() >= GEM_CHANCE) return null;
+export function strikeGem(world, p, ore, luck = 1) {
+  // Falling stars shake more of them loose (HW-251).
+  if (world.random() >= GEM_CHANCE * luck) return null;
   const gem = gemFor(world, ORE_LEVEL[ore]);
   if (slotsUsed(p, gem.template) > 60) return null;
   p.inventory.push(gem);

@@ -216,19 +216,22 @@ export function createHud({
   // Clicking a zone on the world map opens that zone's map.
   $("world-map").onclick = (ev) => {
     const r = ev.currentTarget.getBoundingClientRect();
-    // On a zone map with herbs showing, clicking near a patch marks it as a waypoint.
-    if (scope !== "world" && herbsOn && lastView) {
+    // Clicking a zone map leaves a mark there; with herbs showing, on the patch you clicked near.
+    if (scope !== "world" && lastView) {
       const x = lastView.originX + ((ev.clientX - r.left) / r.width) * lastView.span,
         z = lastView.originZ + ((ev.clientY - r.top) / r.height) * lastView.span,
         reach = lastView.span * 0.025,
-        best = (getState()?.herbMap ?? [])
+        best = (herbsOn ? (getState()?.herbMap ?? []) : [])
           .filter(([, , k]) => !herbOnly || k === herbOnly)
           .map(([hx, hz, k]) => ({ x: hx, z: hz, k, d: Math.hypot(hx - x, hz - z) }))
           .sort((a, b) => a.d - b.d)[0];
       if (best && best.d < reach) {
         waypoint = { x: best.x, z: best.z };
-        update();
       }
+      // Anywhere else, the click itself is the mark; clicking the mark again takes it off (HW-257).
+      else if (waypoint && Math.hypot(waypoint.x - x, waypoint.z - z) < reach) waypoint = null;
+      else if (Math.max(Math.abs(x), Math.abs(z)) <= WORLD_LIMIT) waypoint = { x, z };
+      update();
       return;
     }
     if (scope !== "world") return;
@@ -339,7 +342,7 @@ export function createHud({
       $("map-pins").classList.toggle("world", view === "world");
       $("map-zone").classList.toggle("active", view !== "world");
       $("map-world").classList.toggle("active", view === "world");
-      canvas.style.cursor = view === "world" ? "pointer" : "";
+      canvas.style.cursor = view === "world" ? "pointer" : "crosshair";
       canvas.setAttribute("aria-label", view === "world" ? "Map of the world" : `Map of ${ZONES[view].name}`);
     }
     c.clearRect(0, 0, size, size);
@@ -438,6 +441,13 @@ export function createHud({
         const [x, y] = pt(n.x, n.z);
         label("✦", x, y + 5, `bold ${zoneMap ? 18 : 12}px Georgia`, n.ready ? "#9fe8ff" : "#8a969c");
         if (zoneMap) label(n.name, x, y + 20, "12px Georgia", n.ready ? "#d6f5ff" : "#aab4b8");
+      }
+      // Trial stones you've satisfied (HW-250): lit when they'll answer you again.
+      for (const n of s.self.stones ?? []) {
+        if (!inView(n.x, n.z)) continue;
+        const [x, y] = pt(n.x, n.z);
+        label("▲", x, y + 5, `bold ${zoneMap ? 16 : 11}px Georgia`, n.ready ? "#ffb84d" : "#8f8577");
+        if (zoneMap) label(n.name, x, y + 20, "12px Georgia", n.ready ? "#ffe2b8" : "#b4ab9c");
       }
       // An Ashen war band's banner (HW-234).
       const band = s.warband;
@@ -560,6 +570,8 @@ export function createHud({
     for (const l of s.loot) marker(l, "#ffe284", mini ? 3 : 4);
     if (mini && s.self.treasure && inView(s.self.treasure.x, s.self.treasure.z)) marker(s.self.treasure, "#ff5a48", 4.5);
     if (mini) for (const n of s.shrines ?? []) marker(n, "#9fe8ff", 4);
+    if (mini) for (const n of s.trials ?? []) marker(n, "#ffb84d", 4);
+    if (mini) for (const n of s.fires ?? []) marker(n, "#ff7a1e", 3);
     if (mini) for (const n of s.strays ?? []) marker(n, "#ffb7d5", 4);
     if (mini) for (const m of s.self.party?.members ?? []) if (m.ping && inView(m.ping.x, m.ping.z)) marker(m.ping, "#7fe0ff", 5);
     if (mini) for (const n of s.pages ?? []) marker(n, "#f3e6bf", 3.5);
@@ -577,13 +589,40 @@ export function createHud({
         c.textAlign = "start";
       }
     }
-    if (waypoint) {
+    if (waypoint && (!mini || inView(waypoint.x, waypoint.z))) {
       const point = pt(waypoint.x, waypoint.z);
       c.strokeStyle = "#f6d474";
       c.lineWidth = 2;
       c.beginPath();
       c.arc(...point, mini ? 7 : 12, 0, Math.PI * 2);
       c.stroke();
+      if (!mini) {
+        c.textAlign = "center";
+        label(`${Math.round(Math.hypot(waypoint.x - s.self.x, waypoint.z - s.self.z))} paces`, point[0], point[1] + 27, "bold 12px Georgia", "#f6d474");
+        c.textAlign = "start";
+      }
+    } else if (waypoint) {
+      // Off the minimap's edge: an arrow at the rim, and how far (HW-257).
+      const a = Math.atan2(waypoint.z - s.self.z, waypoint.x - s.self.x),
+        r = size / 2 - 13;
+      c.save();
+      c.translate(size / 2 + Math.cos(a) * r, size / 2 + Math.sin(a) * r);
+      c.save();
+      c.rotate(a);
+      c.fillStyle = "#f6d474";
+      c.strokeStyle = "#231c11";
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(9, 0);
+      c.lineTo(-6, 6);
+      c.lineTo(-6, -6);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.restore();
+      c.textAlign = "center";
+      label(String(Math.round(Math.hypot(waypoint.x - s.self.x, waypoint.z - s.self.z))), -Math.cos(a) * 19, -Math.sin(a) * 15 + 4, "bold 11px Georgia", "#f6d474");
+      c.restore();
     }
     const [x, y] = pt(s.self.x, s.self.z);
     c.fillStyle = "#fff0b1";
@@ -699,6 +738,8 @@ export function createHud({
   function update() {
     const s = getState();
     if (!s) return;
+    // You're there: the mark has done its work (HW-257).
+    if (waypoint && !s.self.instance && Math.hypot(waypoint.x - s.self.x, waypoint.z - s.self.z) < 6) waypoint = null;
     drawMap($("minimap"), s, true);
     $("map-coordinates").textContent =
       `${Math.round(mapPoint(s.self.x, s.self.z).x)}, ${Math.round(mapPoint(s.self.x, s.self.z).y)}`;

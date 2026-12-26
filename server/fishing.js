@@ -5,6 +5,8 @@ import { FISH, FISH_WEIGHT, waterAt } from "../public/fishing.js";
 import { QUESTS } from "./content.js";
 import { count as tally } from "./achievements.js";
 import { fishUpMap } from "./treasure.js";
+import { WEATHER } from "../public/weather.js";
+import { zoneAt } from "../public/world-config.js";
 
 export const FISHING = { castMin: 5000, castMax: 9000, escape: 0.15, treasure: 0.03 };
 
@@ -24,7 +26,9 @@ export function cast(world, p, now, fail) {
   p.eating = null;
   p.autoAttack = null;
   p.input = { x: 0, z: 0 };
-  p.fishing = { water: water.name, startedAt: now, endsAt: now + FISHING.castMin + Math.floor(world.random() * (FISHING.castMax - FISHING.castMin + 1)) };
+  // They bite sooner in the rain (HW-251).
+  const quick = WEATHER[world.weather(zoneAt(p.x, p.z), now).id].bite ?? 1;
+  p.fishing = { water: water.name, startedAt: now, endsAt: now + Math.round((FISHING.castMin + Math.floor(world.random() * (FISHING.castMax - FISHING.castMin + 1))) * quick) };
   return { message: `You cast your line into ${water.name}…` };
 }
 
@@ -49,6 +53,7 @@ export function bite(world, p, now) {
   p.materials[water.fish] += n;
   p.professions.fishing = Math.max(skill, Math.min(world.professionCap, skill + 1));
   tally(p, "fished", n);
+  if (world.weather(zoneAt(p.x, p.z), now).id === "rain") tally(p, "rainFish", n);
   tally(p, `fish:${water.fish}`, n);
   const lb = weigh(world, p, water.fish);
   world.system(p, `You catch ${n > 1 ? `${n} × ` : ""}${fish.name}, ${lb.toFixed(2)} lb (${p.materials[water.fish]} in your pouch) · Fishing ${p.professions.fishing}/100.`, now);
