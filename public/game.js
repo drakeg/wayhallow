@@ -688,6 +688,21 @@ function stoneModel(s) {
   scene.add(g);
   return g;
 }
+// A soft round glow on the ground.
+function emberGlow() {
+  const c = document.createElement("canvas"),
+    x = c.getContext("2d");
+  c.width = c.height = 128;
+  const g = x.createRadialGradient(64, 64, 4, 64, 64, 64);
+  g.addColorStop(0, "#ff9a3c");
+  g.addColorStop(0.45, "#7a3a10");
+  g.addColorStop(1, "#000000");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
 // A campfire (HW-252): a ring of stones, crossed logs and a flame. No lamp of its own: adding one to the
 // scene would make every material recompile.
 function fireModel(f) {
@@ -695,7 +710,7 @@ function fireModel(f) {
     rock = new THREE.MeshStandardMaterial({ color: "#6d675f", roughness: 1 }),
     wood = new THREE.MeshStandardMaterial({ color: "#4a3220", roughness: 1, emissive: "#ff5a14", emissiveIntensity: 0.35 }),
     flame = new THREE.Group(),
-    warmth = new THREE.Mesh(new THREE.CircleGeometry(3.2, 28), new THREE.MeshBasicMaterial({ color: "#ff9a3c", transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending })),
+    warmth = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshBasicMaterial({ map: emberGlow(), transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending })),
     tag = label(`${f.name}’s fire`, "#ffd9a0");
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2,
@@ -729,7 +744,7 @@ function animateStonesAndFires(t) {
   for (const g of fireModels.values()) {
     const k = t * 9 + g.position.x;
     g.userData.flame.scale.set(1 + Math.sin(k) * 0.08, 1 + Math.sin(k * 1.7) * 0.16, 1 + Math.cos(k * 1.3) * 0.08);
-    g.userData.warmth.material.opacity = 0.15 + Math.sin(k * 0.8) * 0.03;
+    g.userData.warmth.material.opacity = 0.42 + Math.sin(k * 0.8) * 0.07;
   }
   for (const g of stoneModels.values()) {
     const s = state?.trials?.find((x) => x.zone === g.userData.zone),
