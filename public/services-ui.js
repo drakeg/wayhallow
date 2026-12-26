@@ -278,7 +278,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
           ],
         );
       }
-      const spare = p.inventory.filter((i) => i.rarity === "Uncommon" && i.slot !== "consumable" && i.sell != null && !i.keep && !i.temper && !Object.values(p.equipment).includes(i.id));
+      const spare = p.inventory.filter((i) => i.rarity === "Uncommon" && i.slot !== "consumable" && i.sell != null && !i.keep && !i.temper && !i.jewel && !Object.values(p.equipment).includes(i.id));
       if (spare.length > 1) {
         const total = spare.reduce((n, i) => n + i.sell, 0);
         row(`Spare Uncommon gear ×${spare.length}`, "Everything Uncommon you aren’t wearing, keeping or tempering. You can buy it back.", [
@@ -368,7 +368,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       if (s.smithing) {
         body.append(el("h3", "Blacksmithing"));
         // Break spare gear down for ore (HW-223).
-        const scrap = p.inventory.filter((i) => i.rarity === "Uncommon" && i.salvage && !i.keep && !i.temper && !Object.values(p.equipment).includes(i.id));
+        const scrap = p.inventory.filter((i) => i.rarity === "Uncommon" && i.salvage && !i.keep && !i.temper && !i.jewel && !Object.values(p.equipment).includes(i.id));
         if (scrap.length) {
           const ore = {};
           for (const { salvage: y } of scrap) ore[y.ore] = (ore[y.ore] ?? 0) + y.count;

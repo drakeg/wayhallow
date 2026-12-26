@@ -1,12 +1,14 @@
 // Groups of up to five adventurers of the same faction. Parties are live-session state
 // (not saved): they dissolve on server restart, like an ad-hoc group.
 import { randomUUID } from "node:crypto";
+import { heading } from "./shrines.js";
 export const PARTY_SIZE = 5,
   RAID_SIZE = 10;
 // How many a group can hold: five, or ten once it has become a raid.
 export const sizeOf = (party) => (party?.raid ? RAID_SIZE : PARTY_SIZE);
 const INVITE_TTL = 60000;
 export const READY_TIME = 30000;
+export const PING_TIME = 60000;
 
 export class Parties {
   constructor(world) {
@@ -106,7 +108,22 @@ export class Parties {
       return { message: "Your group is now a raid." };
     }
     if (a.op === "ready") return this.readyCheck(p, a, now, fail);
-    fail(true, "Choose invite, accept, decline, leave, kick, promote, raid or ready.");
+    if (a.op === "ping") return this.ping(p, now, fail);
+    fail(true, "Choose invite, accept, decline, leave, kick, promote, raid, ready or ping.");
+  }
+  // /ping (HW-247): marks where you're standing on your group's maps for a minute.
+  ping(p, now, fail) {
+    const party = this.of(p);
+    fail(!party, "You aren’t in a group.");
+    fail(p.instance, "Your group’s maps only show marks out in the open.");
+    fail(now - (p.ping?.at ?? -Infinity) < 3000, "Give them a moment to look.", 429);
+    p.ping = { x: Math.round(p.x), z: Math.round(p.z), at: now, until: now + PING_TIME };
+    for (const q of this.members(p)) {
+      if (q === p || now - q.seen >= 15000) continue;
+      const d = Math.round(Math.hypot(q.x - p.x, q.z - p.z));
+      this.world.system(q, `${p.name} marks a spot on your map${q.instance ? "" : d < 10 ? ", right beside you" : `: ${d} paces to the ${heading(q, p)}`}.`, now);
+    }
+    return { message: "Marked on your group’s maps for a minute." };
   }
   // Ready check (HW-194): the leader asks, everyone answers, and the group hears the result.
   readyCheck(p, a, now, fail) {
@@ -199,6 +216,7 @@ export class Parties {
           x: q.x,
           z: q.z,
           instance: q.instance ?? null,
+          ping: q.ping && q.ping.until > now ? { x: q.ping.x, z: q.ping.z } : null,
         })),
     };
   }

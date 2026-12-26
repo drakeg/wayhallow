@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 31](docs/agile/sprints/sprint-31.md)
+## Current sprint: [Sprint 33](docs/agile/sprints/sprint-33.md)
 
-The surveyor’s road: HW-230 to HW-239
+Weather and stone: HW-250 to HW-259
 
 ## Priorities (updated 2026-12-10)
 
@@ -89,16 +89,36 @@ The surveyor’s road: HW-230 to HW-239
 | HW-227 | Story | **The day’s first descent:** extra gold and experience for your first dungeon each day | Dungeons & Raids | 2 | Done (Sprint 30) |
 | HW-228 | Story | **Achievements:** for companions, sets, shrines and the bestiary | Achievements | 1 | Done (Sprint 30) |
 | HW-229 | Bug | Supplies were listed and sold one at a time; a full bag refused a chest’s gold; Starleaf could only be bought singly; digging at the cap didn’t say what the experience became | Client | 2 | Done (Sprint 30) |
-| HW-230 | Story | **The surveyor’s journal:** two lost pages in every zone, telling one story | World | 5 | In review (Sprint 31) |
-| HW-231 | Story | **The bounty board:** three notices a day at camp, matched to your level | World | 3 | In review (Sprint 31) |
-| HW-232 | Story | **Swift riding:** a second riding lesson from level 25 | Gameplay | 2 | In review (Sprint 31) |
-| HW-233 | Story | **The deep descent:** any dungeon raised to level 35, with a tempered Epic at the end | Dungeons & Raids | 5 | In review (Sprint 31) |
-| HW-234 | Story | **Ashen war bands:** raiders who plant a banner in a zone until somebody breaks it | World | 5 | In review (Sprint 31) |
-| HW-235 | Story | **Gestures:** `/wave`, `/bow` and nine more, acted out | Social | 2 | In review (Sprint 31) |
-| HW-236 | Story | **The zone ledger:** what’s left to do in each zone, and gold for finishing | World | 3 | In review (Sprint 31) |
-| HW-237 | Story | **Store everything:** empty your pouch into the vault in one go | Client | 1 | In review (Sprint 31) |
-| HW-238 | Story | **Ten achievements** for the new work, four with titles | Achievements | 1 | In review (Sprint 31) |
-| HW-239 | Bug | Whispers couldn’t reach names with spaces; bosses who call three helpers got two; the Stillwood’s starter creatures never stirred; Elowen’s quest counted creatures from anywhere; you could eat in the saddle | Gameplay | 2 | In review (Sprint 31) |
+| HW-230 | Story | **The surveyor’s journal:** two lost pages in every zone, telling one story | World | 5 | Done (Sprint 31) |
+| HW-231 | Story | **The bounty board:** three notices a day at camp, matched to your level | World | 3 | Done (Sprint 31) |
+| HW-232 | Story | **Swift riding:** a second riding lesson from level 25 | Gameplay | 2 | Done (Sprint 31) |
+| HW-233 | Story | **The deep descent:** any dungeon raised to level 35, with a tempered Epic at the end | Dungeons & Raids | 5 | Done (Sprint 31) |
+| HW-234 | Story | **Ashen war bands:** raiders who plant a banner in a zone until somebody breaks it | World | 5 | Done (Sprint 31) |
+| HW-235 | Story | **Gestures:** `/wave`, `/bow` and nine more, acted out | Social | 2 | Done (Sprint 31) |
+| HW-236 | Story | **The zone ledger:** what’s left to do in each zone, and gold for finishing | World | 3 | Done (Sprint 31) |
+| HW-237 | Story | **Store everything:** empty your pouch into the vault in one go | Client | 1 | Done (Sprint 31) |
+| HW-238 | Story | **Ten achievements** for the new work, four with titles | Achievements | 1 | Done (Sprint 31) |
+| HW-239 | Bug | Whispers couldn’t reach names with spaces; bosses who call three helpers got two; the Stillwood’s starter creatures never stirred; Elowen’s quest counted creatures from anywhere; you could eat in the saddle | Gameplay | 2 | Done (Sprint 31) |
+| HW-240 | Story | **Strays:** somebody lost in every zone each day, to walk home on foot | World | 5 | In review (Sprint 32) |
+| HW-241 | Story | **Gems:** three kinds in three grades, one set in each piece of gear | Professions | 5 | In review (Sprint 32) |
+| HW-242 | Story | **The heaviest fish:** every catch is weighed, with your best and the world’s in `/records` | Professions | 2 | In review (Sprint 32) |
+| HW-243 | Story | **After dark:** creatures pay 25% more at night, and notice you from further off | World | 2 | In review (Sprint 32) |
+| HW-244 | Story | **Omens:** the deep descent changes each week, with a purse for the first clear | Dungeons & Raids | 3 | In review (Sprint 32) |
+| HW-245 | Story | **Best times:** how long each dungeon took you, in `/times` | Dungeons & Raids | 2 | In review (Sprint 32) |
+| HW-246 | Story | **The guild’s work:** one shared task a week, sized to the guild | Social | 5 | In review (Sprint 32) |
+| HW-247 | Story | **`/ping`:** mark where you stand on your group’s maps | Social | 2 | In review (Sprint 32) |
+| HW-248 | Story | **Eight achievements** for the new work, three with titles | Achievements | 1 | In review (Sprint 32) |
+| HW-249 | Bug | You could swing from the saddle or a caravan, and pick herbs from either; GitHub’s “latest release” had fallen back to v0.38.0; two tests depended on luck or the hour | Gameplay | 2 | In review (Sprint 32) |
+| HW-250 | Story | **Trial stones:** one in every zone, with three waves to beat each day | World | 5 | In review (Sprint 33) |
+| HW-251 | Story | **Weather:** each zone’s own, shared by everyone, with small effects | World | 5 | In review (Sprint 33) |
+| HW-252 | Story | **Campfires:** light one out in the open to mend, rest and eat by | World | 3 | In review (Sprint 33) |
+| HW-253 | Story | **The camp garden:** four beds of herbs that grow while you’re away | Professions | 3 | In review (Sprint 33) |
+| HW-254 | Story | **Linnet Wren’s round:** seven linked quests across six towns | World | 3 | In review (Sprint 33) |
+| HW-255 | Story | **Lost property:** Rare and Epic things left behind come by mail | Gameplay | 2 | In review (Sprint 33) |
+| HW-256 | Story | **`/fight`:** a fight meter for you and your group | Social | 2 | In review (Sprint 33) |
+| HW-257 | Story | **Marks on the map,** with an arrow on the minimap | Client | 2 | In review (Sprint 33) |
+| HW-258 | Story | **Seven achievements** for the new work, three with titles | Achievements | 1 | In review (Sprint 33) |
+| HW-259 | Bug | The objectives list showed every quest in the game; quest log buttons picked the wrong quest while you had bounties; spells went off after you’d mounted, set off by caravan or used your waystone; a map mark never cleared; a herb test failed now and then | Client | 3 | In review (Sprint 33) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)

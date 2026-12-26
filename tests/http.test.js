@@ -118,6 +118,8 @@ test("password sessions own multiple characters, reject cross-account access and
   // This test is about ownership and gear, not the random roll.
   app.world.rollLoot = () => "warden-blade";
   app.world.rollCoins = () => 10;
+  // Nor about the hour: kills pay more after dark (HW-243).
+  app.world.isNight = () => false;
 
   p.x = e.x;
   p.z = e.z;

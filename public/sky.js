@@ -7,6 +7,14 @@ export const DAY_MS = 48 * 60 * 1000;
 // Where in the day: 0 midnight, 0.25 sunrise, 0.5 noon, 0.75 sunset. The world starts at mid-morning.
 export const dayPhase = (serverMs) => ((((serverMs / DAY_MS + 0.35) % 1) + 1) % 1);
 
+// After dark (HW-243): from sunset to sunrise, creatures out in the open are worth more, and notice
+// you from further off.
+export const NIGHT = { bonus: 1.25, notice: 1.2 };
+export const isNight = (serverMs) => {
+  const p = dayPhase(serverMs);
+  return p < 0.25 || p >= 0.75;
+};
+
 // Key moments of the day, in order. tint multiplies the zone's sky and fog; sun multiplies its sunlight.
 const KEYS = [
   { at: 0.0, tint: [0.1, 0.13, 0.24], zenith: [0.01, 0.02, 0.07], sun: [0.62, 0.72, 1.0], sunI: 0.9, hemiI: 0.8, stars: 1 },

@@ -2,6 +2,10 @@
 // Ranks run from 0 (Guild Master) to 3 (Initiate). Officers and the Guild Master manage
 // members; only the Guild Master can hand over leadership or disband the guild.
 import { randomUUID } from "node:crypto";
+import { MAX_LEVEL } from "../public/terrain.js";
+import { dayNumber } from "../public/stirring.js";
+import { addExperience, questWeek } from "./content.js";
+import { count as tally } from "./achievements.js";
 
 export const RANKS = ["Guild Master", "Officer", "Member", "Initiate"];
 export const GM = 0,
@@ -10,6 +14,15 @@ export const GM = 0,
   INITIATE = 3;
 export const CHARTER_COST = 10;
 export const GUILD_LIMIT = 100;
+// The guild's work (HW-246): one task a week, shared by everyone and sized to the guild when it begins.
+// Whoever does at least their `share` of it is paid when it's finished.
+export const WORK = [
+  { id: "kills", text: "Defeat creatures", base: 60, each: 40, share: 10 },
+  { id: "gathered", text: "Gather herbs and ore", base: 40, each: 25, share: 5 },
+  { id: "bosses", text: "Bring down dungeon bosses", base: 3, each: 2, share: 1 },
+];
+export const workGold = (level) => 50 + level * 10;
+export const workXp = (level) => 100 + level * 40;
 const INVITE_TTL = 60000;
 const ONLINE = 15000;
 const REGISTRAR_RANGE = 4.5;
@@ -25,7 +38,7 @@ export class Guilds {
         (g.members ?? []).filter(([id]) => world.players.has(id)).map(([id, rank, joined]) => [id, { rank, joined }]),
       );
       if (!members.size) continue;
-      const guild = { id: g.id, name: g.name, faction: g.faction, created: g.created ?? 0, motd: g.motd ?? "", members };
+      const guild = { id: g.id, name: g.name, faction: g.faction, created: g.created ?? 0, motd: g.motd ?? "", members, work: g.work ? { ...g.work, helped: new Map(g.work.helped) } : null };
       this.byId.set(guild.id, guild);
       for (const id of members.keys()) world.players.get(id).guildId = guild.id;
       // A guild must always have a Guild Master.
@@ -266,6 +279,43 @@ export class Guilds {
     }
     fail(true, "Unknown guild action.");
   }
+  // This week's work, begun the first time anyone looks at it or does any of it.
+  work(g, now) {
+    const week = questWeek(now);
+    if (g.work?.week === week) return g.work;
+    const kind = WORK[(((Math.floor((dayNumber(now) + 3) / 7) % WORK.length) + WORK.length) % WORK.length)];
+    g.work = { week, kind: kind.id, goal: kind.base + kind.each * Math.min(10, g.members.size), done: 0, finished: false, helped: new Map() };
+    return g.work;
+  }
+  // Someone in a guild did `n` of something the week's work might be asking for.
+  helped(p, kind, n, now) {
+    const g = this.of(p),
+      w = g && this.work(g, now);
+    if (!w || w.kind !== kind || w.finished) return;
+    w.done = Math.min(w.goal, w.done + n);
+    w.helped.set(p.id, (w.helped.get(p.id) ?? 0) + n);
+    if (w.done < w.goal) return;
+    w.finished = true;
+    this.notify(g, `<${g.name}> has finished the week’s work!`, now);
+    const { share } = WORK.find((k) => k.id === kind),
+      { levelCap } = this.world;
+    for (const [id, did] of w.helped) {
+      const q = g.members.has(id) && did >= share ? this.world.players.get(id) : null;
+      if (!q) continue;
+      const gold = workGold(q.level),
+        xp = workXp(q.level),
+        capped = levelCap >= MAX_LEVEL && q.level >= levelCap;
+      q.coins += gold;
+      const spare = addExperience(q, xp, levelCap);
+      tally(q, "guildWork");
+      this.world.system(q, `Your share of the guild’s work: ${gold + spare} gold${capped ? "" : ` and ${xp} experience`}.`, now);
+    }
+  }
+  workView(p, g, now) {
+    const w = this.work(g, now),
+      { text, share } = WORK.find((k) => k.id === w.kind);
+    return { text, share, goal: w.goal, done: w.done, finished: w.finished, mine: w.helped.get(p.id) ?? 0, gold: workGold(p.level) };
+  }
   // Called when a player's client reconnects after being away.
   cameOnline(p, now) {
     const g = this.of(p);
@@ -283,6 +333,7 @@ export class Guilds {
       name: g.name,
       motd: g.motd,
       created: g.created,
+      work: this.workView(p, g, now),
       rank,
       rankName: RANKS[rank],
       ranks: RANKS,
@@ -319,6 +370,7 @@ export class Guilds {
       faction: g.faction,
       created: g.created,
       motd: g.motd,
+      work: g.work ? { ...g.work, helped: [...g.work.helped] } : null,
       members: [...g.members.entries()].map(([id, m]) => [id, m.rank, m.joined]),
     }));
   }

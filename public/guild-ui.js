@@ -138,7 +138,7 @@ export function createGuildUi({ getState, act, onOpen, focusWorld }) {
     const g = s.self.guildInfo,
       officer = g.rank <= 1,
       online = g.members.filter((m) => m.online).length;
-    win.append(header(`<${g.name}>`, `${g.members.length} members · ${online} online · You are ${g.rankName}`));
+    win.append(header(`<${g.name}>`, `${g.members.length} member${g.members.length === 1 ? "" : "s"} · ${online} online · You are ${g.rankName}`));
     const body = el("div", "gw-body");
     // Message of the day.
     const motd = el("div", "gw-motd");
@@ -158,6 +158,20 @@ export function createGuildUi({ getState, act, onOpen, focusWorld }) {
       motd.append(f);
     }
     body.append(motd);
+    // The week's work (HW-246).
+    const w = g.work,
+      work = el("div", "gw-motd gw-work"),
+      bar = el("div", "ach-bar"),
+      fill = el("span");
+    fill.style.width = `${(w.done / w.goal) * 100}%`;
+    bar.append(fill);
+    work.append(
+      el("small", "gw-label", "This week’s work"),
+      el("p", "", w.finished ? `${w.text}: done! There’ll be more on Monday.` : `${w.text}: ${w.done} of ${w.goal}`),
+      bar,
+      el("small", "", `You’ve done ${w.mine}. Everyone who does at least ${w.share} shares in the reward (${w.gold} gold and experience at your level).`),
+    );
+    body.append(work);
     // Roster.
     const table = el("table", "gw-roster"),
       head = el("tr");

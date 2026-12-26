@@ -132,7 +132,9 @@ import { WHISTLE_ITEMS } from "./companions.js";
 import { ranked } from "../public/ui-model.js";
 import { MEAL_ITEMS } from "./cooking.js";
 import { PHILTRE_ITEMS } from "./philtres.js";
-Object.assign(ITEMS, MEAL_ITEMS, PHILTRE_ITEMS, WHISTLE_ITEMS, {
+import { GEMS } from "../public/gems.js";
+const GEM_ITEMS = Object.fromEntries(Object.values(GEMS).map((g) => [g.id, { name: g.name, slot: "consumable", rarity: g.rarity, damage: 0, armor: 0, maxHp: 0, gem: g.id, level: g.level }]));
+Object.assign(ITEMS, MEAL_ITEMS, PHILTRE_ITEMS, WHISTLE_ITEMS, GEM_ITEMS, {
   "treasure-map": { name: "Weathered treasure map", slot: "consumable", rarity: "Rare", damage: 0, armor: 0, maxHp: 0, map: true },
 });
 const town = (id) => TOWNS.find((t) => t.id === id);
@@ -278,6 +280,27 @@ export const NPCS = [
     look: "npc-town-f",
     text: "Three notices a day, for whatever’s been troubling folk near enough to your measure. No need to come back and tell me: word travels, and so does the money. Clear all three and there’s a bit extra.",
   },
+  // Sprint 33: the garden (HW-253) and Linnet Wren's round (HW-254).
+  {
+    id: "gardener",
+    garden: true,
+    name: "Posy Underhill",
+    role: "Keeper of the camp garden",
+    x: -8,
+    z: 7,
+    look: "npc-town-f",
+    text: "Four beds each, and nobody picks from anyone else’s. Give me a sprig of something, go and be brave for six hours, and there’ll be a handful waiting. Things want to grow, mostly. It’s only manners to let them.",
+  },
+  {
+    id: "mapwright",
+    name: "Linnet Wren",
+    role: "Mapwright",
+    x: 8,
+    z: 7,
+    quest: "round-copy",
+    look: "npc-town-f",
+    text: "My aunt walked the whole of the land and drew it true, and by the time she’d finished it was wrong. “Come and correct it,” she wrote. So I am. This is the first fair copy. Take it to Rafe Ollerby in Harrowford, and mind the corners. Then go on as he tells you: it’s a long round, and it comes back here.",
+  },
   {
     id: "angler",
     merchant: true,
@@ -347,7 +370,7 @@ export function stats(p) {
   for (const id of Object.values(p.equipment ?? {})) {
     const instance = p.inventory.find((i) => i.id === id),
       item = ITEMS[instance?.template];
-    if (item) for (const key of Object.keys(result)) result[key] += item[key] + temperBonus(item[key], instance.temper);
+    if (item) for (const key of Object.keys(result)) result[key] += item[key] + gearBonus(item, instance, key);
   }
   // So does a matched set (HW-221).
   const { bonus } = wornSet(p);
@@ -365,14 +388,16 @@ export function stats(p) {
 }
 // Tempered gear (HW-212): each step adds 4% to whatever a piece gives, and at least 1.
 export const temperBonus = (value, steps = 0) => (value > 0 && steps > 0 ? Math.max(steps, Math.round(value * 0.04 * steps)) : 0);
+// Everything worked into a piece: its temper, and the gem set in it (HW-241).
+const gearBonus = (def, i, key) => temperBonus(def[key], i.temper) + (GEMS[i.jewel]?.bonus[key] ?? 0);
 // Something to wear, rather than a supply.
 export const isGear = (def) => ["weapon", "chest", "charm"].includes(def?.slot);
-export const itemName = (i) => `${ITEMS[i.template]?.name ?? "an item"}${i.temper ? ` +${i.temper}` : ""}`;
+export const itemName = (i) => `${ITEMS[i.template]?.name ?? "an item"}${i.temper ? ` +${i.temper}` : ""}${i.jewel ? " ◆" : ""}`;
 export function describeItem(i) {
   const base = ITEMS[i.template],
     def = base?.set ? { ...base, setName: SETS[base.set].name } : base;
-  if (!i.temper || !def) return { ...i, ...def };
-  return { ...i, ...def, name: itemName(i), ...Object.fromEntries(["damage", "armor", "maxHp"].map((k) => [k, def[k] + temperBonus(def[k], i.temper)])) };
+  if (!(i.temper || i.jewel) || !def) return { ...i, ...def };
+  return { ...i, ...def, name: itemName(i), ...Object.fromEntries(["damage", "armor", "maxHp"].map((k) => [k, def[k] + gearBonus(def, i, k)])) };
 }
 export function initAdventure(p) {
   p.classId ??= "warrior";

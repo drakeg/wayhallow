@@ -71,7 +71,7 @@ export function createFinderUi({ getState, act, serverNow, onOpen, focusWorld })
     const s = getState();
     if (!s || win.hidden) return;
     const f = s.self.finder,
-      key = JSON.stringify([f, s.self.level, s.self.party?.leader, s.self.deep, chosen && [...chosen]]);
+      key = JSON.stringify([f, s.self.level, s.self.party?.leader, s.self.deep, s.omen?.id, chosen && [...chosen]]);
     if (key === fingerprint) return updateClock(s);
     fingerprint = key;
     win.replaceChildren();
@@ -143,7 +143,7 @@ export function createFinderUi({ getState, act, serverNow, onOpen, focusWorld })
       b.disabled = !leader;
       b.setAttribute("aria-pressed", !!s.self.deep);
       row.append(b);
-      body.append(row, el("p", "gw-hint", "While it’s on, any dungeon you walk into (not raids, or groups from the Finder) is raised to level 35, with a level-37 boss who gives up a tempered Epic. Your group’s leader chooses."));
+      body.append(row, el("p", "gw-hint", "While it’s on, any dungeon you walk into (not raids, or groups from the Finder) is raised to level 35, with a level-37 boss who gives up a tempered Epic. Your group’s leader chooses."), el("p", "gw-hint finder-omen", `This week: ${s.omen.name}. ${s.omen.text[0].toUpperCase()}${s.omen.text.slice(1)}. The first deep dungeon you finish each week pays 300 gold more.`));
     }
     updateClock(s);
   }

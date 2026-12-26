@@ -1,3 +1,31 @@
+## 0.43.0 — Weather and Stone (Sprint 33)
+
+- **Trial stones** (HW-250): one stands in every zone. Press **F** at it, and three waves of the zone’s creatures come for you, with a champion last. It’s as hard as whoever wakes it, and bigger for a group. Each stone pays gold and experience once a day, and a gem the first time. `/trials` lists them, and which way to look in your zone.
+- **Weather** (HW-251): rain, snow, fog, ash, sandstorms and falling stars, different in each zone and the same for everyone. Fish bite sooner in rain. Creatures notice you from less far off in fog, snow, ash and sand. Falling stars double your chance of a gem from ore. `/weather` tells you what’s overhead and what’s next.
+- **Campfires** (HW-252): `/campfire` lights one anywhere out in the open. Beside it, anybody mends faster and builds up rest as they would in town, and a cooked meal keeps you well fed for twice as long.
+- **The camp garden** (HW-253): Posy Underhill keeps four beds for you at Wayfarer’s Camp. Plant one herb, and six hours later pick four or more, whether or not you were online. You need Herbalism.
+- **Linnet Wren’s round** (HW-254): seven quests from Wayfarer’s Camp to Lanternwatch and home again, for levels 5 to 28 and up, following the surveyor who drew the first map.
+- **Lost property** (HW-255): Rare and Epic things you leave lying come to you by mail instead of vanishing.
+- **The fight meter** (HW-256): `/fight` shows damage, healing and damage taken for you and your group, in this fight or the last one.
+- **Marks on the map** (HW-257): click anywhere on a zone map to mark it. The minimap points the way and counts the paces, and the mark goes when you arrive.
+- **Seven achievements** (HW-258), three with titles: the Tried, the Gardener and the Wayfinder.
+- **Fixes** (HW-259): the objectives list shows the quests you’re on and a few nearby, not every quest in the game. Buttons in the quest log no longer pick the wrong quest while you have bounties. Setting off by mount, caravan or waystone now ends a spell you were casting, which used to go off anyway.
+- Three hundred and four checks, including new tests for every item above.
+
+## 0.42.0 — After dark (Sprint 32)
+
+- **Strays** (HW-240): each day somebody is lost in every zone. Find them, press **F**, and walk them back to that zone’s town for gold and experience. They can’t keep up with a mount, a caravan or a waystone. `/strays` lists who’s lost, and which way to look in your zone.
+- **Gems** (HW-241): garnet adds damage, jade health and beryl armor, each in three grades. Miners knock one loose now and then, and war band captains carry one. Set one in each weapon, chest piece and charm from your bags. A new gem destroys the old one, but salvaging the piece gives its gem back.
+- **The heaviest fish** (HW-242): every catch is weighed. `/records` shows your best and the world’s, and everyone online hears when a record falls.
+- **After dark** (HW-243): from sunset to sunrise, creatures out in the open give 25% more experience and gold, and notice you from further off.
+- **Omens** (HW-244): the deep descent changes each week: more health, harder hits, quicker bosses or wider ground strikes. The Dungeon Finder window (**O**) says which. Your first deep clear each week pays 300 gold on top.
+- **Best times** (HW-245): every dungeon and raid is timed, from your group stepping in to the last boss falling. `/times` lists your best.
+- **The guild’s work** (HW-246): one task a week for the whole guild, sized to its members: creatures, gathering or dungeon bosses. It’s in the guild window (**J**). Everyone who does their part is paid when it’s finished.
+- **`/ping`** (HW-247): marks where you’re standing on your group’s maps for a minute.
+- **Eight achievements** (HW-248), three with titles: the Shepherd, the Nightwalker and the Forewarned.
+- **Fixes** (HW-249): a plain attack now gets you off your mount, and you can’t attack or gather from a caravan. Gathering gets you off your mount too. GitHub’s “latest release” had fallen back to v0.38.0 after an older version was built late, and can’t any more. The guild window no longer says “1 members”.
+- Two hundred and eighty-eight checks, including new tests for every item above.
+
 ## 0.41.0 — The surveyor’s road (Sprint 31)
 
 - **The surveyor’s journal** (HW-230): Ysolde Wren set out to map the whole land and lost most of her book on the way. Two loose pages lie in every zone. Press **F** to pick one up, and read them under **Journal** in Achievements (**Y**). `/journal` says which way to look for those left in your zone.
