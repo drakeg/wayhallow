@@ -1,14 +1,14 @@
-// Draws the weather (HW-251): one cloud of points that travels with the camera and wraps around it, so
+// Draws the weather (HW-251): one cloud of points that travels with the camera and wraps around the view, so
 // it costs the same wherever you are. Each kind fades out before the next fades in.
 const LOOKS = {
   // fall and drift in paces a second; `streak` draws thin lines rather than flakes; `fog` thickens the
   // air; `dim` takes light off the sun; `tint` is what the air is mixed toward.
   rain: { count: 3000, size: 58, fall: 26, drift: 2, streak: 1, color: "#d5e4f2", alpha: 0.75, fog: 0.006, dim: 0.45, tint: "#8d98a3", mix: 0.5 },
-  snow: { count: 1500, size: 7, fall: 2.6, drift: 1.4, streak: 0, color: "#ffffff", alpha: 0.9, fog: 0.007, dim: 0.25, tint: "#dfe8ef", mix: 0.45 },
-  ash: { count: 900, size: 6, fall: 1.3, drift: 1.8, streak: 0, color: "#5a4d47", alpha: 0.9, fog: 0.007, dim: 0.4, tint: "#7a5a4c", mix: 0.5 },
-  sand: { count: 1500, size: 12, fall: 0.8, drift: 19, streak: 2, color: "#e8cf98", alpha: 0.55, fog: 0.014, dim: 0.35, tint: "#d3b47c", mix: 0.7 },
+  snow: { count: 3000, size: 9, fall: 2.6, drift: 1.4, streak: 0, color: "#ffffff", alpha: 0.9, fog: 0.007, dim: 0.25, tint: "#dfe8ef", mix: 0.45 },
+  ash: { count: 2200, size: 8, fall: 1.3, drift: 1.8, streak: 0, color: "#5a4d47", alpha: 0.9, fog: 0.007, dim: 0.4, tint: "#7a5a4c", mix: 0.5 },
+  sand: { count: 2600, size: 60, fall: 0.8, drift: 19, streak: 2, color: "#e8cf98", alpha: 0.55, fog: 0.014, dim: 0.35, tint: "#d3b47c", mix: 0.7 },
   fog: { count: 0, size: 1, fall: 0, drift: 0, streak: 0, color: "#ffffff", alpha: 0, fog: 0.02, dim: 0.5, tint: "#c2c9cb", mix: 0.45 },
-  stars: { count: 70, size: 62, fall: 17, drift: 13, streak: 3, color: "#e6dcff", alpha: 0.95, fog: 0, dim: 0, tint: "#ffffff", mix: 0 },
+  stars: { count: 260, size: 95, fall: 17, drift: 13, streak: 3, color: "#e6dcff", alpha: 0.95, fog: 0, dim: 0, tint: "#ffffff", mix: 0 },
 };
 const MOST = 3000,
   BOX = [36, 24, 36];
@@ -17,7 +17,7 @@ export function createWeather(THREE, scene) {
   const geometry = new THREE.BufferGeometry(),
     seeds = new Float32Array(MOST * 3),
     uniforms = {
-      camera: { value: new THREE.Vector3() },
+      middle: { value: new THREE.Vector3() },
       offset: { value: new THREE.Vector3() },
       box: { value: new THREE.Vector3(...BOX) },
       size: { value: 1 },
@@ -35,13 +35,13 @@ export function createWeather(THREE, scene) {
       transparent: true,
       depthWrite: false,
       fog: false,
-      vertexShader: `uniform vec3 camera, offset, box; uniform float size, height; varying float vFade;
+      vertexShader: `uniform vec3 middle, offset, box; uniform float size, height; varying float vFade;
         void main() {
-          vec3 p = mod(position * box + offset - camera, box) - box * 0.5;
+          vec3 p = mod(position * box + offset - middle, box) - box * 0.5;
           float d = length(p);
-          vFade = smoothstep(0.5, 2.5, d) * (1.0 - smoothstep(box.x * 0.32, box.x * 0.5, d));
-          vec4 mv = viewMatrix * vec4(camera + p, 1.0);
-          gl_PointSize = min(90.0, size * height / 900.0 * 14.0 / max(1.0, -mv.z));
+          vec4 mv = viewMatrix * vec4(middle + p, 1.0);
+          vFade = smoothstep(1.0, 4.0, -mv.z) * (1.0 - smoothstep(box.x * 0.36, box.x * 0.5, d));
+          gl_PointSize = min(120.0, size * height / 900.0 * 14.0 / max(1.0, -mv.z));
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: `uniform vec3 color; uniform float alpha, streak; varying float vFade;
@@ -63,7 +63,8 @@ export function createWeather(THREE, scene) {
   scene.add(points);
   let kind = null,
     k = 0;
-  const tint = new THREE.Color();
+  const tint = new THREE.Color(),
+    ahead = new THREE.Vector3();
   return {
     // `want` is a kind from weather.js, or null underground.
     update(dt, want, camera) {
@@ -76,7 +77,9 @@ export function createWeather(THREE, scene) {
       points.visible = !!look?.count && k > 0;
       if (!points.visible) return;
       geometry.setDrawRange(0, look.count);
-      uniforms.camera.value.copy(camera.position);
+      // Centred a little way ahead, on what you’re looking at.
+      camera.getWorldDirection(ahead);
+      uniforms.middle.value.copy(camera.position).addScaledVector(ahead, 12);
       uniforms.height.value = globalThis.innerHeight ?? 900;
       uniforms.size.value = look.size;
       uniforms.streak.value = look.streak;
