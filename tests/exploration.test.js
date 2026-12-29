@@ -13,7 +13,7 @@ test("expanded wilderness distributes monsters widely and persists their random 
     starters = w.enemies.filter((e) => e.id.startsWith("bramble-")),
     live = starters.filter((e) => e.hp > 0);
   assert.equal(starters.length, 32, "the Stillwood keeps its 32 starter creatures");
-  assert.equal(w.enemies.filter((e) => !e.named).length - starters.length, Object.values(ZONE_POPULATION).reduce((a, b) => a + b), "plus the wider world");
+  assert.equal(w.enemies.filter((e) => !e.named && !e.practice).length - starters.length, Object.values(ZONE_POPULATION).reduce((a, b) => a + b), "plus the wider world");
   assert.ok(
     Math.max(...live.map((e) => e.x)) - Math.min(...live.map((e) => e.x)) > 100,
   );
@@ -22,7 +22,7 @@ test("expanded wilderness distributes monsters widely and persists their random 
   );
   for (const e of w.enemies) {
     assert.ok(Math.abs(e.x) < WORLD_LIMIT && Math.abs(e.z) < WORLD_LIMIT);
-    assert.ok(!inCamp(e));
+    assert.ok(e.practice || !inCamp(e));
   }
   const a = w.join({ name: "Ranger", faction: "dawnward" }),
     p = w.players.get(a.id),

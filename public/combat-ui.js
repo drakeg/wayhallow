@@ -245,7 +245,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
           e.swing ? "swing" : "spell",
           e.crit,
         );
-      else if (e.kind === "hit" && e.to === me)
+      else if (e.kind === "hit" && e.to === me && e.damage > 0)
         float(`-${e.damage}`, e.x, gy + 2.6, e.z, "taken", e.crit);
       else if (e.kind === "heal" && e.to === me && e.amount > 0)
         float(`+${e.amount}`, e.x, gy + 2.6, e.z, "heal");

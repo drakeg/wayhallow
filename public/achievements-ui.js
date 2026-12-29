@@ -4,6 +4,7 @@ import { BESTIARY, knownKinds, nextRank, rankFor, slain } from "./bestiary.js";
 import { ZONES } from "./terrain.js";
 import { PAGES } from "./journal.js";
 import { ledger, ledgerGold } from "./ledger.js";
+import { placeInZone, standingText } from "./standing.js";
 import { ACHIEVEMENTS, CATEGORIES, TITLES, titled } from "./achievements.js";
 
 const el = (tag, className, text) => {
@@ -40,7 +41,7 @@ export function createAchievementsUi({ act, onOpen, focusWorld }) {
     if (!state || win.hidden) return;
     const p = state.self,
       got = p.achievements ?? {},
-      key = JSON.stringify([got, p.titleId, category, p.level, p.kills, p.tally, p.explored?.length, p.professions, p.coins, p.partyId, p.pages, p.ledger, p.companions, p.shrines?.length]);
+      key = JSON.stringify([got, p.titleId, category, p.level, p.kills, p.tally, p.explored?.length, p.professions, p.coins, p.partyId, p.pages, p.ledger, p.companions, p.shrines?.length, p.standing]);
     if (key === fingerprint) return;
     fingerprint = key;
     win.replaceChildren();
@@ -141,6 +142,8 @@ export function createAchievementsUi({ act, onOpen, focusWorld }) {
         side = el("div", "ach-side");
       text.append(el("strong", "", `${z.name} · levels ${z.levels[0]}–${z.levels[1]}`));
       for (const l of lines) text.append(el("span", "", `${l.done ? "✓" : "–"} ${l.text}${l.goal > 1 ? ` (${l.have} / ${l.goal})` : ""}`));
+      const place = placeInZone(id);
+      text.append(el("em", "", `${place.name}: ${standingText(p, place.id)}`));
       side.append(el("b", "ach-points", `${lines.filter((l) => l.done).length}/${lines.length}`), el("small", "", paid ? "Finished" : `${ledgerGold(id)} gold`));
       li.append(text, side);
       list.append(li);

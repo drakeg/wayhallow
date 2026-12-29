@@ -572,6 +572,8 @@ export function createHud({
     if (mini && s.self.treasure && inView(s.self.treasure.x, s.self.treasure.z)) marker(s.self.treasure, "#ff5a48", 4.5);
     if (mini) for (const n of s.shrines ?? []) marker(n, "#9fe8ff", 4);
     if (mini) for (const n of s.trials ?? []) marker(n, "#ffb84d", 4);
+    if (mini && s.self.wisp) marker(s.self.wisp, "#b8fff0", 3.5);
+    if (!s.self.instance && s.self.parcel && (!mini || inView(s.self.parcel.x, s.self.parcel.z))) marker(s.self.parcel, "#e0a458", mini ? 5 : 7);
     if (mini) for (const n of s.fires ?? []) marker(n, "#ff7a1e", 3);
     if (mini) for (const n of s.strays ?? []) marker(n, "#ffb7d5", 4);
     if (mini) for (const m of s.self.party?.members ?? []) if (m.ping && inView(m.ping.x, m.ping.z)) marker(m.ping, "#7fe0ff", 5);

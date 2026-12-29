@@ -255,7 +255,7 @@ export class Crypts {
     p.fishing = null;
     p.travel = null;
     let inst = this.find(p, d);
-    if (!inst) inst = this.create(d, this.key(p, d), this.world.parties.members(p).length, now, this.deepFor(p, d));
+    if (!inst) inst = this.create(d, this.key(p, d), Math.max(1, this.world.parties.members(p).filter((q) => q === p || now - q.seen < 15000).length), now, this.deepFor(p, d));
     p.instance = inst.id;
     p.casting = null;
     p.autoAttack = null;

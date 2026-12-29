@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 33](docs/agile/sprints/sprint-33.md)
+## Current sprint: [Sprint 34](docs/agile/sprints/sprint-34.md)
 
-Weather and stone: HW-250 to HW-259
+Good standing: HW-260 to HW-269
 
 ## Priorities (updated 2026-12-10)
 
@@ -99,26 +99,36 @@ Weather and stone: HW-250 to HW-259
 | HW-237 | Story | **Store everything:** empty your pouch into the vault in one go | Client | 1 | Done (Sprint 31) |
 | HW-238 | Story | **Ten achievements** for the new work, four with titles | Achievements | 1 | Done (Sprint 31) |
 | HW-239 | Bug | Whispers couldn’t reach names with spaces; bosses who call three helpers got two; the Stillwood’s starter creatures never stirred; Elowen’s quest counted creatures from anywhere; you could eat in the saddle | Gameplay | 2 | Done (Sprint 31) |
-| HW-240 | Story | **Strays:** somebody lost in every zone each day, to walk home on foot | World | 5 | In review (Sprint 32) |
-| HW-241 | Story | **Gems:** three kinds in three grades, one set in each piece of gear | Professions | 5 | In review (Sprint 32) |
-| HW-242 | Story | **The heaviest fish:** every catch is weighed, with your best and the world’s in `/records` | Professions | 2 | In review (Sprint 32) |
-| HW-243 | Story | **After dark:** creatures pay 25% more at night, and notice you from further off | World | 2 | In review (Sprint 32) |
-| HW-244 | Story | **Omens:** the deep descent changes each week, with a purse for the first clear | Dungeons & Raids | 3 | In review (Sprint 32) |
-| HW-245 | Story | **Best times:** how long each dungeon took you, in `/times` | Dungeons & Raids | 2 | In review (Sprint 32) |
-| HW-246 | Story | **The guild’s work:** one shared task a week, sized to the guild | Social | 5 | In review (Sprint 32) |
-| HW-247 | Story | **`/ping`:** mark where you stand on your group’s maps | Social | 2 | In review (Sprint 32) |
-| HW-248 | Story | **Eight achievements** for the new work, three with titles | Achievements | 1 | In review (Sprint 32) |
-| HW-249 | Bug | You could swing from the saddle or a caravan, and pick herbs from either; GitHub’s “latest release” had fallen back to v0.38.0; two tests depended on luck or the hour | Gameplay | 2 | In review (Sprint 32) |
-| HW-250 | Story | **Trial stones:** one in every zone, with three waves to beat each day | World | 5 | In review (Sprint 33) |
-| HW-251 | Story | **Weather:** each zone’s own, shared by everyone, with small effects | World | 5 | In review (Sprint 33) |
-| HW-252 | Story | **Campfires:** light one out in the open to mend, rest and eat by | World | 3 | In review (Sprint 33) |
-| HW-253 | Story | **The camp garden:** four beds of herbs that grow while you’re away | Professions | 3 | In review (Sprint 33) |
-| HW-254 | Story | **Linnet Wren’s round:** seven linked quests across six towns | World | 3 | In review (Sprint 33) |
-| HW-255 | Story | **Lost property:** Rare and Epic things left behind come by mail | Gameplay | 2 | In review (Sprint 33) |
-| HW-256 | Story | **`/fight`:** a fight meter for you and your group | Social | 2 | In review (Sprint 33) |
-| HW-257 | Story | **Marks on the map,** with an arrow on the minimap | Client | 2 | In review (Sprint 33) |
-| HW-258 | Story | **Seven achievements** for the new work, three with titles | Achievements | 1 | In review (Sprint 33) |
-| HW-259 | Bug | The objectives list showed every quest in the game; quest log buttons picked the wrong quest while you had bounties; spells went off after you’d mounted, set off by caravan or used your waystone; a map mark never cleared; a herb test failed now and then | Client | 3 | In review (Sprint 33) |
+| HW-240 | Story | **Strays:** somebody lost in every zone each day, to walk home on foot | World | 5 | Done (Sprint 32) |
+| HW-241 | Story | **Gems:** three kinds in three grades, one set in each piece of gear | Professions | 5 | Done (Sprint 32) |
+| HW-242 | Story | **The heaviest fish:** every catch is weighed, with your best and the world’s in `/records` | Professions | 2 | Done (Sprint 32) |
+| HW-243 | Story | **After dark:** creatures pay 25% more at night, and notice you from further off | World | 2 | Done (Sprint 32) |
+| HW-244 | Story | **Omens:** the deep descent changes each week, with a purse for the first clear | Dungeons & Raids | 3 | Done (Sprint 32) |
+| HW-245 | Story | **Best times:** how long each dungeon took you, in `/times` | Dungeons & Raids | 2 | Done (Sprint 32) |
+| HW-246 | Story | **The guild’s work:** one shared task a week, sized to the guild | Social | 5 | Done (Sprint 32) |
+| HW-247 | Story | **`/ping`:** mark where you stand on your group’s maps | Social | 2 | Done (Sprint 32) |
+| HW-248 | Story | **Eight achievements** for the new work, three with titles | Achievements | 1 | Done (Sprint 32) |
+| HW-249 | Bug | You could swing from the saddle or a caravan, and pick herbs from either; GitHub’s “latest release” had fallen back to v0.38.0; two tests depended on luck or the hour | Gameplay | 2 | Done (Sprint 32) |
+| HW-250 | Story | **Trial stones:** one in every zone, with three waves to beat each day | World | 5 | Done (Sprint 33) |
+| HW-251 | Story | **Weather:** each zone’s own, shared by everyone, with small effects | World | 5 | Done (Sprint 33) |
+| HW-252 | Story | **Campfires:** light one out in the open to mend, rest and eat by | World | 3 | Done (Sprint 33) |
+| HW-253 | Story | **The camp garden:** four beds of herbs that grow while you’re away | Professions | 3 | Done (Sprint 33) |
+| HW-254 | Story | **Linnet Wren’s round:** seven linked quests across six towns | World | 3 | Done (Sprint 33) |
+| HW-255 | Story | **Lost property:** Rare and Epic things left behind come by mail | Gameplay | 2 | Done (Sprint 33) |
+| HW-256 | Story | **`/fight`:** a fight meter for you and your group | Social | 2 | Done (Sprint 33) |
+| HW-257 | Story | **Marks on the map,** with an arrow on the minimap | Client | 2 | Done (Sprint 33) |
+| HW-258 | Story | **Seven achievements** for the new work, three with titles | Achievements | 1 | Done (Sprint 33) |
+| HW-259 | Bug | The objectives list showed every quest in the game; quest log buttons picked the wrong quest while you had bounties; spells went off after you’d mounted, set off by caravan or used your waystone; a map mark never cleared; a herb test failed now and then | Client | 3 | Done (Sprint 33) |
+| HW-260 | Story | **Standing:** every town remembers what you do for it, and charges you less | Social | 5 | In review (Sprint 34) |
+| HW-261 | Story | **Parcels:** three a day to carry between towns, for full pay if you take them yourself | World | 3 | In review (Sprint 34) |
+| HW-262 | Story | **Practice posts** at Wayfarer’s Camp, read out by the fight meter | Gameplay | 3 | In review (Sprint 34) |
+| HW-263 | Story | **Strongboxes:** one hidden in every dungeon, moving each day | Dungeons & Raids | 3 | In review (Sprint 34) |
+| HW-264 | Story | **Shared meals:** a meal by a campfire feeds your group too | Social | 2 | In review (Sprint 34) |
+| HW-265 | Story | **Wisps:** lights to follow after dark | World | 5 | In review (Sprint 34) |
+| HW-266 | Story | **What the Glass Remembers:** six linked quests for levels 29 to 35 | World | 3 | In review (Sprint 34) |
+| HW-267 | Story | **`/assist` and `/follow`** | Client | 2 | In review (Sprint 34) |
+| HW-268 | Story | **Nine achievements** for the new work, five with titles | Achievements | 1 | In review (Sprint 34) |
+| HW-269 | Bug | Damage numbers ignored shields; a shield outlived its owner; dungeon bosses were sized for group members who were offline | Gameplay | 2 | In review (Sprint 34) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)

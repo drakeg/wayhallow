@@ -205,7 +205,7 @@ test("HW-225: the bestiary counts creatures in the open and rewards knowing them
   assert.equal(new Set(BESTIARY.map((b) => b.kind)).size, BESTIARY.length);
   const w = new World({}),
     { p } = hero(w, "Student");
-  for (const e of w.enemies) assert.ok(BESTIARY.some((b) => b.kind === e.kind), e.kind);
+  for (const e of w.enemies) assert.ok(e.practice || BESTIARY.some((b) => b.kind === e.kind), e.kind);
   p.tally = { "slain:bristleback": 24 };
   fell(w, p, { instance: "x" });
   assert.equal(p.tally["slain:bristleback"], 24);

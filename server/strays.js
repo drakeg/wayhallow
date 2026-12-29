@@ -9,6 +9,7 @@ import { seeded } from "./named.js";
 import { heading } from "./shrines.js";
 import { addExperience, questDay } from "./content.js";
 import { count as tally } from "./achievements.js";
+import { zoneStanding } from "./standing.js";
 
 export const STRAY = { near: 130, far: 330, lost: 30, gold: (zone) => 15 + ZONES[zone].levels[1] * 4, xp: (level) => 40 + level * 25 };
 const homeOf = (zone) => TOWNS.find((t) => t.zone === zone) ?? { ...CAMP_CENTER, name: "Wayfarer’s Camp" };
@@ -75,6 +76,7 @@ export function followHome(world, p, now) {
   tally(p, "strays");
   if (!p.tally[`stray:${l.zone}`]) tally(p, "strayZones");
   tally(p, `stray:${l.zone}`);
+  zoneStanding(world, p, l.zone, "stray", now);
   // Experience follows the zone, but no more than a little above your own level.
   const gold = STRAY.gold(l.zone),
     xp = STRAY.xp(Math.min(ZONES[l.zone].levels[1], p.level + 3)),
