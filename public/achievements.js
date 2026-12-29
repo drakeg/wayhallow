@@ -9,6 +9,7 @@ import { BESTIARY, knownKinds } from "./bestiary.js";
 import { SHRINE_NAMES } from "./shrines.js";
 import { PAGES } from "./journal.js";
 import { TRIAL_NAMES } from "./trials.js";
+import { placesAt } from "./standing.js";
 
 const DUNGEONS = DUNGEON_LIST.filter((d) => !d.raid).map((d) => d.id),
   RAIDS = DUNGEON_LIST.filter((d) => d.raid).map((d) => d.id),
@@ -53,6 +54,10 @@ export const ACHIEVEMENTS = [
   { id: "trial-all", category: "Adventure", name: "Every Stone Turned", text: `Satisfy all ${Object.keys(TRIAL_NAMES).length} trial stones.`, points: 25, title: "the Tried", goal: Object.keys(TRIAL_NAMES).length, progress: (p) => t(p, "trialZones") },
   { id: "thick-25", category: "Adventure", name: "Couldn’t See a Thing", text: "Defeat 25 creatures in fog, snow, ash or sand.", points: 10, goal: 25, progress: (p) => t(p, "thickKills") },
   { id: "fireside", category: "Adventure", name: "Better by the Fire", text: "Eat a cooked meal beside a campfire.", points: 10, goal: 1, progress: (p) => t(p, "firesideMeals") },
+  { id: "standing-1", category: "Adventure", name: "They Know Your Name", text: "Become Known in any town.", points: 10, goal: 1, progress: (p) => placesAt(p, 1) },
+  { id: "standing-5", category: "Adventure", name: "A Chair by Every Fire", text: "Become Honoured in 5 towns.", points: 25, title: "the Well-Met", goal: 5, progress: (p) => placesAt(p, 3) },
+  { id: "parcels-5", category: "Adventure", name: "Signed For", text: "Deliver 5 parcels.", points: 10, goal: 5, progress: (p) => t(p, "parcels") },
+  { id: "parcels-40", category: "Adventure", name: "Whatever the Weather", text: "Deliver 40 parcels.", points: 25, title: "the Carrier", goal: 40, progress: (p) => t(p, "parcels") },
   // Dungeons & Raids
   { id: "first-dungeon", category: "Dungeons & Raids", name: "Into the Dark", text: "Defeat the final boss of any dungeon.", points: 10, goal: 1, progress: (p) => DUNGEONS.filter((id) => cleared(p, id)).length },
   { id: "all-dungeons", category: "Dungeons & Raids", name: "Delver", text: `Defeat the final boss of all ${DUNGEONS.length} dungeons.`, points: 25, title: "the Delver", goal: DUNGEONS.length, progress: (p) => DUNGEONS.filter((id) => cleared(p, id)).length },
@@ -63,6 +68,8 @@ export const ACHIEVEMENTS = [
   { id: "deep-all", category: "Dungeons & Raids", name: "No Floor Below", text: `Finish all ${DUNGEONS.length} dungeons on the deep descent.`, points: 25, title: "the Fathomless", goal: DUNGEONS.length, progress: (p) => t(p, "deep") },
   { id: "omen-4", category: "Dungeons & Raids", name: "Read the Signs", text: "Face the deep descent’s omen in 4 different weeks.", points: 25, title: "the Forewarned", goal: 4, progress: (p) => t(p, "omens") },
   { id: "best-time", category: "Dungeons & Raids", name: "Quicker This Time", text: "Beat your own best time in a dungeon.", points: 10, goal: 1, progress: (p) => t(p, "bestTimes") },
+  { id: "strongbox-1", category: "Dungeons & Raids", name: "What Have We Here", text: "Open a dungeon’s hidden strongbox.", points: 10, goal: 1, progress: (p) => t(p, "strongboxKinds") },
+  { id: "strongbox-all", category: "Dungeons & Raids", name: "No Lock Too Deep", text: `Open the strongbox in all ${DUNGEONS.length} dungeons.`, points: 25, title: "the Lockwise", goal: DUNGEONS.length, progress: (p) => t(p, "strongboxKinds") },
   // Exploration
   { id: "explore-5", category: "Exploration", name: "Wanderer", text: "Discover 5 zones.", points: 10, goal: 5, progress: (p) => ZONE_NAMES.filter((n) => p.explored?.includes(n)).length },
   { id: "explore-all", category: "Exploration", name: "Wayfarer", text: `Discover all ${ZONE_NAMES.length} zones.`, points: 25, title: "the Wayfarer", goal: ZONE_NAMES.length, progress: (p) => ZONE_NAMES.filter((n) => p.explored?.includes(n)).length },
@@ -75,6 +82,8 @@ export const ACHIEVEMENTS = [
   { id: "ledger-1", category: "Exploration", name: "Local Knowledge", text: "Do all there is to do in a zone.", points: 10, goal: 1, progress: (p) => t(p, "ledger") },
   { id: "ledger-all", category: "Exploration", name: "The Whole of the Land", text: `Do all there is to do in all ${ZONE_NAMES.length} zones.`, points: 25, title: "the Worldly", goal: ZONE_NAMES.length, progress: (p) => t(p, "ledger") },
   { id: "round", category: "Exploration", name: "The Long Way Home", text: "Finish Linnet Wren’s round, from Wayfarer’s Camp to Lanternwatch and back.", points: 25, title: "the Wayfinder", goal: 7, progress: (p) => ["copy", "posts", "soundings", "lantern", "toll", "threads", "home"].filter((id) => p.quests?.[`round-${id}`]?.status === "complete").length },
+  { id: "wisps-5", category: "Exploration", name: "Follow the Light", text: "Follow 5 wisps to wherever they’re going.", points: 10, title: "the Lamplit", goal: 5, progress: (p) => t(p, "wisps") },
+  { id: "glass", category: "Exploration", name: "What the Glass Remembers", text: "Finish the glazier’s story, from Lanternwatch to Brightcairn and back.", points: 25, title: "the Listener", goal: 6, progress: (p) => ["hum", "lens", "sand", "seers", "mother", "home"].filter((id) => p.quests?.[`glass-${id}`]?.status === "complete").length },
   // Professions
   { id: "gather-100", category: "Professions", name: "Green Thumb", text: "Gather 100 herbs or ore.", points: 10, goal: 100, progress: (p) => t(p, "gathered") },
   { id: "craft-25", category: "Professions", name: "Handy", text: "Brew or forge 25 times.", points: 10, goal: 25, progress: (p) => t(p, "crafted") },
@@ -91,6 +100,7 @@ export const ACHIEVEMENTS = [
   { id: "rain-fish", category: "Professions", name: "Already Wet", text: "Catch 10 fish in the rain.", points: 10, goal: 10, progress: (p) => t(p, "rainFish") },
   // Social
   { id: "group", category: "Social", name: "Better Together", text: "Join a group.", points: 10, goal: 1, progress: (p) => (p.partyId ? 1 : 0) },
+  { id: "pot", category: "Social", name: "Enough for Everyone", text: "Share a meal with your group beside a campfire.", points: 10, goal: 1, progress: (p) => t(p, "potsShared") },
   { id: "guild", category: "Social", name: "Sworn In", text: "Join a guild.", points: 10, goal: 1, progress: (p) => (p.guildId || p.guild ? 1 : 0) },
   { id: "guild-work", category: "Social", name: "Many Hands", text: "Earn a share of your guild’s weekly work.", points: 10, goal: 1, progress: (p) => t(p, "guildWork") },
   { id: "trade", category: "Social", name: "Fair Exchange", text: "Complete a trade with another player.", points: 10, goal: 1, progress: (p) => t(p, "trades") },

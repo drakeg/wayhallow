@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { GEAR_PRICES, SMITH_RECIPES } from "./content-world.js";
 import { WHISTLE_PRICES } from "./companions.js";
 import { GEMS } from "../public/gems.js";
+import { placeOf, priceFor } from "../public/standing.js";
 import { COOK_RECIPES, MEAL_PRICES, WELL_FED } from "./cooking.js";
 export { SMITH_RECIPES };
 import { REAGENTS, POUCH_LIMIT } from "../public/reagents.js";
@@ -149,7 +150,8 @@ export function commerce(p, a, npcs, now, professionCap = 100) {
       most = ITEMS[a.template].slot === "consumable" ? 20 : 1;
     requireThat(Number.isInteger(quantity) && quantity >= 1 && quantity <= most, most > 1 ? "Buy 1 to 20 at a time." : "Buy gear one piece at a time.");
     requireThat(slotsUsed(p, a.template, quantity) <= 60, "Your bag is full.");
-    const price = PRICES[a.template][0] * quantity;
+    // A town that knows you takes something off (HW-260).
+    const price = priceFor(PRICES[a.template][0], p, placeOf(npcs.find((n) => n.id === a.vendor))) * quantity;
     requireThat(p.coins >= price, "Not enough gold.");
     p.coins -= price;
     for (let i = 0; i < quantity; i++) p.inventory.push({ id: randomUUID(), template: a.template });

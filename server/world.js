@@ -72,6 +72,12 @@ import { byFire, lightFire } from "./campfire.js";
 import { gardenAct, gardenView } from "./garden.js";
 import { sendOn } from "./lost.js";
 import { noteDealt, noteHealed, noteTaken, showFight } from "./fight.js";
+import { placeOf, priceFor } from "../public/standing.js";
+import { listStanding, pastStanding, questStanding } from "./standing.js";
+import { mindParcel, parcelAct, parcelTalk, parcelView } from "./parcels.js";
+import { createPosts, settlePractice } from "./practice.js";
+import { openStrongbox, strongboxes } from "./strongbox.js";
+import { tickWisp, wispView } from "./wisps.js";
 // The first dungeon you finish each day pays extra (HW-227), if it's anywhere near your level.
 export const DESCENT = { gold: 5, xp: 60, within: 5 };
 // Rested experience (HW-193): a full pool is a level and a half of experience. It takes 24 hours in
@@ -82,6 +88,7 @@ const IGNORE_LIMIT = 50;
 const FRIEND_LIMIT = 50;
 const INSPECT_RANGE = 18;
 const SHARE_RANGE = 40;
+const ASSIST_RANGE = 60;
 const SHARE_TIME = 60000;
 const AWAY_TAG = { afk: "<Away>", dnd: "<Busy>" };
 // "2 days, 3 hours, 4 minutes, 5 seconds", leaving out the leading zeros (HW-175).
@@ -167,6 +174,8 @@ export class World {
     this.professionCap = demo ? DEMO.professionCap : 100;
     this.random = random;
     this.combatRandom = combatRandom;
+    // Wisps have dice of their own, so they never disturb the world's.
+    this.wispRandom = Math.random;
     this.players = new Map();
     this.keys = new Map();
     this.sequence = 0;
@@ -182,6 +191,7 @@ export class World {
         messages: [],
       });
       this.keys.set(p.keyHash, p.id);
+      pastStanding(this.players.get(p.id));
     }
     this.npcs = NPCS;
     this.loot = saved.loot ?? [];
@@ -189,7 +199,7 @@ export class World {
     this.eventSequence = 0;
     this.fishRecords = saved.fishRecords ?? {};
     this.resources = createHerbs(this.random, saved.resources);
-    this.enemies = [...createMonsters(this.random, saved.enemies), ...createNamed(saved.enemies)];
+    this.enemies = [...createMonsters(this.random, saved.enemies), ...createNamed(saved.enemies), ...createPosts()];
     this.enemyGrid = new Grid(100).build(this.enemies);
     this.playerGrid = new Grid(100);
     // Content that never changes is sent once per client (and again only if it changes).
@@ -474,6 +484,18 @@ export class World {
       if (q !== p && now - q.seen < 15000 && q.friends?.includes(me) && !(g && this.guilds.of(q) === g) && !this.ignores(q, p))
         this.system(q, `Your friend ${p.name} has come online.`, now);
   }
+  // /assist [name]: whatever someone in your group is fighting (HW-267). Without a name, your leader's.
+  assist(p, a, now, fail) {
+    const party = this.parties.of(p),
+      others = this.parties.members(p).filter((q) => q !== p && now - q.seen < 15000),
+      want = typeof a.name === "string" ? a.name.trim().toLowerCase() : "";
+    fail(!party, "You aren’t in a group.");
+    const q = want ? others.find((q) => q.name.toLowerCase() === want) : (others.find((q) => q.id === party.leader) ?? (others.length === 1 ? others[0] : null));
+    fail(!q, want ? "Nobody by that name in your group is online." : "Say who to assist: /assist name.");
+    const e = this.enemiesFor(p).find((e) => e.hp > 0 && [q.autoAttack, q.casting?.target, q.lastTarget].includes(e.id) && (q.autoAttack === e.id || q.casting?.target === e.id || (q.combatUntil ?? 0) > now));
+    fail(!e || zoneOf(q) !== zoneOf(p) || distance(p, e) > ASSIST_RANGE, `${q.name} isn’t fighting anything near you.`);
+    return { target: e.id, message: `Assisting ${q.name}: ${e.name}.` };
+  }
   // /reset: when daily and weekly quests are next offered again, by the host computer's clock (HW-187).
   resets(p, now) {
     const day = new Date(now);
@@ -698,6 +720,9 @@ export class World {
         times: p.times ?? {},
         ledger: Object.keys(p.ledger ?? {}),
         bounties: bountiesView(p, now),
+        standing: p.standing ?? {},
+        parcel: parcelView(p),
+        wisp: p.instance ? null : wispView(p),
         deep: !!p.deep,
         rideSpeed: this.rideSpeed(p),
         wares: waresView(this, p, now),
@@ -766,6 +791,7 @@ export class World {
       stirring: stirringZones(now, this.demo),
       shrines: shrinesNear(this, p, VIEW.resources),
       pages: pagesNear(this, p, VIEW.resources),
+      strongboxes: strongboxes(this, p, VIEW.resources, now),
       strays: straysNear(this, p, VIEW.resources, now),
       trials: this.trials.near(p, VIEW.resources),
       fires: p.instance ? [] : near(this.fires, VIEW.loot).filter((f) => f.until > now).map(({ owner, ...f }) => f),
@@ -870,6 +896,10 @@ export class World {
     if (a.type === "strays") return listStrays(this, p, now);
     if (a.type === "trial") return this.trials.start(p, now, reject);
     if (a.type === "trials") return this.trials.list(p, now);
+    if (a.type === "standing") return listStanding(this, p, now);
+    if (a.type === "parcel") return parcelAct(this, p, a, now, reject);
+    if (a.type === "strongbox") return openStrongbox(this, p, now, reject);
+    if (a.type === "assist") return this.assist(p, a, now, reject);
     if (a.type === "campfire") return lightFire(this, p, now, reject);
     if (a.type === "garden") return gardenAct(this, p, a, now, reject);
     if (a.type === "weather") return this.listWeather(p, now);
@@ -971,7 +1001,7 @@ export class World {
       reject((p.combatUntil ?? 0) > now, "You can’t leave while in combat.");
       const r = route(npc.caravan, to.id);
       reject(!r, "No road leads there.");
-      const fare = caravanFare(r.length);
+      const fare = priceFor(caravanFare(r.length), p, npc.caravan);
       reject(p.coins < fare, `The fare is ${fare} gold.`);
       p.coins -= fare;
       this.stopCasting(p, now);
@@ -1018,12 +1048,12 @@ export class World {
       const destinations = npc.caravan
         ? STOPS.filter((s) => s.id !== npc.caravan).map((s) => {
             const r = route(npc.caravan, s.id);
-            return { id: s.id, name: s.name, known: this.knownStop(p, s), fare: r ? caravanFare(r.length) : null, seconds: r ? Math.round(r.length / CARAVAN_SPEED) : null };
+            return { id: s.id, name: s.name, known: this.knownStop(p, s), fare: r ? priceFor(caravanFare(r.length), p, npc.caravan) : null, seconds: r ? Math.round(r.length / CARAVAN_SPEED) : null };
           })
         : null;
       const riding = npc.stable ? { known: !!p.riding, level: RIDING.level, cost: RIDING.cost, swift: { known: !!p.swift, level: RIDING.swift.level, cost: RIDING.swift.cost } } : null;
       const inn = npc.inn ? { home: p.home ?? "camp", here: npc.inn, name: stopById(npc.inn).name } : null;
-      return { npc, quest: QUESTS[npc.quest], progress: p.quests[npc.quest], locked: this.questLock(p, QUESTS[npc.quest]), deliveries, destinations, riding, inn, ...(npc.bounties && { bounties: bountyOffer(this, p, now) }), ...(npc.garden && { garden: gardenView(p, now) }) };
+      return { npc, quest: QUESTS[npc.quest], progress: p.quests[npc.quest], locked: this.questLock(p, QUESTS[npc.quest]), deliveries, destinations, riding, inn, ...(npc.bounties && { bounties: bountyOffer(this, p, now) }), ...(npc.caravan && { parcel: parcelTalk(this, p, npc, now) }), ...(npc.garden && { garden: gardenView(p, now) }) };
     }
     if (a.type === "quest") {
       const quest =
@@ -1061,6 +1091,7 @@ export class World {
         }
         p.coins += quest.reward;
         const spare = addExperience(p, quest.xp ?? 60, this.levelCap);
+        questStanding(this, p, quest, now);
         if (spare) this.system(p, `At the level cap, your experience becomes ${spare} gold.`, now);
       } else throw new GameError("Choose accept or complete.");
       return;
@@ -1310,6 +1341,7 @@ export class World {
   }
   addThreat(e, p, amount, now) {
     if (e.hp <= 0 || e.evading) return;
+    if (e.practice) return void (p.combatUntil = now + COMBAT_LINGER);
     const fresh = !e.threat.has(p.id);
     e.threat.set(p.id, (e.threat.get(p.id) ?? 0) + Math.max(1, amount));
     e.combatUntil = now + COMBAT_LINGER;
@@ -1322,9 +1354,12 @@ export class World {
   damageEnemy(p, e, amount, now, fields = {}) {
     // Knowing your quarry (HW-225).
     amount = Math.round(amount * (1 + quarryBonus(p, e)));
-    noteDealt(p, Math.min(e.hp, amount), now);
-    e.hp = Math.max(0, e.hp - amount);
+    // A practice post takes whatever it's given and is none the worse (HW-262).
+    noteDealt(p, e.practice ? amount : Math.min(e.hp, amount), now);
+    if (e.practice) p.practising = true;
+    else e.hp = Math.max(0, e.hp - amount);
     e.contributors.add(p.id);
+    p.lastTarget = e.id;
     this.addThreat(e, p, amount, now);
     this.event(
       "strike",
@@ -1638,6 +1673,20 @@ export class World {
     p.x = g.x + (p.faction === "dawnward" ? -2 : 2);
     p.z = g.z - 2;
   }
+  // A meal finished beside a campfire feeds your group too, if they're sitting close and it's better than
+  // what they've had (HW-264).
+  passThePot(p, now) {
+    const { template, until } = p.wellFed,
+      def = ITEMS[template],
+      fed = this.parties.nearby(p, p.x, p.z, null, CAMPFIRE.reach).filter((q) => q !== p && now - q.seen < 15000 && (q.combatUntil ?? 0) <= now && q.level >= def.level && (ITEMS[q.wellFed?.template]?.meal?.maxHp ?? 0) <= def.meal.maxHp);
+    for (const q of fed) {
+      q.wellFed = { template, until };
+      this.system(q, `${p.name} passes the pot round. You are well fed: +${def.meal.maxHp} health and +${def.meal.damage} damage.`, now);
+    }
+    if (!fed.length) return;
+    tally(p, "potsShared");
+    this.system(p, `There’s enough for ${fed.map((q) => q.name).join(" and ")} too.`, now);
+  }
   // Exploration: the first visit to a zone, town or lake is worth some experience.
   explore(p, now) {
     for (const place of [ZONES[zoneAt(p.x, p.z)].name, subzoneAt(p.x, p.z)]) {
@@ -1710,6 +1759,7 @@ export class World {
     p.mounted = false;
     p.recall = null;
     p.fishing = null;
+    p.shield = null;
     p.hp = 0;
     p.dead = true;
     p.casting = null;
@@ -1785,6 +1835,7 @@ export class World {
               time = WELL_FED.duration * (warm ? CAMPFIRE.meal : 1);
             p.wellFed = { template: p.eating.meal, until: now + time };
             if (warm) tally(p, "firesideMeals");
+            if (warm) this.passThePot(p, now);
             p.eating.meal = null;
             this.system(p, `You are well fed: +${maxHp} health and +${damage} damage for ${time / 60000} minutes.`, now);
           }
@@ -1899,6 +1950,9 @@ export class World {
       this.fires = this.fires.filter((f) => f.until > now);
       for (const p of online) {
         followHome(this, p, now);
+        mindParcel(this, p, now);
+        tickWisp(this, p, now);
+        settlePractice(this, p, now);
         this.settleLedger(p, now);
         award(this, p, now);
       }
@@ -1919,8 +1973,24 @@ export class World {
     for (const inst of this.crypts.instances.values())
       this.tickEnemies(inst.enemies, online.filter((p) => p.instance === inst.id), dt, now, inst);
   }
+  // Damage over time ticks on its own schedule.
+  tickDots(e, now) {
+    if (!e.dots?.length) return;
+    for (const d of e.dots) {
+      if (now < d.nextAt || e.hp <= 0) continue;
+      const source = this.players.get(d.from);
+      d.ticks--;
+      d.nextAt += d.every;
+      if (source) this.damageEnemy(source, e, d.amount, now, { ability: d.ability, dot: true });
+    }
+    e.dots = e.dots.filter((d) => d.ticks > 0);
+  }
   tickEnemies(enemies, online, dt, now, inst) {
     for (const e of enemies) {
+      if (e.practice) {
+        this.tickDots(e, now);
+        continue;
+      }
       if (e.hp <= 0) {
         if (inst || e.worldBoss || e.band || e.trial) continue;
         if (now >= e.respawnAt) {
@@ -1982,18 +2052,8 @@ export class World {
           top = amount;
           target = this.players.get(id);
         }
-      // Damage over time ticks on its own schedule.
-      if (e.dots?.length) {
-        for (const d of e.dots) {
-          if (now < d.nextAt || e.hp <= 0) continue;
-          const source = this.players.get(d.from);
-          d.ticks--;
-          d.nextAt += d.every;
-          if (source) this.damageEnemy(source, e, d.amount, now, { ability: d.ability, dot: true });
-        }
-        e.dots = e.dots.filter((d) => d.ticks > 0);
-        if (e.hp <= 0) continue;
-      }
+      this.tickDots(e, now);
+      if (e.hp <= 0) continue;
       if (e.casting) {
         e.targetId = target?.id ?? null;
         continue;
@@ -2040,7 +2100,7 @@ export class World {
           target.power = Math.min(100, target.power + 4);
         this.event(
           "hit",
-          { from: e.id, to: target.id, damage, crit, x: target.x, z: target.z, zone: zoneOf(e) },
+          { from: e.id, to: target.id, damage: taken, crit, x: target.x, z: target.z, zone: zoneOf(e) },
           now,
         );
         if (target.hp <= 0) this.killPlayer(target, now);
@@ -2056,7 +2116,7 @@ export class World {
       loot: this.loot,
       fishRecords: this.fishRecords,
       worldBoss: this.worldBoss.save(),
-      enemies: this.enemies.filter((e) => !e.worldBoss && !e.band && !e.trial).map((e) => ({
+      enemies: this.enemies.filter((e) => !e.worldBoss && !e.band && !e.trial && !e.practice).map((e) => ({
         id: e.id,
         x: e.x,
         z: e.z,
@@ -2094,6 +2154,11 @@ export class World {
         strays: p.strays ?? null,
         trials: p.trials ?? {},
         garden: p.garden ?? [],
+        standing: p.standing ?? {},
+        parcel: p.parcel ?? null,
+        parcels: p.parcels ?? null,
+        strongboxes: p.strongboxes ?? null,
+        wisps: p.wisps ?? null,
         fishRecords: p.fishRecords ?? {},
         times: p.times ?? {},
         omenWeek: p.omenWeek ?? null,

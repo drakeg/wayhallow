@@ -1,3 +1,17 @@
+## 0.44.0 — Good Standing (Sprint 34)
+
+- **Standing** (HW-260): Wayfarer’s Camp and all ten towns now remember what you do for them. Quests, parcels, strays, trial stones and bounties all count. As you go from Stranger to Known, Trusted, Honoured and Kin, that town’s merchants and caravan take 5 to 20% off. Quests you’ve already finished and strays you’ve walked home are counted. `/standing` lists them, and so does the Zones tab in Achievements (**Y**).
+- **Parcels** (HW-261): any caravan master has a parcel for a town further along the road, up to three a day, from level 5. Carry it there on foot or in the saddle for full pay. Send it by caravan, waystone or the Dungeon Finder and it’s worth half. The town doesn’t have to be one you’ve found. `/parcel` says where it’s going.
+- **Practice posts** (HW-262): three straw figures at Wayfarer’s Camp to try your abilities on. A few seconds after you stop, you’re told how you did.
+- **Strongboxes** (HW-263): one is hidden in every dungeon, in a different place each day. Clear what’s near it and press **F** for gold and a gem or a Rare, once a day in each.
+- **Shared meals** (HW-264): finish a cooked meal beside a campfire, and everyone in your group sitting close is well fed too, if they’re high enough level for it.
+- **Wisps** (HW-265): out in the open after dark, a pale light may turn up. Keep up with it, and it leaves gold, experience and sometimes a treasure map. Up to three a day.
+- **What the Glass Remembers** (HW-266): six quests for levels 29 to 35, from Lanternwatch by way of Starfall Rest and Sunmere to Brightcairn, about who the Glass Mother used to be. It starts with Glazier Imre Holt.
+- **`/assist` and `/follow`** (HW-267): `/assist` targets what your group’s leader is fighting, or anyone in the group you name. `/follow` walks after someone until you move. Both are in the menu when you click a player.
+- **Nine achievements** (HW-268), five with titles: the Well-Met, the Carrier, the Lockwise, the Lamplit and the Listener.
+- **Fixes** (HW-269): when a shield soaks up a blow, the number you see is what got through. A shield no longer carries over after you die. Dungeons and raids are sized for the group members who are online when you go in, not for everyone on the list.
+- Three hundred and twenty-one checks, including new tests for every item above.
+
 ## 0.43.0 — Weather and Stone (Sprint 33)
 
 - **Trial stones** (HW-250): one stands in every zone. Press **F** at it, and three waves of the zone’s creatures come for you, with a champion last. It’s as hard as whoever wakes it, and bigger for a group. Each stone pays gold and experience once a day, and a gem the first time. `/trials` lists them, and which way to look in your zone.

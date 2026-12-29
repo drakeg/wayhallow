@@ -1,5 +1,6 @@
 import { REAGENTS, REAGENT_IDS } from "./reagents.js";
 import { WATERS } from "./fishing.js";
+import { placeById, placeOf, priceFor, standingText } from "./standing.js";
 import { stackConsumables } from "./ui-model.js";
 const $ = (id) => document.getElementById(id),
   el = (tag, text, cls) => {
@@ -237,7 +238,10 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       return;
     }
     if (mode === "buy") {
-      for (const item of s.shop)
+      // A town that knows you takes something off (HW-260).
+      const place = placeOf(s.npcs.find((n) => n.id === vendor));
+      body.append(el("p", `${placeById(place).name}: ${standingText(p, place)}`));
+      for (const item of s.shop.map((i) => ({ ...i, buy: priceFor(i.buy, p, place) })))
         row(
           item.name,
           `${item.buy} gold · ${item.slot === "consumable" ? item.heal ? `Restores ${item.heal} health` : item.food ? `Restores ${item.food} health while you sit` : `Restores ${item.drink} mana or energy while you sit` : `+${item.damage} damage · +${item.armor} armor · +${item.maxHp} health`}`,

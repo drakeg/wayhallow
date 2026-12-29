@@ -5,6 +5,7 @@ import { ZONES } from "../public/world-config.js";
 import { ZONE_CREATURES } from "../public/creatures.js";
 import { treasureZones } from "./treasure.js";
 import { count as tally } from "./achievements.js";
+import { zoneStanding } from "./standing.js";
 
 export const BOUNTY = { required: 8, gold: (level) => 20 + level * 6, xp: (level) => 40 + level * 25 };
 const BOARD = NPCS.find((n) => n.bounties);
@@ -47,6 +48,7 @@ export function noteBounty(world, p, e, now) {
   if (b.progress < b.required) return;
   tally(p, "bounties");
   pay(world, p, b.gold, b.xp, `Bounty paid for the ${b.name}`, now);
+  zoneStanding(world, p, b.zone, "bounty", now);
   if (p.bounties.list.every((o) => o.progress >= o.required)) {
     const sum = (k) => Math.round(p.bounties.list.reduce((n, o) => n + o[k], 0) / 3);
     pay(world, p, sum("gold"), sum("xp"), "The board is clear", now);

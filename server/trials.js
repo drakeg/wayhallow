@@ -12,6 +12,7 @@ import { addExperience, itemName, questDay, stats } from "./content.js";
 import { gemFor } from "./gems.js";
 import { slotsUsed } from "./commerce.js";
 import { count as tally } from "./achievements.js";
+import { zoneStanding } from "./standing.js";
 
 export const TRIAL = { ring: 9, stay: 40, pause: 4000, time: 8 * 60000, quiet: 60000, mend: 0.4, champion: { hp: 2.2, damage: 1.15 }, gold: (level) => 30 + level * 7, xp: (level) => 60 + level * 28 };
 // The same places in every world, clear of the zone's named creature and its shrine.
@@ -151,6 +152,7 @@ export class Trials {
     const spare = addExperience(p, xp, world.levelCap);
     tally(p, "trials");
     if (first) tally(p, "trialZones");
+    zoneStanding(world, p, zone, "trial", now);
     // The first time at each stone, a gem falls from it.
     let found = "";
     if (first) {

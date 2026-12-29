@@ -14,6 +14,8 @@ import { GESTURES } from "./gestures.js";
 import { STRAY_REACH, strayOf } from "./strays.js";
 import { GEMS } from "./gems.js";
 import { TRIAL_REACH } from "./trials.js";
+import { PRACTICE } from "./practice.js";
+import { STRONGBOX_REACH } from "./strongbox.js";
 import { GARDEN } from "./garden.js";
 import { WEATHER } from "./weather.js";
 import { createWeather } from "./weather-fx.js";
@@ -204,7 +206,7 @@ function switchZone(instance) {
   sun.intensity = look.sun[1];
   zoom = Math.min(zoom, inside ? 9 : 30);
   // Models from the other zone are stale: drop and rebuild them.
-  for (const models of [playerModels, enemyModels, lootModels, portalModels, digModels, shrineModels, pageModels, strayModels, stoneModels, fireModels, bannerModels, petModels])
+  for (const models of [playerModels, enemyModels, lootModels, portalModels, digModels, shrineModels, pageModels, strayModels, stoneModels, fireModels, bannerModels, petModels, boxModels, wispModels])
     for (const [id, g] of models) {
       scene.remove(g);
       models.delete(id);
@@ -262,6 +264,8 @@ const portalModels = new Map(),
   stoneModels = new Map(),
   fireModels = new Map(),
   bannerModels = new Map(),
+  boxModels = new Map(),
+  wispModels = new Map(),
   petModels = new Map();
 function avatar(p, modelKey = heroLook(p.classId, p.gender)) {
   const rig = createRig(modelKey);
@@ -279,7 +283,93 @@ function avatar(p, modelKey = heroLook(p.classId, p.gender)) {
   scene.add(g);
   return g;
 }
+// A practice post (HW-262): a straw figure on a timber cross.
+function postModel(e) {
+  const g = new THREE.Group(),
+    wood = new THREE.MeshStandardMaterial({ color: "#6b4a2b", roughness: 1 }),
+    straw = new THREE.MeshStandardMaterial({ color: "#c9a75a", roughness: 1 }),
+    cloth = new THREE.MeshStandardMaterial({ color: "#8c3a2c", roughness: 1 }),
+    add = (geometry, material, y, turn = 0) => {
+      const m = new THREE.Mesh(geometry, material);
+      m.position.y = y;
+      m.rotation.z = turn;
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+    };
+  add(new THREE.CylinderGeometry(0.09, 0.11, 2, 7), wood, 1);
+  add(new THREE.CylinderGeometry(0.06, 0.06, 1.5, 6), wood, 1.35, Math.PI / 2);
+  add(new THREE.CylinderGeometry(0.34, 0.27, 0.95, 10), straw, 1.15);
+  add(new THREE.TorusGeometry(0.31, 0.045, 6, 14).rotateX(Math.PI / 2), cloth, 1.1);
+  add(new THREE.CylinderGeometry(0.13, 0.16, 0.95, 8), straw, 1.36, Math.PI / 2);
+  add(new THREE.SphereGeometry(0.24, 10, 8), straw, 1.86);
+  g.rotation.y = -Math.PI / 2;
+  g.userData.enemy = e.id;
+  g.userData.kind = e.kind;
+  g.userData.plateY = 2.3;
+  scene.add(g);
+  return g;
+}
+// A strongbox (HW-263): banded iron, and a lock that's seen better days.
+function boxModel() {
+  const g = new THREE.Group(),
+    wood = new THREE.MeshStandardMaterial({ color: "#5a3c22", roughness: 0.9 }),
+    iron = new THREE.MeshStandardMaterial({ color: "#8f959c", roughness: 0.5, metalness: 0.6 }),
+    lock = new THREE.MeshStandardMaterial({ color: "#e2b64c", roughness: 0.4, metalness: 0.5, emissive: "#8a5a10", emissiveIntensity: 0.8 }),
+    put = (geometry, material, x, y, z) => {
+      const m = new THREE.Mesh(geometry, material);
+      m.position.set(x, y, z);
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+    },
+    tag = label("Strongbox · F", "#ffe2a0");
+  put(new THREE.BoxGeometry(1.2, 0.6, 0.75), wood, 0, 0.32, 0);
+  put(new THREE.CylinderGeometry(0.375, 0.375, 1.2, 12, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), wood, 0, 0.62, 0);
+  for (const x of [-0.45, 0, 0.45]) put(new THREE.BoxGeometry(0.1, 0.64, 0.79), iron, x, 0.33, 0);
+  put(new THREE.BoxGeometry(0.2, 0.24, 0.08), lock, 0, 0.55, 0.41);
+  tag.position.y = 1.7;
+  tag.scale.set(2.6, 0.45, 1);
+  g.add(tag);
+  scene.add(g);
+  return g;
+}
+// A wisp (HW-265): a small bright heart in a soft halo.
+function wispModel() {
+  const g = new THREE.Group(),
+    c = document.createElement("canvas"),
+    x = c.getContext("2d");
+  c.width = c.height = 128;
+  const fade = x.createRadialGradient(64, 64, 2, 64, 64, 64);
+  fade.addColorStop(0, "#ffffff");
+  fade.addColorStop(0.15, "#c9fff0");
+  fade.addColorStop(0.45, "#2f8f86");
+  fade.addColorStop(1, "#000000");
+  x.fillStyle = fade;
+  x.fillRect(0, 0, 128, 128);
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+  halo.position.y = 1.5;
+  g.add(halo);
+  g.userData.halo = halo;
+  scene.add(g);
+  return g;
+}
+const nearbyWisp = () => (state.self.wisp && !state.self.instance ? [{ id: "wisp", ...state.self.wisp }] : []);
+function animateWisps(t, dt) {
+  for (const g of wispModels.values()) {
+    const to = g.userData.target;
+    if (to) {
+      g.position.x += (to.x - g.position.x) * Math.min(1, dt * 1.6);
+      g.position.z += (to.z - g.position.z) * Math.min(1, dt * 1.6);
+    }
+    g.position.y = height(g.position.x, g.position.z);
+    const { halo } = g.userData;
+    halo.position.set(Math.sin(t * 1.3) * 0.3, 1.5 + Math.sin(t * 2.1) * 0.3, Math.cos(t * 1.1) * 0.3);
+    halo.scale.setScalar(2.3 + Math.sin(t * 5) * 0.2);
+  }
+}
 function enemy(e) {
+  if (e.kind === PRACTICE) return postModel(e);
   const type = CREATURES[e.kind] ?? CREATURES.brambleling,
     // Named creatures stand a third taller than their kin.
     grown = e.named ? 1.35 : 1,
@@ -400,6 +490,7 @@ function setCamera({ mode = cameraMode, sensitivity = mouseSensitivity }) {
 let queuedAbility = null,
   queuedAttack = null,
   autorun = false,
+  following = null,
   heading = 0.2,
   jumpStart = -Infinity,
   mouseButtons = 0,
@@ -895,8 +986,8 @@ function questHint(id, def) {
 }
 function updateQuests() {
   const shown = trackedQuests(state.self.quests, state.questDefinitions, state.npcs, state.self),
-    { trial } = state.self,
-    fingerprint = JSON.stringify([state.self.quests, state.self.bounties, trial, shown]);
+    { trial, parcel } = state.self,
+    fingerprint = JSON.stringify([state.self.quests, state.self.bounties, trial, parcel, shown]);
   if (fingerprint === questFingerprint) return;
   questFingerprint = fingerprint;
   $("quest-list").replaceChildren();
@@ -904,6 +995,12 @@ function updateQuests() {
   if (trial) {
     const row = element("div", undefined, "quest-row");
     row.append(element("h3", `Trial: ${trial.name}`), element("p", trial.wave ? `Wave ${trial.wave} of ${trial.of}: ${trial.left ? `${trial.left} left` : "beaten. Catch your breath"}` : "Stand ready…"));
+    $("quest-list").append(row);
+  }
+  // A parcel on its way (HW-261).
+  if (parcel) {
+    const row = element("div", undefined, "quest-row");
+    row.append(element("h3", `Parcel for ${parcel.name}`), element("p", `Hand it to the caravan master there.${parcel.eased ? " It’s had an easy ride: half pay." : ""}`));
     $("quest-list").append(row);
   }
   // Today's unpaid bounties come first (HW-231).
@@ -1437,6 +1534,14 @@ function dialogueExtras(data) {
       box.append(element("p", `${b.progress >= b.required ? "✓ " : ""}${b.name}: ${data.bounties.taken ? `${b.progress} / ${b.required}` : `defeat ${b.required}`} · ${ZONES[b.zone].name} · ${b.gold} gold + ${b.xp} XP`));
     option(data.bounties.taken ? "Today’s notices are yours" : "Take today’s three notices", data.bounties.taken ? "Three more tomorrow" : "Paid wherever you stand when each is done", () => api("/api/actions", { type: "bounties", op: "take" }), data.bounties.taken);
   }
+  // Parcels (HW-261).
+  if (data.parcel) {
+    const { carrying, here, offer, left } = data.parcel;
+    if (here) option(`Hand over the parcel for ${carrying.name}`, carrying.eased ? "It’s had an easy ride: half pay" : "Carried all the way: full pay", () => api("/api/actions", { type: "parcel", op: "deliver" }));
+    else if (carrying) box.append(element("p", `You’re carrying a parcel for ${carrying.name}.`));
+    else if (offer) option(`Carry a parcel to ${offer.name}`, `${offer.gold} gold + ${offer.xp} XP · half by caravan or waystone · ${left} left today`, () => api("/api/actions", { type: "parcel", op: "take" }));
+    else box.append(element("p", left ? "No parcels for anywhere you’re ready to go. Come back at level 5." : "No more parcels today."));
+  }
   // The camp garden (HW-253).
   if (data.garden) {
     const { known, beds, size, gives, herbs } = data.garden,
@@ -1514,6 +1619,7 @@ $("dialogue").addEventListener("close", () => {
 $("bag-toggle").onclick = toggleBag;
 $("bag-close").onclick = toggleBag;
 function queueInteraction(command) {
+  following = null;
   services.close();
   hud.close();
   $("bag").hidden = true;
@@ -1548,6 +1654,8 @@ function interactNearest() {
   if (canDig(state.self) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "dig" });
   // Over a loose page (HW-230).
   if ((state.pages ?? []).some((s) => Math.hypot(s.x - x, s.z - z) <= PAGE_REACH) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "page" });
+  // At a strongbox (HW-263).
+  if ((state.strongboxes ?? []).some((s) => Math.hypot(s.x - x, s.z - z) <= STRONGBOX_REACH) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "strongbox" });
   // Beside somebody lost (HW-240).
   if (!state.self.leading && (state.strays ?? []).some((s) => Math.hypot(s.x - x, s.z - z) <= STRAY_REACH) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "stray" });
   // At a trial stone that will answer (HW-250).
@@ -1658,7 +1766,47 @@ async function automaticIntent() {
     }
     return zero;
   }
+  // Keeping up with somebody (HW-267).
+  if (following) {
+    // Sitting down to eat, fishing or using your waystone means staying put.
+    if (state.self.eating || state.self.fishing || state.self.recall) return stopFollowing(), zero;
+    const q = state.players.find((q) => q.id === following.id);
+    if (!q || q.dead) {
+      stopFollowing(q ? `${q.name} has fallen.` : `You’ve lost sight of ${following.name}.`);
+      return zero;
+    }
+    return approach(state.self, q, 3);
+  }
   return zero;
+}
+// /follow name (HW-267): walk after somebody close by, until you move or do something else.
+function follow(name) {
+  const want = name.trim().toLowerCase(),
+    q = state?.players.find((q) => q.id !== state.self.id && q.faction === state.self.faction && q.name.toLowerCase() === want);
+  if (!want) return following ? stopFollowing() : uiError("Say who to follow: /follow name.");
+  if (!q) return uiError("Nobody by that name is close enough to follow.");
+  keys.clear();
+  autorun = false;
+  interaction = queuedAbility = queuedAttack = null;
+  following = { id: q.id, name: q.name };
+  notice(`Following ${q.name}. Move to stop.`);
+  canvas.focus();
+}
+function stopFollowing(why) {
+  if (!following) return;
+  const { name } = following;
+  following = null;
+  notice(why ?? `You stop following ${name}.`);
+}
+// /assist [name]: take on whatever they're fighting.
+async function assist(name = "") {
+  try {
+    const r = await api("/api/actions", { type: "assist", name });
+    selected = r.target;
+    notice(r.message);
+  } catch (e) {
+    uiError(e.message);
+  }
 }
 function showEvents() {
   for (const event of state.events ?? []) {
@@ -1764,6 +1912,8 @@ function updateModels() {
     [fireModels, state.fires ?? [], fireModel],
     [bannerModels, nearbyBanner(), bannerModel],
     [petModels, petsNearby(), petModel],
+    [boxModels, state.strongboxes ?? [], boxModel],
+    [wispModels, nearbyWisp(), wispModel],
     [telegraphModels, state.telegraphs ?? [], telegraphModel],
   ]) {
     const ids = new Set(items.map((e) => e.id));
@@ -1901,7 +2051,7 @@ function updateModels() {
   note.hidden = !unread || !!state.self.instance;
   note.textContent = `✉ ${unread} unread letter${unread === 1 ? "" : "s"} · visit a mailbox`;
   if (state.self.dead) {
-    queuedAbility = queuedAttack = interaction = null;
+    queuedAbility = queuedAttack = interaction = following = null;
     autorun = false;
   }
   const own = playerModels.get(state.self.id)?.userData.nameTag;
@@ -2005,6 +2155,7 @@ function leaveWorld() {
   queuedAbility = null;
   queuedAttack = null;
   autorun = false;
+  following = null;
   interaction = null;
   combatUi.reset();
   if (state) api("/api/actions", { type: "leave" }).catch(() => {});
@@ -2036,6 +2187,7 @@ const SLASH_HELP = [
   "/journal · the surveyor’s lost pages   /zones · what’s left to do in each zone   /bounties · today’s notices",
   "/strays · who’s lost today   /records · the heaviest fish   /times · your best dungeon times",
   "/trials · trial stones   /weather · the sky here and elsewhere   /campfire · light a fire to rest by   /fight · your last fight in numbers",
+  "/standing · how each town sees you   /parcel [drop] · where your parcel’s going   /assist [name] · target what they’re fighting   /follow name · walk after someone",
   "/deep · the deep descent: dungeons raised to level 35   /ping · mark where you stand on your group’s maps",
   `/${Object.keys(GESTURES).join(", /")} [name] · gestures`,
   "/fish · cast a line beside water   /share quest name · offer a quest to your group",
@@ -2070,6 +2222,10 @@ async function slashCommand(text) {
   if (["trials", "trial"].includes(c)) return travelAction({ type: "trials" });
   if (["weather", "sky"].includes(c)) return travelAction({ type: "weather" });
   if (["campfire", "fire", "camp"].includes(c)) return travelAction({ type: "campfire" });
+  if (["standing", "standings", "reputation", "rep"].includes(c)) return travelAction({ type: "standing" });
+  if (["parcel", "parcels"].includes(c)) return travelAction({ type: "parcel", op: arg.toLowerCase() === "drop" ? "drop" : "show" });
+  if (["assist", "as"].includes(c)) return assist(arg);
+  if (["follow", "fol"].includes(c)) return follow(arg);
   if (["fight", "meter", "damage"].includes(c)) return travelAction({ type: "fight" });
   if (c === "deep") return travelAction({ type: "deep" });
   if (Object.hasOwn(GESTURES, c)) return travelAction({ type: "gesture", id: c, name: arg });
@@ -2196,6 +2352,7 @@ function toggleAutoAttack() {
   startAttack(selected);
 }
 function startAttack(id) {
+  following = null;
   selected = id;
   interaction = null;
   queuedAbility = null;
@@ -2230,6 +2387,8 @@ function showPlayerMenu(who, x, y) {
     item("Invite to guild", () => guildAction({ op: "invite", name: who.name }));
   if (state?.self.charter && !state.self.guildInfo)
     item("Ask to sign charter", () => guildAction({ op: "request-signature", name: who.name }));
+  item("Follow", () => follow(who.name));
+  if (state?.self.party?.members?.some((m) => m.id === who.target)) item("Assist", () => assist(who.name));
   item("Trade", () => tradeUi.request(who.name));
   item("Whisper", () => {
     $("channel").value = "whisper";
@@ -2313,7 +2472,8 @@ addEventListener("keydown", (e) => {
     else if (closePanels({ escape: true })) canvas.focus();
     else if (queuedAbility || queuedAttack || interaction) {
       queuedAbility = queuedAttack = interaction = null;
-    } else if (selected) selected = null;
+    } else if (following) stopFollowing();
+    else if (selected) selected = null;
     else menu.toggle();
     return;
   }
@@ -2361,6 +2521,7 @@ addEventListener("keydown", (e) => {
   if ((e.code === "NumLock" || e.code === "KeyR") && !e.repeat) {
     e.preventDefault();
     autorun = !autorun;
+    following = null;
     queuedAbility = queuedAttack = interaction = null;
   }
   if (e.code === "KeyK" && !e.repeat) {
@@ -2434,6 +2595,7 @@ addEventListener("keydown", (e) => {
   ) {
     e.preventDefault();
     keys.add(e.code);
+    stopFollowing();
     queuedAbility = null;
     queuedAttack = null;
     interaction = null;
@@ -2683,6 +2845,7 @@ function render() {
   animateEffects(t, dt);
   animateCorpses(t);
   animateStonesAndFires(t);
+  animateWisps(t, dt);
   weatherFx.update(dt, state && !state.self.instance ? WEATHER[state.weather?.id] && state.weather.id : null, camera);
   for (const g of shrineModels.values()) g.userData.flame.scale.set(1, 1 + Math.sin(t * 5 + g.position.x) * 0.15, 1);
   for (const models of [npcModels, strayModels]) for (const g of models.values()) g.userData.rig?.update(dt, {});

@@ -299,6 +299,19 @@ const FOLK = [
     "People used to tie a thread to the last post and walk out along it. The Thornweavers cut them, every one. Bring me six spools and I’ll string the paths again, properly this time. And if you’re going as far as Lanternwatch, there’s someone there you ought to meet: Old Wenna.", "round-threads"],
   ["lanternwatch", "round-lanternwatch", "Old Wenna", "Walker, retired", "npc-town-f", 2, 4,
     "So Linnet’s drawing it again. Good. Tell her the arch is taller on the side you’re leaving from: that’s all it ever was. Here, take her this lantern. It hasn’t any oil in it. She’ll manage. No, I shan’t come. I’ve only gone on a little way ahead.", "round-home"],
+  // Sprint 34: What the Glass Remembers (HW-266), for levels 29 to 35.
+  ["lanternwatch", "glass-lanternwatch", "Glazier Imre Holt", "Mender of lamp-glass", "npc-town", 6, 2,
+    "Put your ear to this pane. No, closer. It’s humming, isn’t it? It never used to. Every lamp the Lanternless break, they carry off the pieces that hum. Get me six of those back, and take one to Odile Marsh at Starfall Rest. She grinds lenses. She’ll know what note it is.", "glass-hum"],
+  ["starfall", "glass-starfall", "Odile Marsh", "Lens-grinder", "npc-town-f", -3, 9,
+    "It’s not a note. It’s half of one. Glass keeps whatever it hears while it’s cooling, and this heard somebody singing. The Astral seekers have tuned lenses that could play me the rest. Bring me six. Then go and ask Tobin Raske in Sunmere where the sand came from.", "glass-lens"],
+  ["sunmere", "glass-sunmere", "Tobin Raske", "Sand-sifter", "npc-town", -3, 9,
+    "Best sand in the world, ours. My grandmother sold a cartload to a cutter from Brightcairn, a woman called Corundra, who sang while she worked. Lightning-glass is the same sand, and the Sandreavers wear it for luck. Six pieces will do. Take the tune to Hesper Lusk at the Cairn, and mind how you say that name there.", "glass-sand"],
+  ["brightcairn", "glass-brightcairn", "Hesper Lusk", "Listener at the seam", "npc-town-f", 6, 2,
+    "Corundra. Yes. She was a cutter before she was anything else. The seam took her voice first and the rest of her after, and the Prism seers have been teaching it her songs ever since. Take the singing shards off eight of them. I want to hear the last verse before you do what you’ll have to do.", "glass-seers"],
+  ["brightcairn", "glass-seamwarden", "Seam-warden Joss Farrow", "Keeper of the Delve door", "npc-captain", -3, 5,
+    "I was her apprentice. I shut the door on her. Hesper’s heard the end of the song now and it isn’t a threat, it’s a lullaby: she’s been trying to get herself to sleep for a hundred years. Go down with friends, and help her.", "glass-mother"],
+  ["brightcairn", "glass-chandler", "Wick Farrow", "Chandler’s boy", "npc-town", 5, 10,
+    "Dad says it’s quiet down there now. He cried a bit. There’s one pane left that hums, only it’s the whole tune now, and it’s nice. He says it ought to go in a lamp, somewhere people can hear it. Would you take it to the glazier at Lanternwatch? It’s a long way and I’m not allowed.", "glass-home"],
 ];
 export const WORLD_FOLK = FOLK.map(([townId, id, name, role, look, dx, dz, text, quest]) => {
   const t = town(townId);
@@ -393,6 +406,13 @@ export const WORLD_QUESTS = {
   "round-toll": { name: "A Smaller Mountain", npc: "round-cragmoor", required: 8, reward: 280, xp: 1800, objective: "Defeat Greyspire brigands", area: "Greyspire Crags · pass roads", requires: "round-lantern", minLevel: 16, kill: { kind: "greyspire-brigand" } },
   "round-threads": { name: "Old Threads", npc: "round-duskhollow", required: 6, reward: 400, xp: 2900, objective: "Recover spools of thread from Thornweavers", area: "Gloamwood · deep hollows", requires: "round-toll", minLevel: 22, collect: { kinds: ["thornweaver"], chance: 0.65, item: "Spool of old thread" } },
   "round-home": { name: "A Little Way Ahead", npc: "round-lanternwatch", required: 1, reward: 700, xp: 5000, objective: "Carry Old Wenna’s lantern to Linnet Wren at Wayfarer’s Camp", area: "Wayfarer’s Camp · the long way home", requires: "round-threads", minLevel: 28, deliver: { to: "mapwright" } },
+  // What the Glass Remembers (HW-266): six quests, each opened by the one before.
+  "glass-hum": { name: "A Pane That Hums", npc: "glass-lanternwatch", required: 6, reward: 530, xp: 4300, objective: "Recover humming glass from Lanternless cultists", area: "The Wraithmoor · around the standing stones", minLevel: 29, collect: { kinds: ["lanternless"], chance: 0.65, item: "Piece of humming glass" } },
+  "glass-lens": { name: "Half a Note", npc: "glass-starfall", required: 6, reward: 540, xp: 4500, objective: "Take tuned lenses from Astral seekers", area: "Starfall Reach · around the observatory", requires: "glass-hum", minLevel: 29, collect: { kinds: ["astral-seeker"], chance: 0.65, item: "Tuned lens" } },
+  "glass-sand": { name: "Where the Sand Came From", npc: "glass-sunmere", required: 6, reward: 540, xp: 4600, objective: "Collect lightning-glass from Sandreavers", area: "The Sunscar Dunes · the old wells", requires: "glass-lens", minLevel: 30, collect: { kinds: ["sandreaver"], chance: 0.65, item: "Lightning-glass" } },
+  "glass-seers": { name: "The Last Verse", npc: "glass-brightcairn", required: 8, reward: 640, xp: 5600, objective: "Take singing shards from Prism seers", area: "The Shardfields · the mesa tops", requires: "glass-sand", minLevel: 32, collect: { kinds: ["prism-seer"], chance: 0.65, item: "Singing shard" } },
+  "glass-mother": { name: "Lullaby", npc: "glass-seamwarden", required: 1, reward: 900, xp: 9000, objective: "Lay Corundra, the Glass Mother, to rest in the Heartglass Delve", area: "The Heartglass Delve · east of Brightcairn · bring a group", requires: "glass-seers", minLevel: 33, boss: "heartglass" },
+  "glass-home": { name: "Somewhere People Can Hear It", npc: "glass-chandler", required: 1, reward: 800, xp: 7000, objective: "Carry the singing pane to Glazier Imre Holt at Lanternwatch", area: "Lanternwatch · the far north, across the whole of the land", requires: "glass-mother", minLevel: 33, deliver: { to: "glass-lanternwatch" } },
 };
 
 // ---------- Travel folk ----------
