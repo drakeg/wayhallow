@@ -1,3 +1,17 @@
+## 0.45.0 — One for Another (Sprint 35)
+
+- **Healing others** (HW-270): a druid’s Mending, Wild bloom and Verdant tide can go to anyone in the group within 25 paces. Click them in the group list, or press **F2** to **F5**; **F1** goes back to yourself. Creatures notice who’s doing the healing, and the fight meter counts it. Right-click someone in the group list for their menu.
+- **Helping up the fallen** (HW-271): once the fight is over, stand beside someone of your faction who has died and press **F**. After five quiet seconds they’re back on their feet where they fell, with about a third of their health. It works in dungeons too, and saves the run back.
+- **The guild vault** (HW-272): sixty slots, a pouch and a purse for the whole guild, at any merchant. Everyone can put things in, members can take things out, and officers look after the gold. It keeps a list of who did what. Dungeon and raid treasure stays with whoever won it.
+- **The order book** (HW-273): Quartermaster Hanne Birk at Wayfarer’s Camp wants one thing a day from each craft you know: draughts, forged gear or meals, never beyond your skill. She pays about three times what a merchant would, plus experience and standing. `/orders` shows today’s.
+- **Lanterns** (HW-274): press **N**, or type `/lantern`, to carry a light after dark and underground. Others can see it.
+- **The Drowned Bell** (HW-275): six quests for levels 11 to 20, from Reedwatch by way of Hollowfrost Lodge to Cragmoor Hold and home, about a bell that keeps ringing with nobody on the rope. It starts with Nan Aldous, and goes down into the Drowned Chapel and Glassmere Depths.
+- **Everything at once** (HW-276): picking something up gathers all of yours lying within eight paces.
+- **The lead passes on** (HW-277): when a group’s leader has been gone for two minutes, whoever has been in the group longest takes over.
+- **Seven achievements** (HW-278), four with titles: the Steadfast, the Bell-Ringer, the Maker and the Mender.
+- **Fixes** (HW-279): the fallen now lie down, creatures included; they used to stop halfway, still on their feet. A creature you’d poisoned or set bleeding before you died no longer comes after your spirit. Dying while carrying a parcel no longer halves its pay.
+- Three hundred and thirty-five checks, including new tests for every item above.
+
 ## 0.44.0 — Good Standing (Sprint 34)
 
 - **Standing** (HW-260): Wayfarer’s Camp and all ten towns now remember what you do for them. Quests, parcels, strays, trial stones and bounties all count. As you go from Stranger to Known, Trusted, Honoured and Kin, that town’s merchants and caravan take 5 to 20% off. Quests you’ve already finished and strays you’ve walked home are counted. `/standing` lists them, and so does the Zones tab in Achievements (**Y**).

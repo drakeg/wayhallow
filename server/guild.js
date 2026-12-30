@@ -6,6 +6,7 @@ import { MAX_LEVEL } from "../public/terrain.js";
 import { dayNumber } from "../public/stirring.js";
 import { addExperience, questWeek } from "./content.js";
 import { count as tally } from "./achievements.js";
+import { loadVault, vaultHolds } from "./guild-vault.js";
 
 export const RANKS = ["Guild Master", "Officer", "Member", "Initiate"];
 export const GM = 0,
@@ -38,7 +39,7 @@ export class Guilds {
         (g.members ?? []).filter(([id]) => world.players.has(id)).map(([id, rank, joined]) => [id, { rank, joined }]),
       );
       if (!members.size) continue;
-      const guild = { id: g.id, name: g.name, faction: g.faction, created: g.created ?? 0, motd: g.motd ?? "", members, work: g.work ? { ...g.work, helped: new Map(g.work.helped) } : null };
+      const guild = { id: g.id, name: g.name, faction: g.faction, created: g.created ?? 0, motd: g.motd ?? "", members, work: g.work ? { ...g.work, helped: new Map(g.work.helped) } : null, vault: loadVault(g.vault) };
       this.byId.set(guild.id, guild);
       for (const id of members.keys()) world.players.get(id).guildId = guild.id;
       // A guild must always have a Guild Master.
@@ -221,6 +222,7 @@ export class Guilds {
       }
       case "leave": {
         fail(!guild, "You aren’t in a guild.");
+        fail(guild.members.size === 1 && vaultHolds(guild), "You’re the last one here. Empty the guild vault before you go.");
         const left = this.removeMember(guild, p, now);
         if (left) this.notify(left, `${p.name} has left the guild.`, now);
         return { message: left ? `You left <${guild.name}>.` : `<${guild.name}> has been disbanded.` };
@@ -268,6 +270,7 @@ export class Guilds {
       case "disband": {
         fail(!guild || rank !== GM, "Only the Guild Master can disband the guild.");
         fail(a.confirm !== guild.name, "Type the guild’s name to confirm.");
+        fail(vaultHolds(guild), "Empty the guild vault first: what’s in it would be lost.");
         this.notify(guild, `<${guild.name}> has been disbanded by ${p.name}.`, now);
         for (const id of guild.members.keys()) {
           const q = this.world.players.get(id);
@@ -371,6 +374,7 @@ export class Guilds {
       created: g.created,
       motd: g.motd,
       work: g.work ? { ...g.work, helped: [...g.work.helped] } : null,
+      vault: g.vault ?? null,
       members: [...g.members.entries()].map(([id, m]) => [id, m.rank, m.joined]),
     }));
   }

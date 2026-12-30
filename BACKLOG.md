@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 34](docs/agile/sprints/sprint-34.md)
+## Current sprint: [Sprint 35](docs/agile/sprints/sprint-35.md)
 
-Good standing: HW-260 to HW-269
+One for another: HW-270 to HW-279
 
 ## Priorities (updated 2026-12-10)
 
@@ -119,16 +119,16 @@ Good standing: HW-260 to HW-269
 | HW-257 | Story | **Marks on the map,** with an arrow on the minimap | Client | 2 | Done (Sprint 33) |
 | HW-258 | Story | **Seven achievements** for the new work, three with titles | Achievements | 1 | Done (Sprint 33) |
 | HW-259 | Bug | The objectives list showed every quest in the game; quest log buttons picked the wrong quest while you had bounties; spells went off after you’d mounted, set off by caravan or used your waystone; a map mark never cleared; a herb test failed now and then | Client | 3 | Done (Sprint 33) |
-| HW-260 | Story | **Standing:** every town remembers what you do for it, and charges you less | Social | 5 | In review (Sprint 34) |
-| HW-261 | Story | **Parcels:** three a day to carry between towns, for full pay if you take them yourself | World | 3 | In review (Sprint 34) |
-| HW-262 | Story | **Practice posts** at Wayfarer’s Camp, read out by the fight meter | Gameplay | 3 | In review (Sprint 34) |
-| HW-263 | Story | **Strongboxes:** one hidden in every dungeon, moving each day | Dungeons & Raids | 3 | In review (Sprint 34) |
-| HW-264 | Story | **Shared meals:** a meal by a campfire feeds your group too | Social | 2 | In review (Sprint 34) |
-| HW-265 | Story | **Wisps:** lights to follow after dark | World | 5 | In review (Sprint 34) |
-| HW-266 | Story | **What the Glass Remembers:** six linked quests for levels 29 to 35 | World | 3 | In review (Sprint 34) |
-| HW-267 | Story | **`/assist` and `/follow`** | Client | 2 | In review (Sprint 34) |
-| HW-268 | Story | **Nine achievements** for the new work, five with titles | Achievements | 1 | In review (Sprint 34) |
-| HW-269 | Bug | Damage numbers ignored shields; a shield outlived its owner; dungeon bosses were sized for group members who were offline | Gameplay | 2 | In review (Sprint 34) |
+| HW-270 | Story | **Healing others:** a druid’s heals can go to anyone in the group | Gameplay | 5 | In review (Sprint 35) |
+| HW-271 | Story | **Helping up the fallen**, once the fight is over | Gameplay | 3 | In review (Sprint 35) |
+| HW-272 | Story | **The guild vault:** shared slots, pouch and purse, by rank | Social | 5 | In review (Sprint 35) |
+| HW-273 | Story | **The order book:** a daily order for each craft you know | Professions | 3 | In review (Sprint 35) |
+| HW-274 | Story | **Lanterns** to carry after dark and underground | Client | 2 | In review (Sprint 35) |
+| HW-275 | Story | **The Drowned Bell:** six linked quests for levels 11 to 20 | World | 3 | In review (Sprint 35) |
+| HW-276 | Story | **Everything at once:** one press gathers all your loot close by | Client | 1 | In review (Sprint 35) |
+| HW-277 | Story | **The lead passes on** when a group’s leader has gone | Social | 1 | In review (Sprint 35) |
+| HW-278 | Story | **Seven achievements** for the new work, four with titles | Achievements | 1 | In review (Sprint 35) |
+| HW-279 | Bug | The fallen never quite fell; poisons brought creatures after your spirit; dying halved a parcel’s pay | Gameplay | 2 | In review (Sprint 35) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)

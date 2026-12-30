@@ -676,6 +676,11 @@ body.is-dead #world {
   background: #0a0e0cee;
   pointer-events: auto;
 }
+.cui-pmember { cursor: pointer; }
+.cui-pmember.chosen {
+  border-color: #8fe3a4;
+  box-shadow: 0 0 0 1px #8fe3a4, 0 0 10px #59c97a88;
+}
 .cui-pmember.away {
   opacity: 0.55;
 }

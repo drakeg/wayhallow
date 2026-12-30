@@ -9,6 +9,8 @@ export const sizeOf = (party) => (party?.raid ? RAID_SIZE : PARTY_SIZE);
 const INVITE_TTL = 60000;
 export const READY_TIME = 30000;
 export const PING_TIME = 60000;
+// How long a group waits for a leader who has gone before someone else takes over (HW-277).
+export const LEAD_WAIT = 120000;
 
 export class Parties {
   constructor(world) {
@@ -161,7 +163,26 @@ export class Parties {
     );
   }
   tick(now) {
-    for (const party of this.byId.values()) this.settleReady(party, now);
+    for (const party of this.byId.values()) {
+      this.settleReady(party, now);
+      this.passLead(party, now);
+    }
+  }
+  // A leader who's been gone two minutes hands over to whoever has been in the group longest. Without one,
+  // nobody could invite, start a ready check or choose the deep descent (HW-277).
+  passLead(party, now) {
+    const here = (id) => {
+      const q = this.world.players.get(id);
+      return !!q && now - q.seen < 15000;
+    };
+    if (here(party.leader)) return void (party.leaderGone = null);
+    party.leaderGone ??= now;
+    if (now - party.leaderGone < LEAD_WAIT) return;
+    const next = [...party.members].find(here);
+    if (!next) return;
+    party.leader = next;
+    party.leaderGone = null;
+    this.notify(party, `${this.world.players.get(next).name} now leads the group.`, now);
   }
   remove(p, now, message) {
     const party = this.of(p);

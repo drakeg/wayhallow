@@ -78,6 +78,9 @@ import { mindParcel, parcelAct, parcelTalk, parcelView } from "./parcels.js";
 import { createPosts, settlePractice } from "./practice.js";
 import { openStrongbox, strongboxes } from "./strongbox.js";
 import { tickWisp, wispView } from "./wisps.js";
+import { mindRaise, startRaise } from "./raise.js";
+import { guildVaultAct, guildVaultView } from "./guild-vault.js";
+import { fillOrder, listOrders, ordersView } from "./orders.js";
 // The first dungeon you finish each day pays extra (HW-227), if it's anywhere near your level.
 export const DESCENT = { gold: 5, xp: 60, within: 5 };
 // Rested experience (HW-193): a full pool is a level and a half of experience. It takes 24 hours in
@@ -89,6 +92,8 @@ const FRIEND_LIMIT = 50;
 const INSPECT_RANGE = 18;
 const SHARE_RANGE = 40;
 const ASSIST_RANGE = 60;
+// How far round you one stoop gathers up what you've won (HW-276).
+export const SWEEP = 8;
 const SHARE_TIME = 60000;
 const AWAY_TAG = { afk: "<Away>", dnd: "<Busy>" };
 // "2 days, 3 hours, 4 minutes, 5 seconds", leaving out the leading zeros (HW-175).
@@ -103,6 +108,12 @@ export function playedText(ms) {
     shown = first < 0 ? [[0, "second"]] : parts.slice(first);
   return shown.map(([n, unit]) => `${n} ${unit}${n === 1 ? "" : "s"}`).join(", ");
 }
+// "Spring water ×3, Warden's blade": each kind once.
+const listItems = (items) => {
+  const counts = new Map();
+  for (const i of items) counts.set(itemName(i), (counts.get(itemName(i)) ?? 0) + 1);
+  return [...counts].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(", ");
+};
 const talentResetCost = (p) => 5 * (p.level ?? 1);
 import {
   MELEE_RANGE,
@@ -220,7 +231,7 @@ export class World {
   }
   // What other players see, including the guild name under their nameplate.
   pub(p) {
-    return { ...publicPlayer(p), guild: this.guilds.nameOf(p), mounted: !!(p.mounted || p.travel), companion: p.companion ?? null, leading: p.leading?.zone ?? null };
+    return { ...publicPlayer(p), guild: this.guilds.nameOf(p), mounted: !!(p.mounted || p.travel), companion: p.companion ?? null, leading: p.leading?.zone ?? null, lantern: !!p.lantern };
   }
   // Riding ends the moment you fight, get hurt, die or go underground.
   dismount(p) {
@@ -735,6 +746,7 @@ export class World {
         philtre: p.philtre ? { ...p.philtre, name: ITEMS[p.philtre.template].name, bonus: ITEMS[p.philtre.template].philtre } : null,
         treasure: p.treasure ?? null,
         vault: vaultView(this, p),
+        guildVault: guildVaultView(this, p),
         questShare: p.questShare ? { quest: p.questShare.quest, from: p.questShare.from, name: QUESTS[p.questShare.quest].name } : null,
         // Once you've beaten a named creature, your map remembers where it lives (HW-207).
         lairs: namedDefeated(p).map((n) => ({ name: n.name, level: n.level, zone: n.zone, ...LAIRS[n.id] })),
@@ -846,7 +858,7 @@ export class World {
       const whistle = p.inventory.find((i) => i.id === a.item && ITEMS[i.template]?.companion);
       if (whistle) return blowWhistle(p, whistle, ITEMS[whistle.template].companion, reject);
     }
-    const trade = a.type === "vault" ? vaultAct(this, p, a, reject) : commerce(p, a, this.npcs, now, this.professionCap);
+    const trade = a.type === "vault" ? vaultAct(this, p, a, reject) : a.type === "guild-vault" ? guildVaultAct(this, p, a, now, reject) : commerce(p, a, this.npcs, now, this.professionCap);
     if (trade) {
       // Nobody eats in the saddle (HW-239).
       if (a.type === "consume" && p.eating) this.dismount(p);
@@ -900,6 +912,13 @@ export class World {
     if (a.type === "parcel") return parcelAct(this, p, a, now, reject);
     if (a.type === "strongbox") return openStrongbox(this, p, now, reject);
     if (a.type === "assist") return this.assist(p, a, now, reject);
+    if (a.type === "raise") return startRaise(this, p, a, now, reject);
+    if (a.type === "orders") return a.op === "fill" ? fillOrder(this, p, a, now, reject) : listOrders(this, p, now);
+    // A lantern to see and be seen by (HW-274).
+    if (a.type === "lantern") {
+      p.lantern = !p.lantern;
+      return { message: p.lantern ? "You light your lantern." : "You put out your lantern." };
+    }
     if (a.type === "campfire") return lightFire(this, p, now, reject);
     if (a.type === "garden") return gardenAct(this, p, a, now, reject);
     if (a.type === "weather") return this.listWeather(p, now);
@@ -1053,7 +1072,7 @@ export class World {
         : null;
       const riding = npc.stable ? { known: !!p.riding, level: RIDING.level, cost: RIDING.cost, swift: { known: !!p.swift, level: RIDING.swift.level, cost: RIDING.swift.cost } } : null;
       const inn = npc.inn ? { home: p.home ?? "camp", here: npc.inn, name: stopById(npc.inn).name } : null;
-      return { npc, quest: QUESTS[npc.quest], progress: p.quests[npc.quest], locked: this.questLock(p, QUESTS[npc.quest]), deliveries, destinations, riding, inn, ...(npc.bounties && { bounties: bountyOffer(this, p, now) }), ...(npc.caravan && { parcel: parcelTalk(this, p, npc, now) }), ...(npc.garden && { garden: gardenView(p, now) }) };
+      return { npc, quest: QUESTS[npc.quest], progress: p.quests[npc.quest], locked: this.questLock(p, QUESTS[npc.quest]), deliveries, destinations, riding, inn, ...(npc.bounties && { bounties: bountyOffer(this, p, now) }), ...(npc.caravan && { parcel: parcelTalk(this, p, npc, now) }), ...(npc.garden && { garden: gardenView(p, now) }), ...(npc.orders && { orders: ordersView(this, p, now) }) };
     }
     if (a.type === "quest") {
       const quest =
@@ -1152,19 +1171,21 @@ export class World {
       );
       reject(!l, "This loot is not yours or has already been collected.");
       reject(distance(p, l) > 3.2, "Move closer to collect loot.");
+      // One stoop gathers everything of yours that's lying close by (HW-276).
+      const piles = [l, ...(a.sweep ? this.loot.filter((x) => x !== l && x.ownerId === p.id && x.expiresAt > now && (x.zone ?? null) === zoneOf(p) && distance(p, x) <= SWEEP) : [])],
+        coins = piles.reduce((n, x) => n + x.coins, 0),
+        taken = [],
+        left = [];
       // Draughts and food stack, so count slots rather than items (HW-209).
       // With a full bag you still get the gold and whatever fits; the rest stays put (HW-229).
-      const taken = [],
-        left = [];
-      for (const i of l.items) (slotsUsed({ inventory: [...p.inventory, ...taken, i] }) > 60 ? left : taken).push(i);
-      reject(left.length && !taken.length && !l.coins, "Your bag is full.");
-      const { coins } = l;
+      for (const i of piles.flatMap((x) => x.items)) (slotsUsed({ inventory: [...p.inventory, ...taken, i] }) > 60 ? left : taken).push(i);
+      reject(left.length && !taken.length && !coins, "Your bag is full.");
       p.coins += coins;
       p.inventory.push(...taken);
-      if (left.length) Object.assign(l, { coins: 0, items: left });
-      else this.loot = this.loot.filter((x) => x !== l);
+      for (const x of piles) Object.assign(x, { coins: 0, items: x.items.filter((i) => left.includes(i)) });
+      this.loot = this.loot.filter((x) => !piles.includes(x) || x.items.length);
       return {
-        message: `Looted ${coins} gold${taken.length ? ` and ${taken.map(itemName).join(", ")}` : ""}.${left.length ? ` Your bag is full: ${left.map(itemName).join(", ")} left behind.` : ""}${taken.some((i) => ITEMS[i.template].slot !== "consumable") ? " Open Bags to equip." : ""}`,
+        message: `Looted ${coins} gold${taken.length ? ` and ${listItems(taken)}` : ""}.${left.length ? ` Your bag is full: ${listItems(left)} left behind.` : ""}${taken.some((i) => ITEMS[i.template].slot !== "consumable") ? " Open Bags to equip." : ""}`,
       };
     }
     if (a.type === "equip") {
@@ -1220,6 +1241,7 @@ export class World {
         p.power < ability.cost,
         `Not enough ${CLASSES[p.classId].resource}.`,
       );
+      const ally = this.healTarget(p, ability, a.ally, now);
       const target = this.enemiesFor(p).find((e) => e.id === a.target);
       if (ability.multiplier || ability.dot || ability.stun) {
         reject(!target || target.hp <= 0, "You have no target.");
@@ -1239,8 +1261,8 @@ export class World {
         p.globalReadyAt = now + CLASSES[p.classId].gcd;
         return { message: `Casting ${ability.name}…` };
       }
-      this.resolveAbility(p, ability, target, now);
-      return { message: ability.name };
+      this.resolveAbility(p, ability, target, now, ally);
+      return { message: ally === p ? ability.name : `${ability.name} · ${ally.name}` };
     }
     reject(a.type !== "chat", "Unknown action.");
     reject(
@@ -1578,20 +1600,30 @@ export class World {
     const level = e.level ?? 1;
     return Math.round((4 + level * 2) * (0.6 + this.random() * 0.8)) + (e.instance ? 6 : 0);
   }
-  healPlayer(p, amount, now, ability) {
-    const before = p.hp;
-    p.hp = Math.min(stats(p).maxHp, p.hp + amount);
-    noteHealed(p, p.hp - before, now);
+  // Who a healing ability is for (HW-270): yourself, or someone in your group you've chosen.
+  healTarget(p, ability, id, now) {
+    if (!ability.ally || !id || id === p.id) return p;
+    const q = this.parties.members(p).find((q) => q.id === id);
+    reject(!q || now - q.seen >= 15000, "Choose somebody in your group.");
+    reject(q.dead, `${q.name} has fallen. Help them up once the fight is over.`);
+    reject(zoneOf(q) !== zoneOf(p) || distance(p, q) > ability.ally, `${q.name} is too far away.`);
+    return q;
+  }
+  healPlayer(p, amount, now, ability, q = p) {
+    const before = q.hp;
+    q.hp = Math.min(stats(q).maxHp, q.hp + amount);
+    noteHealed(p, q.hp - before, now, q !== p && (q.combatUntil ?? 0) > now);
+    if (q !== p) tally(p, "mended", Math.round(q.hp - before));
     this.event(
       "heal",
-      { from: p.id, to: p.id, amount: Math.round(p.hp - before), ability: ability?.id, x: p.x, z: p.z, zone: zoneOf(p) },
+      { from: p.id, to: q.id, amount: Math.round(q.hp - before), ability: ability?.id, x: q.x, z: q.z, zone: zoneOf(q) },
       now,
     );
-    // Healing draws half its value as threat from every creature already fighting you.
+    // Healing draws half its value as threat from every creature already fighting you, or whoever you heal.
     for (const e of this.enemiesFor(p))
-      if (e.hp > 0 && e.threat.has(p.id)) this.addThreat(e, p, amount * 0.5, now);
+      if (e.hp > 0 && (e.threat.has(p.id) || e.threat.has(q.id))) this.addThreat(e, p, amount * 0.5, now);
   }
-  resolveAbility(p, base, target, now) {
+  resolveAbility(p, base, target, now, ally = p) {
     const ability = abilityFor(p, base);
     const targeted = ability.multiplier || ability.dot || ability.stun;
     if (
@@ -1608,7 +1640,7 @@ export class World {
     if (!ability.castTime) p.globalReadyAt = now + CLASSES[p.classId].gcd;
     if (ability.heal) {
       const crit = this.roll();
-      this.healPlayer(p, ability.heal * (crit ? 1.5 : 1), now, ability);
+      this.healPlayer(p, ability.heal * (crit ? 1.5 : 1), now, ability, ally);
     }
     if (ability.shield) {
       p.shield = { amount: ability.shield.base + ability.shield.perLevel * p.level, until: now + ability.shield.duration, ability: ability.id };
@@ -1672,6 +1704,8 @@ export class World {
     const g = this.graveyardFor(p);
     p.x = g.x + (p.faction === "dawnward" ? -2 : 2);
     p.z = g.z - 2;
+    // A parcel comes with your spirit. That's hardly an easy ride (HW-279).
+    if (p.parcel) Object.assign(p.parcel, { x: p.x, z: p.z });
   }
   // A meal finished beside a campfire feeds your group too, if they're sitting close and it's better than
   // what they've had (HW-264).
@@ -1766,7 +1800,11 @@ export class World {
     p.autoAttack = null;
     p.input = { x: 0, z: 0 };
     p.combatUntil = 0;
-    for (const e of this.allEnemies()) e.threat.delete(p.id);
+    // What you'd left burning or bleeding goes with you: it used to keep the creature after your spirit (HW-279).
+    for (const e of this.allEnemies()) {
+      e.threat.delete(p.id);
+      if (e.dots?.length) e.dots = e.dots.filter((d) => d.from !== p.id);
+    }
     this.event("player-death", { to: p.id, x: p.x, z: p.z, zone: zoneOf(p) }, now);
   }
   evade(e, now) {
@@ -1846,7 +1884,8 @@ export class World {
         if (Math.hypot(p.input.x, p.input.z) > 0.01 && now - p.inputAt < 400) {
           this.event("interrupt", { to: p.id, x: p.x, z: p.z, zone: zoneOf(p) }, now);
           p.casting = null;
-        } else if (now >= p.casting.endsAt) {
+        } else if (p.casting.ability === "raise") mindRaise(this, p, now);
+        else if (now >= p.casting.endsAt) {
           const cast = p.casting;
           p.casting = null;
           this.resolveAbility(
@@ -2159,6 +2198,8 @@ export class World {
         parcels: p.parcels ?? null,
         strongboxes: p.strongboxes ?? null,
         wisps: p.wisps ?? null,
+        orders: p.orders ?? null,
+        lantern: !!p.lantern,
         fishRecords: p.fishRecords ?? {},
         times: p.times ?? {},
         omenWeek: p.omenWeek ?? null,

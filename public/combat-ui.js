@@ -16,7 +16,7 @@ const el = (tag, className, text) => {
 const CLASS_GLYPH = { warrior: "⚔", warlock: "☽", druid: "❦", rogue: "✧" };
 const RESOURCE_CLASS = { Rage: "rage", Mana: "mana", Energy: "energy" };
 
-export function createCombatUi({ camera, height, onRelease, onTargetChange, act }) {
+export function createCombatUi({ camera, height, onRelease, onTargetChange, onMember, act }) {
   const root = el("div", "cui");
   root.id = "combat-ui";
   document.getElementById("hud").append(root);
@@ -174,6 +174,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
 
   let state = null,
     selected = null,
+    ally = null,
     clockOffset = 0,
     lastSubzone = null,
     lastZone = null,
@@ -247,7 +248,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
         );
       else if (e.kind === "hit" && e.to === me && e.damage > 0)
         float(`-${e.damage}`, e.x, gy + 2.6, e.z, "taken", e.crit);
-      else if (e.kind === "heal" && e.to === me && e.amount > 0)
+      else if (e.kind === "heal" && (e.to === me || e.from === me) && e.amount > 0)
         float(`+${e.amount}`, e.x, gy + 2.6, e.z, "heal");
       else if (e.kind === "evade") {
         float("Evade", e.x, gy + 2.4, e.z, "miss");
@@ -369,7 +370,15 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
         partyBox.append(r);
         f = { r, name, hpFill, power, powerFill };
         partyFrames.set(m.id, f);
+        // Click to choose whom you heal, right-click for the menu (HW-270).
+        r.onclick = () => onMember?.(f.member);
+        r.oncontextmenu = (e) => {
+          e.preventDefault();
+          onMember?.(f.member, e.clientX, e.clientY);
+        };
       }
+      f.member = m;
+      f.r.classList.toggle("chosen", m.id === ally);
       const cls = state.classes[m.classId];
       f.r.style.setProperty("--class", cls.color);
       f.name.textContent = `${m.leader ? "♛ " : ""}${m.name} · ${m.level}${m.dead ? " · Dead" : !m.online ? " · Offline" : (m.instance ?? null) !== (p.instance ?? null) ? " · Elsewhere" : ""}`;
@@ -449,9 +458,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
     if (p.dead !== lastDead) {
       lastDead = p.dead;
       death.hidden = !p.dead;
-      deathWhere.textContent = p.instance
-        ? "Your spirit will return to the entrance."
-        : "Your spirit will return to the nearest graveyard.";
+      deathWhere.textContent = `Your spirit will return to ${p.instance ? "the entrance" : "the nearest graveyard"}.${state.players.some((q) => q.id !== p.id && q.faction === p.faction && !q.dead) ? " Or wait: once the fight is over, someone can help you up (F)." : ""}`;
       document.body.classList.toggle("is-dead", p.dead);
       if (p.dead) systemChat("You have died.", "system");
     }
@@ -546,15 +553,15 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
       castName.textContent = `Fishing · ${water}`;
       castTime.textContent = "";
       castFlash = null;
-    } else if (c && ability) {
-      const total = c.endsAt - (c.startedAt ?? c.endsAt - (ability.castTime ?? 1)),
+    } else if (c && (ability || c.name)) {
+      const total = c.endsAt - (c.startedAt ?? c.endsAt - (ability?.castTime ?? 1)),
         done = Math.max(0, Math.min(1, (serverNow() - (c.startedAt ?? c.endsAt - total)) / total));
       castBar.hidden = false;
       castBar.className = "cui-cast";
       castFill.style.width = `${done * 100}%`;
-      castName.textContent = ability.name;
+      castName.textContent = ability?.name ?? c.name;
       castTime.textContent = `${Math.max(0, (c.endsAt - serverNow()) / 1000).toFixed(1)}`;
-      castFlash = { text: ability.name, kind: "complete", until: now + 350 };
+      castFlash = { text: ability?.name ?? c.name, kind: "complete", until: now + 350 };
     } else if (castFlash && now < castFlash.until) {
       castBar.hidden = false;
       castBar.className = `cui-cast ${castFlash.kind}`;
@@ -576,11 +583,16 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, act 
     setSelected(id) {
       selected = id;
     },
+    setAlly(id) {
+      ally = id;
+      for (const [key, f] of partyFrames) f.r.classList.toggle("chosen", key === id);
+    },
     serverNow,
     reset() {
       lastSubzone = null;
       lastLevel = null;
       lastDead = false;
+      ally = null;
       death.hidden = true;
       document.body.classList.remove("is-dead");
       for (const f of floating) f.node.remove();
