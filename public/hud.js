@@ -803,7 +803,7 @@ export function createHud({
           abilityIcon(s.self.classId, a.key),
         );
         const text = document.createElement("span");
-        text.textContent = `${a.name}${a.rank ? ` · Rank ${RANK_NAMES[a.rank]}` : ""} · ${a.description} · ${a.cooldown / 1000}s cooldown · ${a.cost} ${s.classes[s.self.classId].resource}${s.self.level < a.level ? ` · Unlocks at level ${a.level}` : ` · Key ${a.key}`}`;
+        text.textContent = `${a.name}${a.rank ? ` · Rank ${RANK_NAMES[a.rank]}` : ""} · ${a.description}${a.ally ? ` On you, or on a group member you’ve chosen within ${a.ally} paces.` : ""} · ${a.cooldown / 1000}s cooldown · ${a.cost} ${s.classes[s.self.classId].resource}${s.self.level < a.level ? ` · Unlocks at level ${a.level}` : ` · Key ${a.key}`}`;
         b.append(i, text);
         // Ranks: reached ones in gold, the next ones still to come.
         for (const r of a.ranks ?? []) {

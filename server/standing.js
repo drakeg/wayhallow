@@ -3,7 +3,7 @@
 import { NPCS, QUESTS } from "./content.js";
 import { PLACES, RANKS, placeInZone, placeOf, rankAt, standingOf, standingText } from "../public/standing.js";
 
-export const STANDING = { quest: 15, daily: 8, weekly: 20, parcel: 12, stray: 10, trial: 8, bounty: 5 };
+export const STANDING = { quest: 15, daily: 8, weekly: 20, parcel: 12, stray: 10, trial: 8, bounty: 5, order: 5 };
 const questWorth = (q) => (q.daily ? STANDING.daily : q.weekly ? STANDING.weekly : STANDING.quest);
 // The place a quest is handed in.
 const questPlace = (q) => placeOf(NPCS.find((n) => n.id === (q.deliver?.to ?? q.npc)));

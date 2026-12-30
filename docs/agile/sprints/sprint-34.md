@@ -58,7 +58,7 @@
   ![A strongbox in the Barrow of Harrow Hill](sprint-34-strongbox.jpg)
 
 ## Review
-- **Delivered:** 29 of 29 points.
+- **Delivered:** 29 of 29 points. Merged as #56 and released as v0.44.0 on 2026-12-28.
 
 ## Retrospective
 - **Went well:** two players in one browser run found a bug that no single-player test would have.

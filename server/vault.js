@@ -60,13 +60,11 @@ export function vaultAct(world, p, a, fail) {
   }
   return { message: `${storing ? "Stored" : "Took out"} ${itemName(item)}${moving.length > 1 ? ` ×${moving.length}` : ""}.` };
 }
-// What the vault holds, sent only at a counter. Stacks are counted rather than listed.
-export function vaultView(world, p) {
-  if (!world.mail.nearMailbox(p)) return null;
-  const v = p.vault ?? { items: [], pouch: {} },
-    stacks = new Map(),
+// Things on a shelf, with stacks counted rather than listed.
+export function shelves(list) {
+  const stacks = new Map(),
     items = [];
-  for (const i of v.items) {
+  for (const i of list) {
     const stack = ITEMS[i.template]?.slot === "consumable" && stacks.get(i.template);
     if (stack) stack.count++;
     else {
@@ -75,5 +73,11 @@ export function vaultView(world, p) {
       items.push(d);
     }
   }
-  return { slots: VAULT.slots, used: used(v), limit: VAULT.pouch, items, pouch: { ...v.pouch } };
+  return items;
+}
+// What the vault holds, sent only at a counter.
+export function vaultView(world, p) {
+  if (!world.mail.nearMailbox(p)) return null;
+  const v = p.vault ?? { items: [], pouch: {} };
+  return { slots: VAULT.slots, used: used(v), limit: VAULT.pouch, items: shelves(v.items), pouch: { ...v.pouch } };
 }

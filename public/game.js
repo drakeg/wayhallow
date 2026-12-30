@@ -17,6 +17,7 @@ import { TRIAL_REACH } from "./trials.js";
 import { PRACTICE } from "./practice.js";
 import { STRONGBOX_REACH } from "./strongbox.js";
 import { GARDEN } from "./garden.js";
+import { RAISE } from "./raise.js";
 import { WEATHER } from "./weather.js";
 import { createWeather } from "./weather-fx.js";
 import { withTalents } from "./talents.js";
@@ -283,6 +284,48 @@ function avatar(p, modelKey = heroLook(p.classId, p.gender)) {
   scene.add(g);
   return g;
 }
+// Lanterns (HW-274). Everyone carrying one shows a small bright lamp. Real light is dear, so there are only
+// ever two of them, which go to you and whoever is nearest; adding and removing lights would stutter.
+const lanternLights = [0, 1].map(() => {
+  const l = new THREE.PointLight("#ffc987", 0, 20, 1.4);
+  scene.add(l);
+  return l;
+});
+function lanternModel() {
+  const g = new THREE.Group(),
+    iron = new THREE.MeshStandardMaterial({ color: "#4b4038", roughness: 0.6, metalness: 0.5 }),
+    glass = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.17, 8), new THREE.MeshBasicMaterial({ color: "#ffdf9a" }));
+  for (const y of [-0.1, 0.1]) {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.04, 8), iron);
+    cap.position.y = y;
+    g.add(cap);
+  }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 12), iron);
+  ring.position.y = 0.17;
+  g.add(glass, ring);
+  g.scale.setScalar(0.75);
+  g.position.set(0.42, 0.95, 0.28);
+  return g;
+}
+function setLantern(g, on) {
+  if (on === !!g.userData.lantern) return;
+  if (on) g.add((g.userData.lantern = lanternModel()));
+  else {
+    g.remove(g.userData.lantern);
+    g.userData.lantern = null;
+  }
+}
+function animateLanterns(t) {
+  const own = playerModels.get(state?.self.id),
+    from = own?.position ?? camera.position,
+    lit = !!state && (state.night || !!state.self.instance),
+    bearers = lit ? [...playerModels.values()].filter((g) => g.userData.lantern && !g.userData.dead).sort((a, b) => from.distanceTo(a.position) - from.distanceTo(b.position)) : [];
+  lanternLights.forEach((l, i) => {
+    const g = bearers[i];
+    l.intensity = g ? 7 + Math.sin(t * 6 + i * 2) * 0.4 : 0;
+    if (g) l.position.set(g.position.x, g.position.y + 2.1, g.position.z);
+  });
+}
 // A practice post (HW-262): a straw figure on a timber cross.
 function postModel(e) {
   const g = new THREE.Group(),
@@ -491,6 +534,7 @@ let queuedAbility = null,
   queuedAttack = null,
   autorun = false,
   following = null,
+  ally = null, // whoever in your group your healing goes to; nobody means you
   heading = 0.2,
   jumpStart = -Infinity,
   mouseButtons = 0,
@@ -1085,7 +1129,7 @@ function updateHotbar() {
       b.append(element("kbd", BAR_KEYS[slot]));
       if (a) {
         b.dataset.ability = a.id;
-        b.title = `${a.name}${a.rank ? ` (Rank ${RANK_NAMES[a.rank]})` : ""} · ${a.description} · ${a.cost} ${state.classes[state.self.classId].resource} · ${a.cooldown / 1000}s cooldown · Level ${a.level}`;
+        b.title = `${a.name}${a.rank ? ` (Rank ${RANK_NAMES[a.rank]})` : ""} · ${a.description}${a.ally ? " Works on a group member you’ve chosen, too." : ""} · ${a.cost} ${state.classes[state.self.classId].resource} · ${a.cooldown / 1000}s cooldown · Level ${a.level}`;
         b.setAttribute("aria-label", `${a.key}: ${a.name}`);
         const art = element("span", undefined, "ability-art");
         Object.assign(
@@ -1542,6 +1586,17 @@ function dialogueExtras(data) {
     else if (offer) option(`Carry a parcel to ${offer.name}`, `${offer.gold} gold + ${offer.xp} XP · half by caravan or waystone · ${left} left today`, () => api("/api/actions", { type: "parcel", op: "take" }));
     else box.append(element("p", left ? "No parcels for anywhere you’re ready to go. Come back at level 5." : "No more parcels today."));
   }
+  // The order book (HW-273).
+  if (data.orders) {
+    if (!data.orders.length) box.append(element("p", "Learn Alchemy from Mira, Blacksmithing from Bran or Cooking from Josse, and there’ll be an order here for you every day."));
+    for (const o of data.orders)
+      option(
+        `${o.done ? "✓ " : ""}${o.n > 1 ? `${o.n} × ` : ""}${o.name}`,
+        o.done ? `${o.craftName} · filled, another tomorrow` : `${o.craftName} · you have ${o.have} of ${o.n} to spare · ${o.gold} gold + ${o.xp} XP`,
+        () => api("/api/actions", { type: "orders", op: "fill", craft: o.craft }).then((r) => notice(r.message)),
+        o.done || o.have < o.n,
+      );
+  }
   // The camp garden (HW-253).
   if (data.garden) {
     const { known, beds, size, gives, herbs } = data.garden,
@@ -1650,6 +1705,9 @@ function interactNearest() {
   // Beside water with nobody and nothing in reach, F casts a line (HW-200).
   const { x, z, professions, instance } = state.self,
     close = options[0] && Math.hypot(options[0].x - x, options[0].z - z) <= 5;
+  // Beside somebody who has fallen, once the fight's over (HW-271).
+  const fallen = !state.self.inCombat && fallenNear();
+  if (fallen) return travelAction({ type: "raise", target: fallen.id });
   // Standing on the ✕, F digs (HW-210).
   if (canDig(state.self) && !(options[0]?.type === "loot" && close)) return travelAction({ type: "dig" });
   // Over a loose page (HW-230).
@@ -1726,6 +1784,7 @@ async function automaticIntent() {
         type: "ability",
         ability: a.id,
         target: e?.id,
+        ...(a.ally && ally && { ally }),
       });
     } catch (e) {
       uiError(e.message);
@@ -1756,7 +1815,7 @@ async function automaticIntent() {
     interaction = null;
     actionBusy = true;
     try {
-      const r = await api("/api/actions", command);
+      const r = await api("/api/actions", command.type === "loot" ? { ...command, sweep: true } : command);
       if (command.type === "talk") showConversation(r);
       else notice(r.message);
     } catch (e) {
@@ -1798,6 +1857,18 @@ function stopFollowing(why) {
   following = null;
   notice(why ?? `You stop following ${name}.`);
 }
+// Whoever a druid's healing goes to: click them in the group, or F2 to F5. F1 is yourself (HW-270).
+const healsOthers = () => !!state?.abilities.some((a) => a.ally);
+const groupMates = () => (state?.self.party?.members ?? []).filter((m) => m.id !== state.self.id);
+function chooseAlly(id) {
+  const m = groupMates().find((m) => m.id === id);
+  ally = m && ally !== id ? id : null;
+  combatUi.setAlly(ally);
+  notice(ally ? `Your healing goes to ${m.name}. F1 for yourself.` : "Your healing goes to yourself.");
+  canvas.focus();
+}
+const fallenNear = () =>
+  state.self.dead ? null : state.players.find((q) => q.dead && q.id !== state.self.id && q.faction === state.self.faction && Math.hypot(q.x - state.self.x, q.z - state.self.z) <= RAISE.reach);
 // /assist [name]: take on whatever they're fighting.
 async function assist(name = "") {
   try {
@@ -1829,6 +1900,17 @@ function showEvents() {
         mob.userData.attackUntil = clock.elapsedTime + 0.5;
       }
       victim?.userData.rig?.hit();
+      continue;
+    }
+    // A druid's healing, crossing to somebody else (HW-270).
+    if (event.kind === "heal" && event.from !== event.to) {
+      const healer = playerModels.get(event.from);
+      healer?.userData.rig?.play("castInstant");
+      if (!healer) continue;
+      const orb = mesh(new THREE.SphereGeometry(0.18, 10, 8), "#9dffb0");
+      orb.material = new THREE.MeshBasicMaterial({ color: "#9dffb0" });
+      orb.position.copy(healer.position).add(new THREE.Vector3(0, 1.5, 0));
+      effects.push({ object: orb, started: clock.elapsedTime, kind: "bolt", from: orb.position.clone(), to: new THREE.Vector3(event.x, height(event.x, event.z) + 1.2, event.z) });
       continue;
     }
     const from = event.kind === "strike" ? playerModels.get(event.from) : null;
@@ -1990,6 +2072,7 @@ function updateModels() {
       g.userData.casting = !!item.casting;
       g.userData.sitting = !!item.sitting;
       g.userData.dead = !!item.dead;
+      if (models === playerModels) setLantern(g, !!item.lantern);
     }
   }
   for (const n of state.npcs) {
@@ -2037,6 +2120,7 @@ function updateModels() {
     `${Math.floor(p.power)} / 100 ${state.classes[p.classId].resource}`;
   $("xp-bar").style.width = `${(p.xp / p.xpNeeded) * 100}%`;
   $("xp-text").textContent = `${p.xp} / ${p.xpNeeded} XP`;
+  if (ally && !groupMates().some((m) => m.id === ally)) combatUi.setAlly((ally = null));
   combatUi.update(state);
   guildUi.update(state);
   finderUi.update(state);
@@ -2157,6 +2241,7 @@ function leaveWorld() {
   autorun = false;
   following = null;
   interaction = null;
+  ally = null;
   combatUi.reset();
   if (state) api("/api/actions", { type: "leave" }).catch(() => {});
   $("hud").hidden = true;
@@ -2188,6 +2273,7 @@ const SLASH_HELP = [
   "/strays · who’s lost today   /records · the heaviest fish   /times · your best dungeon times",
   "/trials · trial stones   /weather · the sky here and elsewhere   /campfire · light a fire to rest by   /fight · your last fight in numbers",
   "/standing · how each town sees you   /parcel [drop] · where your parcel’s going   /assist [name] · target what they’re fighting   /follow name · walk after someone",
+  "/orders · what the order book wants made today   /lantern · light or put out your lantern (N)   /raise · help up whoever has fallen beside you",
   "/deep · the deep descent: dungeons raised to level 35   /ping · mark where you stand on your group’s maps",
   `/${Object.keys(GESTURES).join(", /")} [name] · gestures`,
   "/fish · cast a line beside water   /share quest name · offer a quest to your group",
@@ -2225,6 +2311,9 @@ async function slashCommand(text) {
   if (["standing", "standings", "reputation", "rep"].includes(c)) return travelAction({ type: "standing" });
   if (["parcel", "parcels"].includes(c)) return travelAction({ type: "parcel", op: arg.toLowerCase() === "drop" ? "drop" : "show" });
   if (["assist", "as"].includes(c)) return assist(arg);
+  if (["orders", "order"].includes(c)) return travelAction({ type: "orders" });
+  if (["lantern", "light"].includes(c)) return travelAction({ type: "lantern" });
+  if (["raise", "helpup"].includes(c)) return travelAction({ type: "raise", target: fallenNear()?.id });
   if (["follow", "fol"].includes(c)) return follow(arg);
   if (["fight", "meter", "damage"].includes(c)) return travelAction({ type: "fight" });
   if (c === "deep") return travelAction({ type: "deep" });
@@ -2382,6 +2471,7 @@ function showPlayerMenu(who, x, y) {
     playerMenu.append(b);
   };
   playerMenu.append(title);
+  if (fallenNear()?.id === who.target) item("Help up", () => travelAction({ type: "raise", target: who.target }));
   item("Invite to group", () => partyAction({ op: "invite", name: who.name }));
   if ((state?.self.guildInfo?.rank ?? 9) <= 1)
     item("Invite to guild", () => guildAction({ op: "invite", name: who.name }));
@@ -2504,6 +2594,13 @@ addEventListener("keydown", (e) => {
   const lateKey = { Digit9: 9, Digit0: 10, Minus: 11, Equal: 12, KeyG: 13 }[e.code];
   if (lateKey && !e.repeat) useAbility(lateKey);
   if (e.code === "KeyU" && !e.repeat) travelAction({ type: "mount" });
+  if (e.code === "KeyN" && !e.repeat) travelAction({ type: "lantern" });
+  if (/^F[1-5]$/.test(e.code) && healsOthers() && groupMates().length) {
+    e.preventDefault();
+    const m = groupMates()[Number(e.code[1]) - 2];
+    if (e.code === "F1") ally && chooseAlly(ally);
+    else if (m && m.id !== ally) chooseAlly(m.id);
+  }
   if (e.code === "KeyH" && !e.repeat) useWaystone();
   if (e.code === "Digit5" && !e.repeat) toggleAutoAttack();
   if (/^Digit[678]$/.test(e.code) && !e.repeat) {
@@ -2846,6 +2943,7 @@ function render() {
   animateCorpses(t);
   animateStonesAndFires(t);
   animateWisps(t, dt);
+  animateLanterns(t);
   weatherFx.update(dt, state && !state.self.instance ? WEATHER[state.weather?.id] && state.weather.id : null, camera);
   for (const g of shrineModels.values()) g.userData.flame.scale.set(1, 1 + Math.sin(t * 5 + g.position.x) * 0.15, 1);
   for (const models of [npcModels, strayModels]) for (const g of models.values()) g.userData.rig?.update(dt, {});
@@ -3052,7 +3150,7 @@ function render() {
   }
   if (playing && state)
     $("combat-status").textContent = state.self.casting
-      ? `Casting ${state.abilities.find((a) => a.id === state.self.casting.ability)?.name ?? "ability"}…`
+      ? state.self.casting.name ? `${state.self.casting.name}… (move to stop)` : `Casting ${state.abilities.find((a) => a.id === state.self.casting.ability)?.name ?? "ability"}…`
       : state.self.fishing
         ? "Fishing… (move to reel in)"
       : state.self.eating
@@ -3074,6 +3172,7 @@ function render() {
 const combatUi = createCombatUi({
   camera,
   height,
+  onMember: (m, x, y) => (healsOthers() && x === undefined ? chooseAlly(m.id) : showPlayerMenu({ name: m.name, target: m.id }, x ?? 200, y ?? 120)),
   act: (a) =>
     api("/api/actions", a)
       .then((r) => r.message && combatUi.info(r.message))

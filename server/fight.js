@@ -14,9 +14,9 @@ export function noteDealt(p, amount, now) {
   f.best = Math.max(f.best, amount);
 }
 export const noteTaken = (p, amount, now) => (open(p, now).taken += amount);
-// Healing only counts in a fight, not over lunch.
-export function noteHealed(p, amount, now) {
-  if (p.fight && now - p.fight.last <= FIGHT_GAP) open(p, now).healing += amount;
+// Healing only counts in a fight, not over lunch: yours, or that of whoever you're healing (HW-270).
+export function noteHealed(p, amount, now, theirs = false) {
+  if (theirs || (p.fight && now - p.fight.last <= FIGHT_GAP)) open(p, now).healing += amount;
 }
 const whole = (n) => Math.round(n).toLocaleString("en-US");
 export function showFight(world, p, now) {

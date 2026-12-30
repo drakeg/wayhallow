@@ -312,6 +312,19 @@ const FOLK = [
     "I was her apprentice. I shut the door on her. Hesper’s heard the end of the song now and it isn’t a threat, it’s a lullaby: she’s been trying to get herself to sleep for a hundred years. Go down with friends, and help her.", "glass-mother"],
   ["brightcairn", "glass-chandler", "Wick Farrow", "Chandler’s boy", "npc-town", 5, 10,
     "Dad says it’s quiet down there now. He cried a bit. There’s one pane left that hums, only it’s the whole tune now, and it’s nice. He says it ought to go in a lamp, somewhere people can hear it. Would you take it to the glazier at Lanternwatch? It’s a long way and I’m not allowed.", "glass-home"],
+  // Sprint 35: The Drowned Bell (HW-275), for levels 11 to 20.
+  ["reedwatch", "bell-reedwatch", "Nan Aldous", "Bell-ringer, once", "npc-town-f", -2, 8.4,
+    "Hush a moment. There. Did you hear it? I rang that bell for thirty years, until the chapel went down into the mire and took it along. It’s been ringing again since the new moon, and there’s nobody down there to pull the rope. The Bog lurkers have dragged bits of it up. Bring me five lengths, and I’ll know if it’s mine.", "bell-rope"],
+  ["reedwatch", "bell-sexton", "Perrin Loam", "Sexton without a chapel", "npc-town", 8.5, 1,
+    "It’s Nan’s rope, right enough. My knots are in it. If the bell’s ringing then it’s Mother Sallow at it, calling folk to a service that never ends. Go down and stop her. Then look up at the bell-frame for me. I’ve a horrible feeling it’s empty.", "bell-chapel"],
+  ["hollowfrost", "bell-hollowfrost", "Runa Falk", "Ice-cutter", "npc-town-f", 2, 10,
+    "An empty frame, and a bell you can hear from here to the marsh? I’ll tell you where it went. The reavers sledged it over my ice in the autumn, and it cracked the lake from bank to bank. They’ve all got a splinter of the bronze, for luck. Take six off them, and see which way they ring.", "bell-splinters"],
+  ["hollowfrost", "bell-diver", "Colm Varr", "Diver, retired", "npc-town", 8, 1,
+    "There’s a door at the bottom of Glassmere. I touched it once, and I’ve kept to dry land since. Your splinters all lean towards it. Hrimgar’s hung the bell down there, I think, to keep himself company in the cold. End his winter, and bring up what’s left of it.", "bell-door"],
+  ["cragmoor", "bell-cragmoor", "Maud Kettering", "Bell-founder", "npc-town-f", 8, 0.5,
+    "Cracked clean through, poor thing. I can cast it again, but not from this alone. The Stonecallers sing to the rock with old bronze tuning-rods, and they’ve no right to the half of them. Six should do it. A bell ought to have a bit of the mountain in it.", "bell-bronze"],
+  ["cragmoor", "bell-striker", "Wat Kettering", "Founder’s striker", "npc-town", 2, 4.5,
+    "She’s cooled, she’s tuned, and Mam’s cut a line around the rim: “I was lost and I kept ringing.” Nan ought to have it. It’s only hand-bell size now, that’s all the bronze there was, but listen to it. You’d hear that across any amount of water.", "bell-home"],
 ];
 export const WORLD_FOLK = FOLK.map(([townId, id, name, role, look, dx, dz, text, quest]) => {
   const t = town(townId);
@@ -406,6 +419,13 @@ export const WORLD_QUESTS = {
   "round-toll": { name: "A Smaller Mountain", npc: "round-cragmoor", required: 8, reward: 280, xp: 1800, objective: "Defeat Greyspire brigands", area: "Greyspire Crags · pass roads", requires: "round-lantern", minLevel: 16, kill: { kind: "greyspire-brigand" } },
   "round-threads": { name: "Old Threads", npc: "round-duskhollow", required: 6, reward: 400, xp: 2900, objective: "Recover spools of thread from Thornweavers", area: "Gloamwood · deep hollows", requires: "round-toll", minLevel: 22, collect: { kinds: ["thornweaver"], chance: 0.65, item: "Spool of old thread" } },
   "round-home": { name: "A Little Way Ahead", npc: "round-lanternwatch", required: 1, reward: 700, xp: 5000, objective: "Carry Old Wenna’s lantern to Linnet Wren at Wayfarer’s Camp", area: "Wayfarer’s Camp · the long way home", requires: "round-threads", minLevel: 28, deliver: { to: "mapwright" } },
+  // The Drowned Bell (HW-275): six quests, each opened by the one before.
+  "bell-rope": { name: "Nobody on the Rope", npc: "bell-reedwatch", required: 5, reward: 165, xp: 1000, objective: "Recover lengths of bell-rope from Bog lurkers", area: "Saltreed Marsh · Blackwater Pools", minLevel: 11, collect: { kinds: ["bog-lurker"], chance: 0.65, item: "Length of bell-rope" } },
+  "bell-chapel": { name: "An Empty Frame", npc: "bell-sexton", required: 1, reward: 280, xp: 2000, objective: "Silence Mother Sallow in the Drowned Chapel", area: "The Drowned Chapel · Saltreed Marsh · bring a friend", requires: "bell-rope", minLevel: 12, boss: "drowned-chapel" },
+  "bell-splinters": { name: "Which Way They Ring", npc: "bell-hollowfrost", required: 6, reward: 220, xp: 1400, objective: "Take bronze splinters from Hollowfrost reavers", area: "Frostmere Vale · pine forests", requires: "bell-chapel", minLevel: 13, collect: { kinds: ["frost-reaver"], chance: 0.65, item: "Bronze splinter" } },
+  "bell-door": { name: "The Door in the Lake", npc: "bell-diver", required: 1, reward: 350, xp: 2700, objective: "End Hrimgar’s winter in Glassmere Depths", area: "Glassmere Depths · beneath the frozen lake · bring a friend", requires: "bell-splinters", minLevel: 15, boss: "glassmere-depths" },
+  "bell-bronze": { name: "A Bit of the Mountain", npc: "bell-cragmoor", required: 6, reward: 290, xp: 1900, objective: "Take bronze tuning-rods from Stonecallers", area: "Greyspire Crags · high ridges", requires: "bell-door", minLevel: 16, collect: { kinds: ["stonecaller"], chance: 0.65, item: "Bronze tuning-rod" } },
+  "bell-home": { name: "I Kept Ringing", npc: "bell-striker", required: 1, reward: 400, xp: 2800, objective: "Carry the bell home to Nan Aldous in Reedwatch", area: "Reedwatch · south of the Stillwood", requires: "bell-bronze", minLevel: 16, deliver: { to: "bell-reedwatch" } },
   // What the Glass Remembers (HW-266): six quests, each opened by the one before.
   "glass-hum": { name: "A Pane That Hums", npc: "glass-lanternwatch", required: 6, reward: 530, xp: 4300, objective: "Recover humming glass from Lanternless cultists", area: "The Wraithmoor · around the standing stones", minLevel: 29, collect: { kinds: ["lanternless"], chance: 0.65, item: "Piece of humming glass" } },
   "glass-lens": { name: "Half a Note", npc: "glass-starfall", required: 6, reward: 540, xp: 4500, objective: "Take tuned lenses from Astral seekers", area: "Starfall Reach · around the observatory", requires: "glass-hum", minLevel: 29, collect: { kinds: ["astral-seeker"], chance: 0.65, item: "Tuned lens" } },

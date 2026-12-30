@@ -63,8 +63,8 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **World boss:** **Gharrowmaw, the Wandering Colossus**, roams the Outer Ring. It is tuned for a level-35 group. Everyone online hears when it wakes, and everyone who helps bring it down earns an Epic.
 - **Professions:** at Wayfarer’s Camp, Herbalist Mira teaches **Herbalism** and **Alchemy**, Smith Bran Hollis teaches **Mining** and **Blacksmithing**, and Angler Josse Tarrow teaches **Fishing** and **Cooking**. Every zone has its own herb, and most have an ore (the Shardfields’ Rosecore makes the best forged gear, at Blacksmithing 95); turn on **Herbs & ore** on the map (**M**) to find them. Fish beside any pond, lake or mere (**F**). Brew potions, forge Rare gear and cook meals in Professions (**K**); a meal leaves you well fed, with extra health and damage for half an hour, and a philtre from Alchemy adds to that. Blacksmiths can also **temper** gear up to +3 from their bags, or **salvage** it for ore.
 - **Together:**
-  - **groups** of five (`/invite Name`, `/p` for party chat, `/ready` for a ready check, `/share` to offer a quest you’re on, `/ping` to mark a spot on everyone’s map, `/assist` to target what someone’s fighting, `/follow` to walk after them);
-  - **guilds** (charter from Registrar Corwin Hale; **J** for the roster and the week’s shared work, `/g` for guild chat);
+  - **groups** of five (`/invite Name`, `/p` for party chat, `/ready` for a ready check, `/share` to offer a quest you’re on, `/ping` to mark a spot on everyone’s map, `/assist` to target what someone’s fighting, `/follow` to walk after them). Druids can heal anyone in the group, and anybody can help up someone who has fallen;
+  - **guilds** (charter from Registrar Corwin Hale; **J** for the roster and the week’s shared work, `/g` for guild chat, and a shared vault at any merchant);
   - **mail** at any provisioner's mailbox;
   - **face-to-face trading** (right-click a player, or `/trade Name`);
   - **chat** that only your own faction can read;
@@ -99,11 +99,14 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **Wisps:** pale lights that turn up after dark and want following.
 - **Practice posts:** straw figures at Wayfarer’s Camp to try your abilities on.
 - **What the Glass Remembers:** six quests for levels 29 to 35, starting in Lanternwatch.
+- **The Drowned Bell:** six quests for levels 11 to 20, starting in Reedwatch.
+- **The order book:** one thing a day to make for the quartermaster at Wayfarer’s Camp, from each craft you know.
+- **Lanterns:** a light to carry after dark and underground.
 - **The zone ledger (Y):** what’s left to do in every zone, with gold for finishing one.
 - **The stirring lands:** two zones a day give 50% more experience and gold for kills. `/stirring` says which.
 - **Named creatures:** every zone has one, with its own lair and an Epic trophy. `/named` lists them and marks the ones you have brought down.
 - **Rested experience:** time in town or logged out builds up rest, and kills give double experience while it lasts.
-- **Achievements (Y):** 79 goals across the whole game. Thirty-three of them unlock a **title** for your nameplate.
+- **Achievements (Y):** 86 goals across the whole game. Thirty-seven of them unlock a **title** for your nameplate.
 
 ## Controls
 
@@ -113,10 +116,12 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 | **Mouse** | Left-click to target, right-click to attack, talk, gather or loot; drag to look; wheel to zoom |
 | **1–0, −, =, G** | Action bar (**5** toggles auto-attack; **G** is the level-32 ability) |
 | **Tab** | Target the nearest enemy |
-| **F** | Talk, gather, loot, enter a dungeon, dig up treasure, touch a shrine or trial stone, open a strongbox, pick up a page, lead a stray home, or fish beside water |
+| **F** | Talk, gather, loot everything close by, help up the fallen, enter a dungeon, dig up treasure, touch a shrine or trial stone, open a strongbox, pick up a page, lead a stray home, or fish beside water |
 | **Space** | Jump |
 | **R** / Num Lock | Autorun |
 | **U** | Mount or dismount |
+| **N** | Light or put out your lantern |
+| **F1**–**F5** | Druids: choose whom you heal, yourself (**F1**) or someone in your group |
 | **H** | Waystone home |
 | **V** | Camera: orbit, follow, first person |
 | **B / I** | Bags |

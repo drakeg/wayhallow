@@ -8,19 +8,20 @@ Sprints are one week. Each has a goal, committed stories from the [backlog](BACK
 
 | Sprint | Goal | Release | Status |
 |---|---|---|---|
-| [34](docs/agile/sprints/sprint-34.md) | Good standing: town standing, parcels, strongboxes, wisps, a story for levels 29–35 | 0.44.0 | In review |
+| [35](docs/agile/sprints/sprint-35.md) | One for another: healing others, helping up the fallen, a guild vault, crafting orders, a story for levels 11–20 | 0.45.0 | In review |
 
 ## Planned
 
 | Sprint | Goal (draft, ordered by the Product Owner) |
 |---|---|
-| 35 | More game, as the Product Owner picks; a real playtest of the level-35 raids (HW-104) is next in the backlog |
+| 36 | More game, as the Product Owner picks; a real playtest of the level-35 raids (HW-104) is next in the backlog |
 | Later | **Store launch** (HW-124, HW-139) and name follow-ups (HW-147), only once the Product Owner says the game is ready |
 
 ## Done
 
 | Sprint | Goal | Release |
 |---|---|---|
+| [34](docs/agile/sprints/sprint-34.md) | Good standing: town standing, parcels, strongboxes, wisps, a story for levels 29–35 | 0.44.0 |
 | [33](docs/agile/sprints/sprint-33.md) | Weather and stone: trials, weather, campfires, a garden, a long round | 0.43.0 |
 | [32](docs/agile/sprints/sprint-32.md) | After dark: strays, gems, night, omens, guild work | 0.42.0 (released with 0.43.0) |
 | [31](docs/agile/sprints/sprint-31.md) | The surveyor’s road: a lost journal, bounties, war bands, the deep descent | 0.41.0 |

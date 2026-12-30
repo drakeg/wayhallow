@@ -280,6 +280,17 @@ export const NPCS = [
     look: "npc-town-f",
     text: "Three notices a day, for whatever’s been troubling folk near enough to your measure. No need to come back and tell me: word travels, and so does the money. Clear all three and there’s a bit extra.",
   },
+  // Sprint 35: the order book (HW-273).
+  {
+    id: "orders",
+    orders: true,
+    name: "Quartermaster Hanne Birk",
+    role: "Keeper of the order book",
+    x: -7.6,
+    z: 10.2,
+    look: "npc-town-f",
+    text: "Everybody out there needs something, and hardly any of them can make it. You can. One order a day from each craft you know, nothing beyond your skill, and I pay a sight better than the shops do.",
+  },
   // Sprint 33: the garden (HW-253) and Linnet Wren's round (HW-254).
   {
     id: "gardener",
@@ -639,6 +650,9 @@ for (const [classId, list] of Object.entries(ABILITY_RANKS))
     const a = ABILITIES[classId].find((b) => b.id === ability);
     (a.ranks ??= []).push({ level, set, text });
   }
+// A druid's healing can go to anyone in the group (HW-270).
+export const ALLY_RANGE = 25;
+for (const a of ABILITIES.druid) if (a.heal) a.ally = ALLY_RANGE;
 // An ability as this character uses it, with every rank they have reached.
 export const abilityFor = (p, ability) => withTalents(ranked(ability, p.level ?? 1), p.classId, p.talents);
 // Starter gear is wearable from level 1 (Uncommon) and 3 (Rare); the Hollow Crypt's Epics from 6.

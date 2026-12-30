@@ -39,6 +39,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
     ["sell", "Sell"],
     ["buyback", "Buyback"],
     ["vault", "Vault"],
+    ["guild", "Guild vault"],
     ["mail", "Mailbox"],
     ["professions", "Professions"],
   ]) {
@@ -110,6 +111,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
         p.professions,
         p.mail,
         p.vault,
+        p.guildVault,
         p.wares,
         busy,
         near,
@@ -126,7 +128,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
     for (const [id, b] of Object.entries(tabButtons)) {
       b.classList.toggle("active", mode === id);
       b.disabled = busy || (id !== "professions" && !vendor);
-      b.hidden = id === "wares" && !npc?.peddler;
+      b.hidden = (id === "wares" && !npc?.peddler) || (id === "guild" && !p.guildInfo);
     }
     if (mode !== "professions" && !near) {
       body.append(el("p", "Talk to a merchant to buy, sell or open your vault: Torren, Mira, Smith Bran or Angler Josse at camp, or any town’s provisioner."));
@@ -224,6 +226,30 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
         reserved = ["active", "ready"].includes(p.quests.starleaf.status) ? 4 : 0;
       for (const i of stackConsumables(p.inventory.filter((i) => !worn.has(i.id)))) row(`${i.name}${count(i.count)}`, detail(i), [move("store", i.ids?.[0] ?? i.id, "Store")]);
       for (const id of REAGENT_IDS.filter((k) => p.materials[k] > (k === "starleaf" ? reserved : 0))) row(`${REAGENTS[id].name} ×${p.materials[id]}`, `${v.pouch[id] ?? 0} in the vault`, [move("store", `reagent-${id}`, "Store all")]);
+      return;
+    }
+    // The guild vault (HW-272): the purse, the shelves, what you could add, and who's been at it.
+    if (mode === "guild") {
+      const v = p.guildVault;
+      if (!v) {
+        body.append(el("p", p.guildInfo ? "Opening the guild vault…" : "You aren’t in a guild."));
+        return;
+      }
+      const move = (op, item, label, quantity) => button(label, { type: "guild-vault", op, item, ...(quantity && { quantity }) }, op === "take" && !(item === "gold" ? v.canTakeGold : v.canTake)),
+        count = (n) => (n > 1 ? ` ×${n}` : ""),
+        detail = (i) => (i.slot === "consumable" ? "Moves up to twenty at a time" : `${i.rarity} · level ${i.level} · +${i.damage} damage · +${i.armor} armor · +${i.maxHp} health`),
+        sums = (most) => [10, 100, 1000].filter((n) => n <= most);
+      body.append(el("h3", `<${v.name}> · ${v.used} / ${v.slots} slots`), el("p", `Shared by the whole guild, at every merchant. ${v.canTake ? (v.canTakeGold ? "" : "Officers look after the gold.") : "Initiates can put things in, but not take them out."}`));
+      row(`Guild purse: ${v.gold} gold`, `You have ${p.coins}`, [...sums(p.coins).map((n) => move("store", "gold", `Put in ${n}`, n)), ...(v.canTakeGold ? sums(v.gold).map((n) => move("take", "gold", `Take ${n}`, n)) : [])]);
+      for (const i of v.items) row(`${i.name}${count(i.count)}`, detail(i), [move("take", i.id, "Take out")]);
+      for (const id of REAGENT_IDS.filter((k) => v.pouch[k])) row(`${REAGENTS[id].name} ×${v.pouch[id]}`, `${p.materials[id]} in your pouch`, [move("take", `reagent-${id}`, "Take out")]);
+      body.append(el("h3", "In your bags"));
+      const worn = new Set(Object.values(p.equipment)),
+        reserved = ["active", "ready"].includes(p.quests.starleaf.status) ? 4 : 0;
+      for (const i of stackConsumables(p.inventory.filter((i) => !worn.has(i.id) && !i.keep && !i.dungeon))) row(`${i.name}${count(i.count)}`, detail(i), [move("store", i.ids?.[0] ?? i.id, "Put in")]);
+      for (const id of REAGENT_IDS.filter((k) => p.materials[k] > (k === "starleaf" ? reserved : 0))) row(`${REAGENTS[id].name} ×${p.materials[id]}`, `${v.pouch[id] ?? 0} in the guild vault`, [move("store", `reagent-${id}`, "Put in all")]);
+      if (v.log.length) body.append(el("h3", "Lately"));
+      for (const l of v.log) body.append(el("p", `${l.name} ${l.storing ? "put in" : "took"} ${l.what} · ${new Date(l.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`));
       return;
     }
     // The peddler's pack (HW-224): different every day, one of each to a customer.

@@ -396,6 +396,9 @@ function humanoidRig(look) {
     die() {
       if (dead) return;
       play("death", { fade: 0.1 });
+      // Nothing else may hold them up: idling used to carry on underneath, so the fallen never quite fell (HW-279).
+      base?.fadeOut(0.1);
+      base = baseKey = null;
       dead = true;
     },
     revive() {
