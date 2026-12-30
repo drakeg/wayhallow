@@ -44,7 +44,7 @@
 - **2026-12-28:** all ten items built. `npm run check` and `npm test` passed (335) on the Product Owner’s MacBook Air.
 - **Browser check** on that Mac, in headless Chrome with a throwaway world and two players: healing by click and by key, helping someone up, picking up three piles at once, filling an order, the guild vault from both ranks, lanterns at night, and Nan Aldous’s first quest. No page errors.
 - Changed after trying it: the quartermaster first stood in a tent. The lanterns were far too bright. The looted-items message listed the same thing three times. The fallen were still half standing, which turned out to be an old bug in how animations blend.
-- **2026-12-29:** the Mac went offline before the work was committed, so the same changes were applied again to a fresh clone in a cloud workspace, tested there on Node 22, and pushed from it. The screenshots are from the Mac.
+- **2026-12-29:** the Mac went offline before the work was committed, so the same changes were applied again to a fresh clone in a cloud workspace, tested there on Node 22, and pushed from it. A second browser run there, without drawing the scene (no graphics card), passed for healing, lanterns, helping up, the order book and the guild purse. The screenshots are from the Mac.
 - Not played through: the new quests from end to end with their dungeons, or healing in a real dungeon fight with friends.
 
   ![A druid heals somebody in their group](sprint-35-heal.jpg)
