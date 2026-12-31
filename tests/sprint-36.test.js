@@ -17,7 +17,7 @@ import { FISH_WEIGHT } from "../public/fishing.js";
 import { CALL, STUCK } from "../server/calling.js";
 import { todayList } from "../server/today.js";
 import { ACHIEVEMENT, ACHIEVEMENTS } from "../public/achievements.js";
-import { insideHouse } from "../public/terrain.js";
+import { insideHouse, zoneAt } from "../public/terrain.js";
 import { ZONE_CREATURES } from "../public/creatures.js";
 import { DUNGEONS } from "../public/dungeon-layout.js";
 import { mobStats } from "../server/combat.js";
@@ -91,7 +91,8 @@ test("HW-280: A Place Laid is six quests, each opened by the last, that can all 
   assert.ok(!new World({}, { demo: true }).demoQuests.has("place-tokens"));
 });
 
-const wild = (w) => w.enemies.find((e) => e.id.startsWith("wild-ember-"));
+// Well inside its zone: one that lives on a border can come back as one of its neighbour's creatures.
+const wild = (w) => w.enemies.find((e) => e.id.startsWith("wild-ember-") && [[40, 0], [-40, 0], [0, 40], [0, -40]].every(([dx, dz]) => zoneAt(e.anchorX + dx, e.anchorZ + dz) === "ember"));
 test("HW-281: something beaten may come back grizzled: tougher, worth more, and only until next time", () => {
   const w = world(),
     e = wild(w),
