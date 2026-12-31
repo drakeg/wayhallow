@@ -63,18 +63,18 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **World boss:** **Gharrowmaw, the Wandering Colossus**, roams the Outer Ring. It is tuned for a level-35 group. Everyone online hears when it wakes, and everyone who helps bring it down earns an Epic.
 - **Professions:** at Wayfarer’s Camp, Herbalist Mira teaches **Herbalism** and **Alchemy**, Smith Bran Hollis teaches **Mining** and **Blacksmithing**, and Angler Josse Tarrow teaches **Fishing** and **Cooking**. Every zone has its own herb, and most have an ore (the Shardfields’ Rosecore makes the best forged gear, at Blacksmithing 95); turn on **Herbs & ore** on the map (**M**) to find them. Fish beside any pond, lake or mere (**F**). Brew potions, forge Rare gear and cook meals in Professions (**K**); a meal leaves you well fed, with extra health and damage for half an hour, and a philtre from Alchemy adds to that. Blacksmiths can also **temper** gear up to +3 from their bags, or **salvage** it for ore.
 - **Together:**
-  - **groups** of five (`/invite Name`, `/p` for party chat, `/ready` for a ready check, `/share` to offer a quest you’re on, `/ping` to mark a spot on everyone’s map, `/assist` to target what someone’s fighting, `/follow` to walk after them). Druids can heal anyone in the group, and anybody can help up someone who has fallen;
+  - **groups** of five (`/invite Name`, `/p` for party chat, `/ready` for a ready check, `/share` to offer a quest you’re on, `/ping` to mark a spot on everyone’s map, `/assist` to target what someone’s fighting, `/follow` to walk after them, `/call Name` to bring someone to the dungeon door you’re standing at). Druids can heal anyone in the group, and anybody can help up someone who has fallen;
   - **guilds** (charter from Registrar Corwin Hale; **J** for the roster and the week’s shared work, `/g` for guild chat, and a shared vault at any merchant);
   - **mail** at any provisioner's mailbox;
   - **face-to-face trading** (right-click a player, or `/trade Name`);
   - **chat** that only your own faction can read;
   - `/who` lists your faction's adventurers online, and `/roll` (or `/roll 6`) rolls dice for your group;
-  - `/r` replies to your last whisper, `/ignore` hides someone, `/afk` and `/dnd` mark you away or busy, and `/played` shows your time played. `/friend` keeps a friends list, `/me` sends an emote, `/inspect` shows someone's level and gear, and `/reset` says when dailies and weeklies come back. `/help` lists every command.
+  - `/r` replies to your last whisper, `/ignore` hides someone, `/afk` and `/dnd` mark you away or busy, and `/played` shows your time played. `/friend` keeps a friends list, `/me` sends an emote, `/inspect` shows someone's level and gear, and `/reset` says when dailies and weeklies come back. `/stuck` gets you free if you can’t move, and `/help` lists every command.
 - **Sound:** music written by the game as you play, with its own mood in every zone and a drumbeat that rises in combat, plus ambient sound and effects. Set the volumes in the game menu (**Esc**).
 - **At the level cap:** experience you can no longer use turns into gold, and there are five **daily quests** (the Cairn’s Watch and Cut Back the Glass in Brightcairn, Keep the Lamps Lit and Douse the Dark in Lanternwatch, Hold the Reach at Starfall Rest; seven more in towns from Harrowford to Sunmere open from level 7, and three at Wayfarer’s Camp from levels 3, 4 and 7) and four **weekly quests** that reset each Monday (Three Names at camp, from level 8; the Crown’s Tithe and the Spire’s Due for the raids, and the Colossus Bounty for Gharrowmaw).
 - **The vault:** every merchant opens the same storage, with forty slots plus up to 500 of each herb, ore and fish.
 - **Treasure maps:** found on creatures and in fishing lines. Read one, follow the ✕ on your map and press **F** to dig.
-- **Companions:** eleven small creatures to find, one for each zone. Call one with `/pet` or from your character sheet (**C**).
+- **Companions:** eleven small creatures to find, one for each zone. Call one with `/pet` or from your character sheet (**C**). The longer you walk out together, the more it brings you.
 - **Wayside shrines:** one hidden in every zone, each with a daily blessing for experience and gold. `/shrines` points the way.
 - **The peddler:** Tibb Fennimore at Wayfarer’s Camp sells something different every day.
 - **Matched sets and outfits:** gear that belongs together gives a bonus, and you can save outfits to change in one go.
@@ -100,6 +100,10 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **Practice posts:** straw figures at Wayfarer’s Camp to try your abilities on.
 - **What the Glass Remembers:** six quests for levels 29 to 35, starting in Lanternwatch.
 - **The Drowned Bell:** six quests for levels 11 to 20, starting in Reedwatch.
+- **A Place Laid:** six quests for levels 20 to 27, starting in Cinderhold.
+- **Grizzled creatures:** something you’ve beaten may come back tougher, and worth a good deal more.
+- **The weigh-in:** a fishing contest every week, judged by how big each fish is for its kind. `/weighin` shows who’s ahead.
+- **`/today`:** what’s left to do today and this week, all in one place.
 - **The order book:** one thing a day to make for the quartermaster at Wayfarer’s Camp, from each craft you know.
 - **Lanterns:** a light to carry after dark and underground.
 - **The zone ledger (Y):** what’s left to do in every zone, with gold for finishing one.

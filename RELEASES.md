@@ -32,3 +32,5 @@ Ship a patch (0.N.1) with the fix. Never move or delete a published tag. Securit
 Every release and its notes: [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/drakeg/wayhallow/releases).
 
 **The “latest” release** is always the highest version. When the catch-up job builds an older one afterwards, it’s published without taking that label (HW-249).
+
+**If a release doesn’t appear:** look at the Release run under Actions. When a job says it “was not acquired by Runner”, GitHub had no machine free: run the failed jobs again (`gh run rerun <run id> --failed`). Nothing is published until every download is built.

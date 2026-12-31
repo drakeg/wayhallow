@@ -86,7 +86,7 @@ import { GRIZZLED } from "../public/grizzled.js";
 import { mindCompanion } from "./bonds.js";
 import { listWeighIn, settleWeighIn, weighInView } from "./weighin.js";
 import { call, unstick } from "./calling.js";
-import { listToday } from "./today.js";
+import { todayList } from "./today.js";
 // The first dungeon you finish each day pays extra (HW-227), if it's anywhere near your level.
 export const DESCENT = { gold: 5, xp: 60, within: 5 };
 // Rested experience (HW-193): a full pool is a level and a half of experience. It takes 24 hours in
@@ -929,7 +929,7 @@ export class World {
     if (a.type === "raise") return startRaise(this, p, a, now, reject);
     if (a.type === "call") return call(this, p, a, now, reject);
     if (a.type === "stuck") return unstick(this, p, now, reject);
-    if (a.type === "today") return listToday(this, p, now);
+    if (a.type === "today") return todayList(this, p, now);
     if (a.type === "weighin") return listWeighIn(this, p, now);
     if (a.type === "orders") return a.op === "fill" ? fillOrder(this, p, a, now, reject) : listOrders(this, p, now);
     // A lantern to see and be seen by (HW-274).

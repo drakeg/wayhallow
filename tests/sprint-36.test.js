@@ -252,7 +252,7 @@ test("HW-285: /today counts what's done and leaves out what isn't for you yet", 
   p.parcels = { day: questDay(T0), n: 3 };
   p.shrines = { downs: questDay(T0), marsh: "long ago" };
   p.strongboxes = { day: questDay(T0 - DAY), ids: ["hollow-crypt"] };
-  const { daily, weekly } = todayList(w, p, T0);
+  const { today: daily, week: weekly } = act({ type: "today" });
   assert.equal(find(daily, "Bounties").have, 1);
   assert.ok(find(daily, "Parcels").done);
   assert.equal(find(daily, "Shrines").have, 1);
@@ -261,13 +261,11 @@ test("HW-285: /today counts what's done and leaves out what isn't for you yet", 
   assert.ok(find(daily, "Daily quests").goal > 0);
   assert.ok(!find(daily, "Orders") && !find(daily, "Garden beds ready"));
   assert.ok(find(weekly, "The weigh-in") && !find(weekly, "The deep descent’s omen"));
-  act({ type: "today" });
-  assert.ok(said(p, /✓ Parcels: 3 \/ 3/) && said(p, /^This week:/));
   // In the free edition nothing points beyond its borders.
   const free = world({ demo: true }),
     q = hero(free, "Free", 10).p;
-  assert.equal(find(todayList(free, q, T0).daily, "Shrines").goal, 2);
-  assert.equal(find(todayList(free, q, T0).daily, "Strongboxes").goal, 2);
+  assert.equal(find(todayList(free, q, T0).today, "Shrines").goal, 2);
+  assert.equal(find(todayList(free, q, T0).today, "Strongboxes").goal, 2);
 });
 
 test("HW-286: a boss gives up something you haven't got while there's anything left", () => {

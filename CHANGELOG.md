@@ -1,3 +1,17 @@
+## 0.46.0 — Come and Find Me (Sprint 36)
+
+- **A Place Laid** (HW-280): six quests for levels 20 to 27, from Cinderhold by way of Duskhollow to Sunmere and home, about a chair nobody else is allowed to sit in. It starts with Marit Osk, and goes down into the Cinderforge and Thornheart Hollow.
+- **Grizzled creatures** (HW-281): out in the wider world, from level 5, something that’s been beaten comes back about one time in forty having learned from it. It’s bigger, tougher and hits harder, and it’s worth two and a half times the experience and three times the gold, with a gem or a Rare every time. Look for the ◆.
+- **Bonds with companions** (HW-282): every minute you spend walking out in the open with a companion brings it closer: Easy, then Fond, then Devoted. It’ll bring you up to three things a day that it finds. Your character sheet (**C**) shows how you’re getting on.
+- **The weigh-in** (HW-283): every fish you land is entered in the week’s contest, judged by how big it is for its kind, so any water will do. The first three get gold by mail when the week turns, and the winner a treasure map too. Angler Josse and `/weighin` show who’s ahead.
+- **Calling a friend** (HW-284): stand at a dungeon’s door and type `/call Name`, or right-click them in the group list, to bring someone in your group to your side. They’re asked first, they must have been to that zone before, and it’s once every five minutes for each person.
+- **`/today`** (HW-285): what’s left of everything that comes round each day and week, as far as you’re ready for it.
+- **Something new from bosses** (HW-286): a boss gives you treasure you haven’t got, in your bags or your vault, for as long as there’s any left.
+- **`/stuck`** (HW-287): takes you to the nearest graveyard, or a dungeon’s entrance, when you can’t move. Once every ten minutes, and not in a fight.
+- **Seven achievements** (HW-288), four with titles: the Weathered, the Inseparable, the Welcome and the Weighmaster.
+- **Fixes** (HW-289): a group invitation that nobody took no longer leaves you in a group of one, where nobody else could invite you. `/ignore` now covers group, guild and charter invitations and trades. A poison or bleed wears off if you leave the dungeon or get far away, where it used to keep you in the fight.
+- Three hundred and forty-eight checks, including new tests for every item above.
+
 ## 0.45.0 — One for Another (Sprint 35)
 
 - **Healing others** (HW-270): a druid’s Mending, Wild bloom and Verdant tide can go to anyone in the group within 25 paces. Click them in the group list, or press **F2** to **F5**; **F1** goes back to yourself. Creatures notice who’s doing the healing, and the fight meter counts it. Right-click someone in the group list for their menu.

@@ -1533,6 +1533,37 @@ function showConversation(data) {
   }
   if (!$("dialogue").open) $("dialogue").showModal();
 }
+// /today (HW-285): what's left of everything that comes round, in the same window people talk in.
+async function showToday() {
+  if (!state || !playing) return;
+  try {
+    const { today, week } = await api("/api/actions", { type: "today" }),
+      box = $("npc-extra"),
+      list = (title, lines) => {
+        if (lines.length) box.append(element("h3", title));
+        for (const l of lines) {
+          const row = element("div", undefined, `today-row${l.done ? " done" : ""}`);
+          row.append(element("span", `${l.done ? "✓ " : ""}${l.name}`), element("small", [l.goal && `${l.have} / ${l.goal}`, !(l.done && l.goal) && l.note].filter(Boolean).join(" · ")));
+          box.append(row);
+        }
+      };
+    dialogueNpc = null;
+    $("npc-role").textContent = "What’s left to do";
+    $("npc-name").textContent = "Today";
+    $("npc-text").textContent = "Everything that comes round again, as far as you’re ready for it.";
+    $("npc-quest").textContent = "";
+    $("npc-trade").hidden = $("quest-action").hidden = true;
+    box.replaceChildren();
+    list("Until midnight", today);
+    list("Until Monday", week);
+    box.hidden = false;
+    // Closing it gives the keys back to the game, not to the chat box.
+    canvas.focus();
+    if (!$("dialogue").open) $("dialogue").showModal();
+  } catch (e) {
+    uiError(e.message);
+  }
+}
 // Extra conversation options: deliveries addressed to this person, caravan routes,
 // riding lessons and choosing a waystone home.
 function dialogueExtras(data) {
@@ -2325,7 +2356,7 @@ async function slashCommand(text) {
   if (["assist", "as"].includes(c)) return assist(arg);
   if (["orders", "order"].includes(c)) return travelAction({ type: "orders" });
   if (["lantern", "light"].includes(c)) return travelAction({ type: "lantern" });
-  if (["today", "todo"].includes(c)) return travelAction({ type: "today" });
+  if (["today", "todo"].includes(c)) return showToday();
   if (["weighin", "weigh-in", "contest"].includes(c)) return travelAction({ type: "weighin" });
   if (["call", "summon"].includes(c)) return travelAction({ type: "call", name: arg });
   if (["stuck", "unstuck"].includes(c)) return travelAction({ type: "stuck" });

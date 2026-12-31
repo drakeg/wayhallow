@@ -60,7 +60,7 @@
   ![Nan Aldous in Reedwatch](sprint-35-bell.jpg)
 
 ## Review
-- **Delivered:** 26 of 26 points.
+- **Delivered:** 26 of 26 points. Merged as #57 on 2026-12-30 and released as v0.45.0 on 2026-12-31. The first release run failed because GitHub never found it a Mac to build on; running the failed job again was enough.
 
 ## Retrospective
 - **Went well:** giving people a reason to look at the fallen showed a bug that had been there since the characters were first animated.

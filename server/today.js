@@ -51,14 +51,5 @@ export function todayList(world, p, now) {
     const { mine } = weighInView(world, p, now);
     lines.push({ name: "The weigh-in", have: mine?.place ?? 0, goal: 0, done: !!mine, note: mine ? `you’re ${mine.place} of ${mine.of}` : "land any fish to enter" });
   }
-  return { daily: lines.slice(0, daily), weekly: lines.slice(daily) };
-}
-export function listToday(world, p, now) {
-  const { daily, weekly } = todayList(world, p, now),
-    say = (l) => world.system(p, `${l.done ? "✓" : "–"} ${l.name}${l.goal ? `: ${l.have} / ${l.goal}` : ""}${l.note && (!l.done || !l.goal) ? ` · ${l.note}` : ""}`, now);
-  world.system(p, "Today:", now);
-  daily.forEach(say);
-  if (weekly.length) world.system(p, "This week:", now);
-  weekly.forEach(say);
-  return { today: daily, week: weekly };
+  return { today: lines.slice(0, daily), week: lines.slice(daily) };
 }
