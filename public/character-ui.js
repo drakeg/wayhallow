@@ -1,5 +1,6 @@
 import { iconStyle } from "./hud.js";
 import { COMPANION } from "./companions.js";
+import { bondText } from "./bonds.js";
 const $ = (id) => document.getElementById(id),
   el = (tag, text) => {
     const e = document.createElement(tag);
@@ -33,6 +34,7 @@ export function characterUi({
         p.quests,
         p.companions,
         p.companion,
+        p.bonds,
         p.outfits,
         p.set,
         p.shrines?.length,
@@ -118,6 +120,7 @@ export function characterUi({
     const row = el("div", "");
     for (const id of p.companions ?? []) row.append(button(COMPANION[id].name, { type: "companion", id: p.companion === id ? null : id }, p.companion === id));
     pets.append(p.companions?.length ? row : el("p", "None yet. Their whistles turn up in buried chests, on named creatures and in the peddler’s pack."));
+    if (p.companion) pets.append(el("p", `${COMPANION[p.companion].name}: ${bondText(p, p.companion)}`));
     $("character-info").append(outfits, pets);
     $("worn-items").replaceChildren();
     for (const slot of ["weapon", "chest", "charm"]) {

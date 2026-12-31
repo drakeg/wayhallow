@@ -2,6 +2,7 @@
 // (not saved): they dissolve on server restart, like an ad-hoc group.
 import { randomUUID } from "node:crypto";
 import { heading } from "./shrines.js";
+import { count as tally } from "./achievements.js";
 export const PARTY_SIZE = 5,
   RAID_SIZE = 10;
 // How many a group can hold: five, or ten once it has become a raid.
@@ -46,6 +47,8 @@ export class Parties {
       fail(q === p, "You can’t invite yourself.");
       fail(q.faction !== p.faction, "You can only group with your own faction.");
       fail(q.partyId, `${q.name} is already in a group.`);
+      // Someone who has you on their ignore list hears nothing from you (HW-289).
+      fail(this.world.ignores(q, p), `${q.name} isn’t accepting your invitations.`);
       let party = this.of(p);
       if (party) fail(party.leader !== p.id, "Only the group leader can invite.");
       if (party) fail(party.members.size >= sizeOf(party), "Your group is full.");
@@ -74,7 +77,7 @@ export class Parties {
       p.partyInvite = null;
       const leader = inv && this.world.players.get(this.byId.get(inv.partyId)?.leader);
       if (leader) this.world.system(leader, `${p.name} declines your group invitation.`, now);
-      this.prune(this.byId.get(inv?.partyId));
+      this.prune(this.byId.get(inv?.partyId), now);
       return { message: "Invitation declined." };
     }
     if (a.op === "leave") {
@@ -166,6 +169,12 @@ export class Parties {
     for (const party of this.byId.values()) {
       this.settleReady(party, now);
       this.passLead(party, now);
+      // An invitation nobody took used to leave you in a group of one for good (HW-289).
+      if (party.members.size < 2) this.prune(party, now);
+      else for (const id of party.members) {
+        const q = this.world.players.get(id);
+        if (q && !q.tally?.grouped) tally(q, "grouped");
+      }
     }
   }
   // A leader who's been gone two minutes hands over to whoever has been in the group longest. Without one,
@@ -192,12 +201,12 @@ export class Parties {
     this.world.leavePartyInstance?.(p, party, now);
     if (party.leader === p.id) party.leader = party.members.values().next().value;
     this.notify(party, message, now);
-    this.prune(party);
+    this.prune(party, now);
   }
   // A group of one dissolves.
-  prune(party) {
+  prune(party, now) {
     if (!party || party.members.size > 1) return;
-    const hasPendingInvite = [...this.world.players.values()].some((q) => q.partyInvite?.partyId === party.id);
+    const hasPendingInvite = [...this.world.players.values()].some((q) => q.partyInvite?.partyId === party.id && q.partyInvite.expiresAt > now);
     if (hasPendingInvite && party.members.size === 1) return;
     for (const id of party.members) {
       const q = this.world.players.get(id);

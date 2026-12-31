@@ -106,7 +106,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **The stirring lands:** two zones a day give 50% more experience and gold for kills. `/stirring` says which.
 - **Named creatures:** every zone has one, with its own lair and an Epic trophy. `/named` lists them and marks the ones you have brought down.
 - **Rested experience:** time in town or logged out builds up rest, and kills give double experience while it lasts.
-- **Achievements (Y):** 86 goals across the whole game. Thirty-seven of them unlock a **title** for your nameplate.
+- **Achievements (Y):** 93 goals across the whole game. Forty-one of them unlock a **title** for your nameplate.
 
 ## Controls
 

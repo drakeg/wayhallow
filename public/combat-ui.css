@@ -1076,6 +1076,8 @@ body.is-dead #world {
 .cui-plate.named .cui-plate-name::before {
   content: "★ ";
 }
+.cui-plate.grizzled .cui-plate-name { color: #ffd9a0; }
+.cui-plate.grizzled .cui-plate-name::before { content: "◆ "; }
 
 /* ----- Dungeon Finder ----- */
 .finder-window {

@@ -81,6 +81,12 @@ import { tickWisp, wispView } from "./wisps.js";
 import { mindRaise, startRaise } from "./raise.js";
 import { guildVaultAct, guildVaultView } from "./guild-vault.js";
 import { fillOrder, listOrders, ordersView } from "./orders.js";
+import { grizzle } from "./grizzled.js";
+import { GRIZZLED } from "../public/grizzled.js";
+import { mindCompanion } from "./bonds.js";
+import { listWeighIn, settleWeighIn, weighInView } from "./weighin.js";
+import { call, unstick } from "./calling.js";
+import { listToday } from "./today.js";
 // The first dungeon you finish each day pays extra (HW-227), if it's anywhere near your level.
 export const DESCENT = { gold: 5, xp: 60, within: 5 };
 // Rested experience (HW-193): a full pool is a level and a half of experience. It takes 24 hours in
@@ -95,6 +101,8 @@ const ASSIST_RANGE = 60;
 // How far round you one stoop gathers up what you've won (HW-276).
 export const SWEEP = 8;
 const SHARE_TIME = 60000;
+// How far off your poisons still count as yours to fight over (HW-289).
+export const DOT_REACH = 60;
 const AWAY_TAG = { afk: "<Away>", dnd: "<Busy>" };
 // "2 days, 3 hours, 4 minutes, 5 seconds", leaving out the leading zeros (HW-175).
 export function playedText(ms) {
@@ -187,6 +195,9 @@ export class World {
     this.combatRandom = combatRandom;
     // Wisps have dice of their own, so they never disturb the world's.
     this.wispRandom = Math.random;
+    // So do grizzled creatures and companions.
+    this.grizzledRandom = Math.random;
+    this.petRandom = Math.random;
     this.players = new Map();
     this.keys = new Map();
     this.sequence = 0;
@@ -209,6 +220,7 @@ export class World {
     this.events = [];
     this.eventSequence = 0;
     this.fishRecords = saved.fishRecords ?? {};
+    this.weighIn = saved.weighIn ?? null;
     this.resources = createHerbs(this.random, saved.resources);
     this.enemies = [...createMonsters(this.random, saved.enemies), ...createNamed(saved.enemies), ...createPosts()];
     this.enemyGrid = new Grid(100).build(this.enemies);
@@ -707,7 +719,7 @@ export class World {
       this.crypts.leave(p);
       this.system(p, "The dungeon has reset. You find yourself back at its entrance.", now);
     }
-    for (const k of ["partyInvite", "guildInvite", "charterRequest", "questShare"]) if (p[k] && p[k].expiresAt <= now) p[k] = null;
+    for (const k of ["partyInvite", "guildInvite", "charterRequest", "questShare", "calling"]) if (p[k] && p[k].expiresAt <= now) p[k] = null;
     if (!p.instance && !p.dead) this.explore(p, now);
     const zone = zoneOf(p),
       content = `${this.contentBase}:${p.classId}`,
@@ -721,6 +733,8 @@ export class World {
         // `sell` is what a merchant pays; the shop list only covers what merchants stock (HW-197).
         inventory: p.inventory.map((i) => ({ ...describeItem(i), sell: PRICES[i.template]?.[1] ?? null, ...(p.professions.blacksmithing && { temperCost: temperCost(i), salvage: salvageYield(i) }) })),
         companions: p.companions ?? [],
+        bonds: p.bonds ?? {},
+        calling: p.calling ? { from: p.calling.from, dungeon: p.calling.dungeon } : null,
         set: wornSet(p),
         outfits: outfitsView(p),
         blessing: p.blessing ?? null,
@@ -913,6 +927,10 @@ export class World {
     if (a.type === "strongbox") return openStrongbox(this, p, now, reject);
     if (a.type === "assist") return this.assist(p, a, now, reject);
     if (a.type === "raise") return startRaise(this, p, a, now, reject);
+    if (a.type === "call") return call(this, p, a, now, reject);
+    if (a.type === "stuck") return unstick(this, p, now, reject);
+    if (a.type === "today") return listToday(this, p, now);
+    if (a.type === "weighin") return listWeighIn(this, p, now);
     if (a.type === "orders") return a.op === "fill" ? fillOrder(this, p, a, now, reject) : listOrders(this, p, now);
     // A lantern to see and be seen by (HW-274).
     if (a.type === "lantern") {
@@ -1072,7 +1090,7 @@ export class World {
         : null;
       const riding = npc.stable ? { known: !!p.riding, level: RIDING.level, cost: RIDING.cost, swift: { known: !!p.swift, level: RIDING.swift.level, cost: RIDING.swift.cost } } : null;
       const inn = npc.inn ? { home: p.home ?? "camp", here: npc.inn, name: stopById(npc.inn).name } : null;
-      return { npc, quest: QUESTS[npc.quest], progress: p.quests[npc.quest], locked: this.questLock(p, QUESTS[npc.quest]), deliveries, destinations, riding, inn, ...(npc.bounties && { bounties: bountyOffer(this, p, now) }), ...(npc.caravan && { parcel: parcelTalk(this, p, npc, now) }), ...(npc.garden && { garden: gardenView(p, now) }), ...(npc.orders && { orders: ordersView(this, p, now) }) };
+      return { npc, quest: QUESTS[npc.quest], progress: p.quests[npc.quest], locked: this.questLock(p, QUESTS[npc.quest]), deliveries, destinations, riding, inn, ...(npc.bounties && { bounties: bountyOffer(this, p, now) }), ...(npc.caravan && { parcel: parcelTalk(this, p, npc, now) }), ...(npc.garden && { garden: gardenView(p, now) }), ...(npc.orders && { orders: ordersView(this, p, now) }), ...(npc.trainer === "angler" && { weighIn: weighInView(this, p, now) }) };
     }
     if (a.type === "quest") {
       const quest =
@@ -1421,7 +1439,7 @@ export class World {
     for (const q of eligible) {
       const template = this.rollLoot(e),
         // Groups split kill experience, with a bonus for grouping.
-        base = Math.round((killExperience(e.level ?? 1, q.level) * (e.boss ? 8 : e.named ? NAMED_RULES.xpScale : 1) * (share > 1 ? 1.25 : 1) * worth * blessed(q, now)) / share),
+        base = Math.round((killExperience(e.level ?? 1, q.level) * (e.boss ? 8 : e.named ? NAMED_RULES.xpScale : e.grizzled ? GRIZZLED.xp : 1) * (share > 1 ? 1.25 : 1) * worth * blessed(q, now)) / share),
         // Rested characters earn double for kills until the pool runs dry (HW-193).
         rested = q.level < this.levelCap ? Math.min(base, Math.floor(q.rested ?? 0)) : 0,
         xp = base + rested;
@@ -1430,6 +1448,7 @@ export class World {
         tally(q, `named:${e.named}`);
         this.system(q, `You have brought down ${e.name}!`, now);
       }
+      if (e.grizzled) tally(q, "grizzled");
       q.kills++;
       if (dark) tally(q, "nightKills");
       if (!e.instance && WEATHER[this.weather(zoneAt(e.x, e.z), now).id].thick) tally(q, "thickKills");
@@ -1446,11 +1465,13 @@ export class World {
         gold = addExperience(q, xp, this.levelCap);
       if (xp) this.event("xp", { to: q.id, amount: xp, name: e.name, x: e.x, z: e.z, zone: zoneOf(e), ...(rested && { rested }), ...(capped && { capped, gold }) }, now);
       const items = e.boss
-        ? [{ id: randomUUID(), ...(e.deep && { temper: DEEP.temper }), template: ((list) => list[Math.floor(this.random() * list.length)])(DUNGEON_LOOT[e.deep ? DEEP.loot : e.spec] ?? DUNGEON_LOOT[dungeonOf(e.instance)?.id] ?? DUNGEON_LOOT["hollow-crypt"]) }]
+        ? [{ id: randomUUID(), ...(e.deep && { temper: DEEP.temper }), template: this.bossLoot(q, DUNGEON_LOOT[e.deep ? DEEP.loot : e.spec] ?? DUNGEON_LOOT[dungeonOf(e.instance)?.id] ?? DUNGEON_LOOT["hollow-crypt"]) }]
         : e.named
           ? [{ id: randomUUID(), template: this.random() < NAMED_RULES.trophyChance ? TROPHIES[e.named] : this.zoneRare(e) }]
         : e.captain
           ? [{ id: randomUUID(), template: this.zoneRare(e) }, gemFor(this, e.level)]
+        : e.grizzled
+          ? [this.random() < GRIZZLED.rare ? { id: randomUUID(), template: this.zoneRare(e) } : gemFor(this, e.level)]
         : e.summoned
           ? []
           : template
@@ -1464,7 +1485,7 @@ export class World {
         ownerId: q.id,
         x: e.x,
         z: e.z,
-        coins: e.worldBoss ? WORLD_BOSS.coins : e.boss ? (dungeonOf(e.instance)?.raid || e.deep ? 150 : 60) : Math.round(this.rollCoins(e) * (e.named ? 4 : 1) * worth * blessed(q, now)),
+        coins: e.worldBoss ? WORLD_BOSS.coins : e.boss ? (dungeonOf(e.instance)?.raid || e.deep ? 150 : 60) : Math.round(this.rollCoins(e) * (e.named ? 4 : e.grizzled ? GRIZZLED.coins : 1) * worth * blessed(q, now)),
         items,
         expiresAt: now + 300000,
         zone: zoneOf(e),
@@ -1571,6 +1592,14 @@ export class World {
     q.coins += gold;
     const spare = addExperience(q, xp, this.levelCap);
     this.system(q, `The day’s first descent: ${gold + spare} gold${capped ? "" : ` and ${xp} experience`}.`, now);
+  }
+  // A boss gives up something you haven't got, in your bags or your vault, while there's anything left
+  // that you haven't (HW-286).
+  bossLoot(q, list) {
+    const have = new Set([...q.inventory, ...(q.vault?.items ?? [])].map((i) => i.template)),
+      fresh = list.filter((t) => !have.has(t)),
+      from = fresh.length ? fresh : list;
+    return from[Math.floor(this.random() * from.length)];
   }
   // A named creature that keeps its trophy still gives up a Rare fit for its level.
   zoneRare(e) {
@@ -1986,11 +2015,13 @@ export class World {
       this.trades.tick(now);
       this.parties.tick(now);
       this.trials.tick(now);
+      settleWeighIn(this, now);
       this.fires = this.fires.filter((f) => f.until > now);
       for (const p of online) {
         followHome(this, p, now);
         mindParcel(this, p, now);
         tickWisp(this, p, now);
+        mindCompanion(this, p, now);
         settlePractice(this, p, now);
         this.settleLedger(p, now);
         award(this, p, now);
@@ -2018,6 +2049,12 @@ export class World {
     for (const d of e.dots) {
       if (now < d.nextAt || e.hp <= 0) continue;
       const source = this.players.get(d.from);
+      // Gone underground, gone home or gone altogether: it wears off, rather than keeping you in a fight
+      // you've left (HW-289).
+      if (source && (zoneOf(source) !== zoneOf(e) || now - source.seen >= 15000 || distance(source, e) > DOT_REACH)) {
+        d.ticks = 0;
+        continue;
+      }
       d.ticks--;
       d.nextAt += d.every;
       if (source) this.damageEnemy(source, e, d.amount, now, { ability: d.ability, dot: true });
@@ -2045,6 +2082,7 @@ export class World {
           }
           Object.assign(e, pos, { homeX: pos.x, homeZ: pos.z, dots: [], stunnedUntil: 0 });
           applyLevel(e);
+          grizzle(this, e);
           e.hp = e.maxHp;
           e.evading = false;
           e.contributors.clear();
@@ -2154,6 +2192,7 @@ export class World {
       guilds: this.guilds.save(),
       loot: this.loot,
       fishRecords: this.fishRecords,
+      weighIn: this.weighIn,
       worldBoss: this.worldBoss.save(),
       enemies: this.enemies.filter((e) => !e.worldBoss && !e.band && !e.trial && !e.practice).map((e) => ({
         id: e.id,
@@ -2164,6 +2203,7 @@ export class World {
         hp: e.hp,
         level: e.level,
         respawnAt: e.respawnAt,
+        ...(e.grizzled && { grizzled: true }),
         ...(e.anchorX !== undefined ? { anchorX: e.anchorX, anchorZ: e.anchorZ } : {}),
       })),
       players: [...this.players.values()].map((p) => ({
@@ -2221,6 +2261,8 @@ export class World {
         treasure: p.treasure ?? null,
         companion: COMPANION[p.companion] ? p.companion : null,
         companions: p.companions ?? [],
+        bonds: p.bonds ?? {},
+        finds: p.finds ?? null,
         outfits: p.outfits ?? [],
         blessing: p.blessing ?? null,
         shrines: p.shrines ?? {},
