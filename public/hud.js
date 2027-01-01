@@ -214,6 +214,46 @@ export function createHud({
     pinKey = "";
     update();
   };
+  // Notes of your own (HW-303): at your mark if you've made one, or else where you're standing.
+  let noteKey = "";
+  function setNotes(on) {
+    $("note-panel").hidden = !on;
+    $("map-notes").setAttribute("aria-pressed", on);
+    $("map-notes").classList.toggle("active", on);
+  }
+  $("map-notes").onclick = () => setNotes($("note-panel").hidden);
+  $("note-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const input = $("note-text");
+    await act({ type: "note", text: input.value, ...(waypoint && { x: waypoint.x, z: waypoint.z }) });
+    input.value = "";
+  };
+  function renderNotes(s) {
+    const notes = s.self.notes ?? [],
+      key = JSON.stringify([notes, !!waypoint]);
+    if (key === noteKey) return;
+    noteKey = key;
+    $("note-where").textContent = waypoint ? "at the mark you’ve made" : "where you stand";
+    $("note-list").replaceChildren();
+    for (const n of notes) {
+      const row = document.createElement("div"),
+        go = document.createElement("button"),
+        rub = document.createElement("button");
+      go.textContent = n.text;
+      go.title = `${ZONES[zoneAt(n.x, n.z)].name} · mark it on the map`;
+      go.onclick = () => {
+        scope = zoneAt(n.x, n.z);
+        waypoint = { x: n.x, z: n.z };
+        pinKey = "";
+        update();
+      };
+      rub.textContent = "×";
+      rub.setAttribute("aria-label", `Rub out “${n.text}”`);
+      rub.onclick = () => act({ type: "note", op: "remove", id: n.id });
+      row.append(go, rub);
+      $("note-list").append(row);
+    }
+  }
   // Clicking a zone on the world map opens that zone's map.
   $("world-map").onclick = (ev) => {
     const r = ev.currentTarget.getBoundingClientRect();
@@ -282,7 +322,7 @@ export function createHud({
       picks = p.talents ?? {};
     box.replaceChildren();
     const head = document.createElement("h3");
-    head.textContent = "Talents";
+    head.textContent = p.level < 10 ? "Talents" : `Talents · ${p.talentSet ? "second" : "first"} set`;
     box.append(head);
     for (const tier of TALENT_TIERS) {
       const row = document.createElement("div");
@@ -315,6 +355,14 @@ export function createHud({
       reset.onclick = () => confirm("Forget all your talents so you can choose again?") && act({ type: "talent", op: "reset" });
       foot.append(reset);
     } else foot.textContent = p.level < 10 ? "Your first talent opens at level 10." : "Choose one talent for each level you’ve reached.";
+    // The other set (HW-302).
+    if (p.level >= 10) {
+      const swap = document.createElement("button");
+      swap.textContent = `Change to your ${p.talentSet ? "first" : "second"} set`;
+      swap.title = "In a town, at camp or beside a campfire";
+      swap.onclick = () => act({ type: "talent", op: "swap" });
+      foot.append(" ", swap);
+    }
     box.append(foot);
   }
   function drawMap(canvas, s, mini = false) {
@@ -450,6 +498,20 @@ export function createHud({
         label("▲", x, y + 5, `bold ${zoneMap ? 16 : 11}px Georgia`, n.ready ? "#ffb84d" : "#8f8577");
         if (zoneMap) label(n.name, x, y + 20, "12px Georgia", n.ready ? "#ffe2b8" : "#b4ab9c");
       }
+      // Running courses you've finished (HW-301): lit while today's first finish is still to come.
+      for (const n of s.self.courses ?? []) {
+        if (!inView(n.x, n.z)) continue;
+        const [x, y] = pt(n.x, n.z);
+        label("⚐", x, y + 6, `bold ${zoneMap ? 18 : 12}px Georgia`, n.ready ? "#ff9a7a" : "#94857f");
+        if (zoneMap) label(n.name, x, y + 21, "12px Georgia", n.ready ? "#ffd9c4" : "#b4a8a2");
+      }
+      // Your own notes (HW-303).
+      for (const n of s.self.notes ?? []) {
+        if (!inView(n.x, n.z)) continue;
+        const [x, y] = pt(n.x, n.z);
+        label("✎", x, y + 6, `bold ${zoneMap ? 18 : 12}px Georgia`, "#b9f0c0");
+        if (zoneMap) label(n.text, x, y + 21, "italic 13px Georgia", "#dcf7df");
+      }
       // An Ashen war band's banner (HW-234).
       const band = s.warband;
       if (band && inView(band.x, band.z)) {
@@ -572,6 +634,8 @@ export function createHud({
     if (mini && s.self.treasure && inView(s.self.treasure.x, s.self.treasure.z)) marker(s.self.treasure, "#ff5a48", 4.5);
     if (mini) for (const n of s.shrines ?? []) marker(n, "#9fe8ff", 4);
     if (mini) for (const n of s.trials ?? []) marker(n, "#ffb84d", 4);
+    if (mini) for (const n of s.courses ?? []) marker(n, "#ff7a5a", 4);
+    if (mini) for (const n of s.self.notes ?? []) if (inView(n.x, n.z)) marker(n, "#b9f0c0", 3.5);
     if (mini && s.self.wisp) marker(s.self.wisp, "#b8fff0", 3.5);
     if (!s.self.instance && s.self.parcel && (!mini || inView(s.self.parcel.x, s.self.parcel.z))) marker(s.self.parcel, "#e0a458", mini ? 5 : 7);
     if (mini) for (const n of s.fires ?? []) marker(n, "#ff7a1e", 3);
@@ -592,40 +656,44 @@ export function createHud({
         c.textAlign = "start";
       }
     }
-    if (waypoint && (!mini || inView(waypoint.x, waypoint.z))) {
-      const point = pt(waypoint.x, waypoint.z);
-      c.strokeStyle = "#f6d474";
-      c.lineWidth = 2;
-      c.beginPath();
-      c.arc(...point, mini ? 7 : 12, 0, Math.PI * 2);
-      c.stroke();
-      if (!mini) {
+    // Your own mark, and the flag you're running for (HW-301).
+    for (const [spot, color] of [[waypoint, "#f6d474"], [!s.self.instance && s.self.run?.next, "#ff9a3c"]]) {
+      if (!spot) continue;
+      if (!mini || inView(spot.x, spot.z)) {
+        const point = pt(spot.x, spot.z);
+        c.strokeStyle = color;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(...point, mini ? 7 : 12, 0, Math.PI * 2);
+        c.stroke();
+        if (!mini) {
+          c.textAlign = "center";
+          label(`${Math.round(Math.hypot(spot.x - s.self.x, spot.z - s.self.z))} paces`, point[0], point[1] + 27, "bold 12px Georgia", color);
+          c.textAlign = "start";
+        }
+      } else {
+        // Off the minimap's edge: an arrow at the rim, and how far (HW-257).
+        const a = Math.atan2(spot.z - s.self.z, spot.x - s.self.x),
+          r = size / 2 - 13;
+        c.save();
+        c.translate(size / 2 + Math.cos(a) * r, size / 2 + Math.sin(a) * r);
+        c.save();
+        c.rotate(a);
+        c.fillStyle = color;
+        c.strokeStyle = "#231c11";
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(9, 0);
+        c.lineTo(-6, 6);
+        c.lineTo(-6, -6);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        c.restore();
         c.textAlign = "center";
-        label(`${Math.round(Math.hypot(waypoint.x - s.self.x, waypoint.z - s.self.z))} paces`, point[0], point[1] + 27, "bold 12px Georgia", "#f6d474");
-        c.textAlign = "start";
+        label(String(Math.round(Math.hypot(spot.x - s.self.x, spot.z - s.self.z))), -Math.cos(a) * 19, -Math.sin(a) * 15 + 4, "bold 11px Georgia", color);
+        c.restore();
       }
-    } else if (waypoint) {
-      // Off the minimap's edge: an arrow at the rim, and how far (HW-257).
-      const a = Math.atan2(waypoint.z - s.self.z, waypoint.x - s.self.x),
-        r = size / 2 - 13;
-      c.save();
-      c.translate(size / 2 + Math.cos(a) * r, size / 2 + Math.sin(a) * r);
-      c.save();
-      c.rotate(a);
-      c.fillStyle = "#f6d474";
-      c.strokeStyle = "#231c11";
-      c.lineWidth = 1.5;
-      c.beginPath();
-      c.moveTo(9, 0);
-      c.lineTo(-6, 6);
-      c.lineTo(-6, -6);
-      c.closePath();
-      c.fill();
-      c.stroke();
-      c.restore();
-      c.textAlign = "center";
-      label(String(Math.round(Math.hypot(waypoint.x - s.self.x, waypoint.z - s.self.z))), -Math.cos(a) * 19, -Math.sin(a) * 15 + 4, "bold 11px Georgia", "#f6d474");
-      c.restore();
     }
     const [x, y] = pt(s.self.x, s.self.z);
     c.fillStyle = "#fff0b1";
@@ -749,6 +817,7 @@ export function createHud({
     if (!$("atlas").hidden) {
       drawMap($("world-map"), s);
       journal(s);
+      renderNotes(s);
       const key = JSON.stringify([s.self.quests, lastView?.key]);
       if (key !== pinKey) {
         pinKey = key;
@@ -789,9 +858,9 @@ export function createHud({
     }
     if (
       !$("spellbook").hidden &&
-      spellKey !== JSON.stringify([s.self.level, s.self.classId, s.self.talents])
+      spellKey !== JSON.stringify([s.self.level, s.self.classId, s.self.talents, s.self.talentSet])
     ) {
-      spellKey = JSON.stringify([s.self.level, s.self.classId, s.self.talents]);
+      spellKey = JSON.stringify([s.self.level, s.self.classId, s.self.talents, s.self.talentSet]);
       renderTalents(s);
       $("spell-list").replaceChildren();
       for (const a of s.abilities) {
@@ -829,6 +898,18 @@ export function createHud({
     openMap,
     close,
     spells,
+    openNotes: () => {
+      openMap();
+      setNotes(true);
+      $("note-text").focus();
+    },
+    // Another character, another map (HW-309).
+    forget: () => {
+      waypoint = scope = herbOnly = chosenQuest = null;
+      journalKey = pinKey = spellKey = noteKey = "";
+      $("note-text").value = "";
+      setNotes(false);
+    },
     isOpen: () => !$("atlas").hidden || !$("spellbook").hidden,
   };
 }

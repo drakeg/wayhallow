@@ -116,7 +116,7 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **The Last Eight Bars:** six quests for levels 6 to 10, starting in Harrowford.
 - **`/spoils`:** every Epic a boss or a named creature could give you, and which you already have.
 - **Photographs:** `/photo` hides everything but the world. **Enter** keeps the picture.
-- **Achievements (Y):** 100 goals across the whole game. Forty-five of them unlock a **title** for your nameplate.
+- **Achievements (Y):** 107 goals across the whole game. Forty-nine of them unlock a **title** for your nameplate.
 
 ## Controls
 

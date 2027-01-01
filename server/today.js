@@ -6,6 +6,7 @@ import { WATERS } from "../public/fishing.js";
 import { QUESTS, questDay, questPeriod, questWeek } from "./content.js";
 import { SHRINES } from "./shrines.js";
 import { STONES } from "./trials.js";
+import { COURSES } from "./courses.js";
 import { PARCEL } from "./parcels.js";
 import { WISP } from "./wisps.js";
 import { DEEP } from "./crypt.js";
@@ -37,6 +38,7 @@ export function todayList(world, p, now) {
   add("Strays walked home", on(p.strays, (o) => ready(STRAYS).filter((s) => o.zones.includes(s.zone)).length), ready(STRAYS).length);
   add("Trial stones", zonesDone(ready(STONES), p.trials), ready(STONES).length);
   add("Shrines", zonesDone(ready(SHRINES), p.shrines), ready(SHRINES).length);
+  add("Running courses", on(p.coursesRun, (o) => ready(COURSES).filter((c) => o.zones.includes(c.zone)).length), ready(COURSES).length);
   add("First descent", p.firstDescent === day ? 1 : 0, dungeons.length ? 1 : 0, "your first dungeon of the day");
   add("Strongboxes", on(p.strongboxes, (o) => dungeons.filter((d) => o.ids.includes(d.id)).length), dungeons.length);
   add("Wisps", on(p.wisps, (o) => o.n), WISP.perDay, "after dark");

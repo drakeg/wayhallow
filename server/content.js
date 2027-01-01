@@ -312,6 +312,67 @@ export const NPCS = [
     look: "npc-town-f",
     text: "My aunt walked the whole of the land and drew it true, and by the time she’d finished it was wrong. “Come and correct it,” she wrote. So I am. This is the first fair copy. Take it to Rafe Ollerby in Harrowford, and mind the corners. Then go on as he tells you: it’s a long round, and it comes back here.",
   },
+  // Sprint 38: letters to whoever keeps the lamp, for levels 1 to 5 (HW-307).
+  {
+    id: "letters-camp",
+    name: "Kit Larkin",
+    role: "Runs messages, mostly",
+    x: 3.4,
+    z: 6.6,
+    quest: "letters-satchel",
+    look: "npc-town",
+    text: "I found a bundle of letters behind the meal chest, ever so old, and they’re all addressed to “Whoever keeps the lamp”. Nobody’s opened one. I was going to ask around, only I put the satchel down by the arch and the bramblelings had it. They like the glue. Could you get four back?",
+  },
+  {
+    id: "letters-pond",
+    name: "Marl Tansy",
+    role: "Eel-catcher",
+    x: -25,
+    z: -14,
+    quest: "letters-stone",
+    look: "npc-town-f",
+    text: "That’s pond-damp on that paper. He wrote it here, then, on the flat stone. A tall fellow, never said much. He’d sit till dark and look across at the lamp in your camp. The prowlers have that stone now and I can’t get near it. Move four along, and I’ll tell you which way he went.",
+  },
+  {
+    id: "letters-ridge",
+    name: "Orrin Gant",
+    role: "Charcoal-burner",
+    x: 36,
+    z: -40,
+    quest: "letters-seals",
+    look: "npc-town",
+    text: "You can see the lamp from up here as well, on a clear night. I said to him, go down, they’ll feed you. He said he wouldn’t know what to say. So I gave him my good wax, and he wrote it down instead. Ashen raiders and cutthroats have pinched the rest. Four seals, and I’ll know how many he sent.",
+  },
+  {
+    id: "letters-ruins",
+    name: "Hild Amory",
+    role: "Picker-over of ruins",
+    x: -38,
+    z: 30,
+    quest: "letters-wall",
+    look: "npc-town-f",
+    text: "He leaned on my wall to write one. Told me that lamp had walked him home across the whole Stillwood once, in the snow, and he’d never found out whose it was to thank them. He’d still be here if it weren’t for the hexers. They don’t like people looking at lights. See off four, would you?",
+  },
+  {
+    id: "letters-path",
+    name: "Tam Farrow",
+    role: "Waiting for a friend",
+    x: -44,
+    z: -36,
+    quest: "letters-way",
+    look: "npc-town",
+    text: "He’s in the grove. He’s been three days in the grove, sitting by the well with a pen, because every time he makes up his mind to walk down to camp there’s something with teeth on the path. Clear eight of anything you meet in the Stillwood, and I’ll tell him he’s run out of excuses.",
+  },
+  {
+    id: "letters-grove",
+    name: "Wystan Reed",
+    role: "Writer of letters",
+    x: -50,
+    z: -44,
+    quest: "letters-home",
+    look: "npc-town",
+    text: "You read them? Oh. Well, no, that’s what they’re for. This one’s the last, and it only says thank you, which is all any of them said. Would you carry it to the boy? I’ll be along behind you. I will. I just want it to get there first.",
+  },
   {
     id: "angler",
     merchant: true,
@@ -328,6 +389,13 @@ export const NPCS = [
 for (const n of NPCS) if (n.merchant) n.inn = n.town ?? "camp";
 export const QUESTS = {
   ...Object.fromEntries(Object.entries(WORLD_QUESTS).map(([id, q]) => [id, { id, ...q }])),
+  // Sprint 38: letters to whoever keeps the lamp (HW-307).
+  "letters-satchel": { id: "letters-satchel", name: "They Like the Glue", npc: "letters-camp", required: 4, reward: 15, xp: 70, objective: "Get the letters back from bramblelings", area: "The Stillwood · just past the arch", collect: { kinds: ["brambleling"], chance: 0.75, item: "Chewed letter" } },
+  "letters-stone": { id: "letters-stone", name: "The Flat Stone", npc: "letters-pond", required: 4, reward: 20, xp: 110, objective: "Move Mossback prowlers along", area: "The Stillwood · around Stillwater Pond and the woods beyond", requires: "letters-satchel", minLevel: 2, kill: { kind: "prowler" } },
+  "letters-seals": { id: "letters-seals", name: "My Good Wax", npc: "letters-ridge", required: 4, reward: 30, xp: 170, objective: "Recover wax seals from Ashen raiders and cutthroats", area: "The Stillwood · the far woods and ridges", requires: "letters-stone", minLevel: 3, collect: { kinds: ["ashen-raider", "ashen-cutthroat"], chance: 0.75, item: "Wax seal" } },
+  "letters-wall": { id: "letters-wall", name: "People Looking at Lights", npc: "letters-ruins", required: 4, reward: 40, xp: 240, objective: "See off Ashen hexers", area: "The Stillwood · Amberwatch Ruins and the far woods", requires: "letters-seals", minLevel: 4, kill: { kind: "ashen-hexer" } },
+  "letters-way": { id: "letters-way", name: "Out of Excuses", npc: "letters-path", required: 8, reward: 50, xp: 300, objective: "Clear the paths of the Stillwood", area: "The Stillwood · anywhere in the woods", requires: "letters-wall", minLevel: 4, kill: { zone: "stillwood" } },
+  "letters-home": { id: "letters-home", name: "Whoever Keeps the Lamp", npc: "letters-grove", required: 1, reward: 60, xp: 320, objective: "Carry the last letter to Kit Larkin", area: "Wayfarer’s Camp · back through the arch", requires: "letters-way", minLevel: 5, deliver: { to: "letters-camp" } },
   wildgrowth: {
     id: "wildgrowth",
     name: "A thorn in the wood",
@@ -395,7 +463,24 @@ export function stats(p) {
   // And so does a philtre (HW-213).
   const philtre = ITEMS[p.philtre?.template]?.philtre;
   if (philtre) for (const key of Object.keys(philtre)) result[key] += philtre[key];
+  // Keeping pace with a friend (HW-300): no stronger than somebody well turned out at their level.
+  if (p.pace) {
+    const most = paceCap(p.pace.level);
+    for (const key of Object.keys(result)) result[key] = Math.min(result[key], most[key]);
+  }
   return result;
+}
+// What an adventurer of a level has in the best Rare gear they could wear.
+const paceCaps = new Map();
+export function paceCap(level) {
+  if (!paceCaps.has(level)) {
+    const cap = { damage: 20 + (level - 1) * 2, maxHp: 100 + (level - 1) * 10, armor: 0 };
+    for (const key of Object.keys(cap))
+      for (const slot of ["weapon", "chest", "charm"])
+        cap[key] += Math.max(0, ...Object.values(ITEMS).filter((i) => i.slot === slot && i.rarity !== "Epic" && i.level <= level).map((i) => i[key]));
+    paceCaps.set(level, cap);
+  }
+  return paceCaps.get(level);
 }
 // Tempered gear (HW-212): each step adds 4% to whatever a piece gives, and at least 1.
 export const temperBonus = (value, steps = 0) => (value > 0 && steps > 0 ? Math.max(steps, Math.round(value * 0.04 * steps)) : 0);

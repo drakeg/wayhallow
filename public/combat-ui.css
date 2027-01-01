@@ -1298,3 +1298,35 @@ body.photo #hud { visibility: hidden !important; }
 body.photo #hud * { visibility: hidden !important; }
 #photo-hint { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 60; margin: 0; padding: 6px 16px; border-radius: 999px; background: rgba(10, 16, 14, 0.75); color: #f3ead2; font-size: 14px; pointer-events: none; transition: opacity 0.6s; }
 #photo-hint.gone { opacity: 0; }
+
+/* ----- Running courses (HW-301) ----- */
+#run-clock { position: fixed; top: 92px; left: 50%; transform: translateX(-50%); z-index: 9; display: grid; justify-items: center; padding: 6px 20px; border: 1px solid #ff9a3c88; border-radius: 8px; background: #16211cd9; color: #f3ead2; pointer-events: none; }
+#run-clock[hidden] { display: none; }
+#run-clock strong { font: 700 24px Georgia, serif; font-variant-numeric: tabular-nums; color: #ffcf9a; }
+#run-clock span { font-size: 12px; }
+.photo #run-clock { display: none; }
+
+/* ----- Map notes (HW-303) ----- */
+#note-panel { position: absolute; top: 40px; right: 8px; width: 230px; max-height: 60%; overflow: auto; display: grid; gap: 6px; padding: 8px; background: #1d1810e8; border: 1px solid #6b5428; border-radius: 4px; }
+#note-panel[hidden] { display: none; }
+#note-panel label { font-size: 12px; color: #e8d8a8; }
+#note-form { margin: 0; }
+#note-form > div, #note-list > div { display: flex; gap: 4px; margin-top: 4px; }
+#note-form input { flex: 1; min-width: 0; padding: 5px 7px; font: inherit; font-size: 13px; }
+#note-panel button { padding: 4px 8px; font-size: 12px; }
+#note-list button:first-child { flex: 1; text-align: left; font-style: italic; overflow-wrap: anywhere; }
+
+/* ----- Showing things (HW-304), and the book of bosses (HW-305) ----- */
+#messages .shown { color: #7fd08a; }
+#messages .shown.rare { color: #6fb0ff; }
+#messages .shown.epic { color: #c99bff; }
+#messages .shown.common { color: #e6dcc2; }
+.boss-notes { border-bottom: 1px solid #ffffff1f; padding: 4px 0; }
+.boss-notes summary { cursor: pointer; font-weight: 600; }
+.boss-notes p { margin: 4px 0; font-size: 13px; line-height: 1.45; }
+
+/* ----- Text size (HW-306) ----- */
+body { --text: 1; }
+body[data-text="large"] { --text: 1.15; }
+body[data-text="larger"] { --text: 1.3; }
+#messages, #quest-list, #inventory, #item-detail, #equipment-slots, #stats, #herbs, .journal, #spell-list, #talent-list, #note-panel, #character-info, .sheet-extras, .services-body, .gw-body, #dialogue > :not(#dialogue-close), #game-menu > *, #run-clock span, #notice, #combat-status { zoom: var(--text); }
