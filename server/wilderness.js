@@ -1,6 +1,7 @@
 import { dryLand, stillwoodLand, STILLWOOD_LIMIT, zoneAt, TOWNS, ZONES } from "../public/world-config.js";
 import { lakeAt } from "../public/terrain.js";
 import { applyLevel } from "./combat.js";
+import { grizzle } from "./grizzled.js";
 export const MONSTER_RESPAWN = { min: 45000, max: 180000, count: 32 };
 // Creatures of the wider world, per zone. Each keeps a home ("anchor") it respawns around.
 export const ZONE_POPULATION = { stillwood: 24, downs: 46, marsh: 46, frost: 42, crags: 42, ember: 110, gloam: 110, dunes: 110, reach: 110, moor: 60, shard: 60 };
@@ -126,6 +127,7 @@ export function createMonsters(random, saved = [], now = Date.now()) {
       if (reuse && finite(old)) {
         Object.assign(e, { x: old.x, z: old.z, homeX: old.homeX ?? old.x, homeZ: old.homeZ ?? old.z, respawnAt: old.respawnAt ?? 0 });
         applyLevel(e);
+        if (old.grizzled) grizzle(null, e, true);
         e.hp = Math.max(0, Math.min(e.maxHp, old.hp ?? e.maxHp));
       }
       nodes.push(e);

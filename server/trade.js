@@ -45,6 +45,7 @@ export class Trades {
       fail(q === p, "You can’t trade with yourself.");
       fail(t, "You’re already trading.");
       fail(this.of(q), `${q.name} is busy trading.`);
+      fail(this.world.ignores(q, p), `${q.name} isn’t accepting your invitations.`);
       const why = this.problem(p, q, now);
       fail(why, why);
       this.invites.set(q.id, { from: p.id, at: now });

@@ -18,6 +18,7 @@ import { PRACTICE } from "./practice.js";
 import { STRONGBOX_REACH } from "./strongbox.js";
 import { GARDEN } from "./garden.js";
 import { RAISE } from "./raise.js";
+import { GRIZZLED } from "./grizzled.js";
 import { WEATHER } from "./weather.js";
 import { createWeather } from "./weather-fx.js";
 import { withTalents } from "./talents.js";
@@ -1532,6 +1533,37 @@ function showConversation(data) {
   }
   if (!$("dialogue").open) $("dialogue").showModal();
 }
+// /today (HW-285): what's left of everything that comes round, in the same window people talk in.
+async function showToday() {
+  if (!state || !playing) return;
+  try {
+    const { today, week } = await api("/api/actions", { type: "today" }),
+      box = $("npc-extra"),
+      list = (title, lines) => {
+        if (lines.length) box.append(element("h3", title));
+        for (const l of lines) {
+          const row = element("div", undefined, `today-row${l.done ? " done" : ""}`);
+          row.append(element("span", `${l.done ? "✓ " : ""}${l.name}`), element("small", [l.goal && `${l.have} / ${l.goal}`, !(l.done && l.goal) && l.note].filter(Boolean).join(" · ")));
+          box.append(row);
+        }
+      };
+    dialogueNpc = null;
+    $("npc-role").textContent = "What’s left to do";
+    $("npc-name").textContent = "Today";
+    $("npc-text").textContent = "Everything that comes round again, as far as you’re ready for it.";
+    $("npc-quest").textContent = "";
+    $("npc-trade").hidden = $("quest-action").hidden = true;
+    box.replaceChildren();
+    list("Until midnight", today);
+    list("Until Monday", week);
+    box.hidden = false;
+    // Closing it gives the keys back to the game, not to the chat box.
+    canvas.focus();
+    if (!$("dialogue").open) $("dialogue").showModal();
+  } catch (e) {
+    uiError(e.message);
+  }
+}
 // Extra conversation options: deliveries addressed to this person, caravan routes,
 // riding lessons and choosing a waystone home.
 function dialogueExtras(data) {
@@ -1596,6 +1628,13 @@ function dialogueExtras(data) {
         () => api("/api/actions", { type: "orders", op: "fill", craft: o.craft }).then((r) => notice(r.message)),
         o.done || o.have < o.n,
       );
+  }
+  // The week's weigh-in (HW-283).
+  if (data.weighIn) {
+    const { top, mine } = data.weighIn;
+    box.append(element("p", top.length ? "This week’s weigh-in, by how big each is for its kind:" : "Nobody’s landed anything for this week’s weigh-in. Any fish will do."));
+    for (const t of top) box.append(element("p", t));
+    if (mine?.place > 3) box.append(element("p", `You’re ${mine.place} of ${mine.of}: ${mine.text}`));
   }
   // The camp garden (HW-253).
   if (data.garden) {
@@ -2073,6 +2112,8 @@ function updateModels() {
       g.userData.sitting = !!item.sitting;
       g.userData.dead = !!item.dead;
       if (models === playerModels) setLantern(g, !!item.lantern);
+      // It may have come back wiser and bigger, or not (HW-281).
+      if (models === enemyModels) g.scale.setScalar(item.grizzled ? GRIZZLED.size : 1);
     }
   }
   for (const n of state.npcs) {
@@ -2274,6 +2315,8 @@ const SLASH_HELP = [
   "/trials · trial stones   /weather · the sky here and elsewhere   /campfire · light a fire to rest by   /fight · your last fight in numbers",
   "/standing · how each town sees you   /parcel [drop] · where your parcel’s going   /assist [name] · target what they’re fighting   /follow name · walk after someone",
   "/orders · what the order book wants made today   /lantern · light or put out your lantern (N)   /raise · help up whoever has fallen beside you",
+  "/today · what’s left to do today and this week   /weighin · the week’s fishing contest",
+  "/call name · from a dungeon’s door, call someone in your group to it   /stuck · get free if you can’t move",
   "/deep · the deep descent: dungeons raised to level 35   /ping · mark where you stand on your group’s maps",
   `/${Object.keys(GESTURES).join(", /")} [name] · gestures`,
   "/fish · cast a line beside water   /share quest name · offer a quest to your group",
@@ -2313,6 +2356,10 @@ async function slashCommand(text) {
   if (["assist", "as"].includes(c)) return assist(arg);
   if (["orders", "order"].includes(c)) return travelAction({ type: "orders" });
   if (["lantern", "light"].includes(c)) return travelAction({ type: "lantern" });
+  if (["today", "todo"].includes(c)) return showToday();
+  if (["weighin", "weigh-in", "contest"].includes(c)) return travelAction({ type: "weighin" });
+  if (["call", "summon"].includes(c)) return travelAction({ type: "call", name: arg });
+  if (["stuck", "unstuck"].includes(c)) return travelAction({ type: "stuck" });
   if (["raise", "helpup"].includes(c)) return travelAction({ type: "raise", target: fallenNear()?.id });
   if (["follow", "fol"].includes(c)) return follow(arg);
   if (["fight", "meter", "damage"].includes(c)) return travelAction({ type: "fight" });
@@ -2472,6 +2519,7 @@ function showPlayerMenu(who, x, y) {
   };
   playerMenu.append(title);
   if (fallenNear()?.id === who.target) item("Help up", () => travelAction({ type: "raise", target: who.target }));
+  if (groupMates().some((m) => m.id === who.target) && (state.portals ?? []).some((d) => d.type === "enter" && Math.hypot(d.x - state.self.x, d.z - state.self.z) <= 8)) item("Call to this door", () => travelAction({ type: "call", name: who.name }));
   item("Invite to group", () => partyAction({ op: "invite", name: who.name }));
   if ((state?.self.guildInfo?.rank ?? 9) <= 1)
     item("Invite to guild", () => guildAction({ op: "invite", name: who.name }));

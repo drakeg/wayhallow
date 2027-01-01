@@ -137,6 +137,7 @@ export class Guilds {
         fail(q.guildId, `${q.name} is already in a guild.`);
         fail(q.charter, `${q.name} carries a charter of their own.`);
         fail(p.charter.signatures.includes(q.id), `${q.name} has already signed.`);
+        fail(this.world.ignores(q, p), `${q.name} isn’t accepting your invitations.`);
         q.charterRequest = { from: p.id, fromName: p.name, name: p.charter.name, expiresAt: now + INVITE_TTL };
         return { message: `Asked ${q.name} to sign the charter for “${p.charter.name}”.` };
       }
@@ -197,6 +198,7 @@ export class Guilds {
         fail(!online(q), `${q.name} isn’t online.`);
         fail(q.faction !== guild.faction, "Guilds only accept their own faction.");
         fail(q.guildId, `${q.name} is already in a guild.`);
+        fail(this.world.ignores(q, p), `${q.name} isn’t accepting your invitations.`);
         q.guildInvite = { guildId: guild.id, name: guild.name, from: p.name, expiresAt: now + INVITE_TTL };
         return { message: `Invited ${q.name} to <${guild.name}>.` };
       }

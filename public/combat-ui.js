@@ -78,6 +78,16 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, onMe
   offerNo.onclick = () => offered && act?.({ type: "quest", quest: offered, operation: "share-decline" });
   offer.append(el("strong", "", "Shared quest"), offerText, offerYes, offerNo);
   root.append(offer);
+  // Someone in your group calling you to a dungeon's door (HW-284).
+  const calling = el("div", "cui-popup cui-invite");
+  calling.hidden = true;
+  const callText = el("p"),
+    callYes = el("button", "cui-button", "Go to them"),
+    callNo = el("button", "cui-button cui-secondary", "Not now");
+  callYes.onclick = () => act?.({ type: "call", op: "accept" });
+  callNo.onclick = () => act?.({ type: "call", op: "decline" });
+  calling.append(el("strong", "", "You’re being called"), callText, callYes, callNo);
+  root.append(calling);
   // Named creatures already announced this visit.
   const seenNamed = new Set();
   // Boss yells and big announcements.
@@ -319,7 +329,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, onMe
     target.root.hidden = !e;
     if (e) {
       const color = levelColor(e.level ?? 1, p.level);
-      target.glyph.textContent = e.boss ? "☠" : e.named ? "★" : "❂";
+      target.glyph.textContent = e.boss ? "☠" : e.named ? "★" : e.grizzled ? "◆" : "❂";
       target.level.textContent = e.boss ? "??" : e.level ?? 1;
       target.level.style.color = e.boss ? "#ff2020" : color;
       target.root.classList.toggle("boss", !!e.boss);
@@ -400,6 +410,8 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, onMe
     offered = p.questShare?.quest ?? null;
     offer.hidden = !offered || !invite.hidden || !ready.hidden;
     if (offered) offerText.textContent = `${p.questShare.from} offers to share “${p.questShare.name}”.`;
+    calling.hidden = !p.calling || p.dead || !invite.hidden || !ready.hidden || !offer.hidden;
+    if (p.calling) callText.textContent = `${p.calling.from} calls you to the door of ${p.calling.dungeon}.`;
     for (const e of state.enemies) {
       if (!e.named) continue;
       if (e.hp <= 0) seenNamed.delete(e.id);
@@ -504,6 +516,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, onMe
       plate.node.classList.toggle("engaged", !!e.engaged);
       plate.node.classList.toggle("boss", !!e.boss);
       plate.node.classList.toggle("named", !!e.named);
+      plate.node.classList.toggle("grizzled", !!e.grizzled);
       plate.node.classList.toggle("evading", !!e.evading);
       const scale = Math.max(0.7, Math.min(1, 18 / Math.max(dist, 1)));
       plate.node.style.transform = `translate(${pos.x}px, ${pos.y}px) translate(-50%, -100%) scale(${e.id === selected ? 1.12 : scale})`;

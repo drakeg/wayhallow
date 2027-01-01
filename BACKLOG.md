@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 35](docs/agile/sprints/sprint-35.md)
+## Current sprint: [Sprint 36](docs/agile/sprints/sprint-36.md)
 
-One for another: HW-270 to HW-279
+Come and find me: HW-280 to HW-289
 
 ## Priorities (updated 2026-12-10)
 
@@ -119,16 +119,26 @@ One for another: HW-270 to HW-279
 | HW-257 | Story | **Marks on the map,** with an arrow on the minimap | Client | 2 | Done (Sprint 33) |
 | HW-258 | Story | **Seven achievements** for the new work, three with titles | Achievements | 1 | Done (Sprint 33) |
 | HW-259 | Bug | The objectives list showed every quest in the game; quest log buttons picked the wrong quest while you had bounties; spells went off after you’d mounted, set off by caravan or used your waystone; a map mark never cleared; a herb test failed now and then | Client | 3 | Done (Sprint 33) |
-| HW-270 | Story | **Healing others:** a druid’s heals can go to anyone in the group | Gameplay | 5 | In review (Sprint 35) |
-| HW-271 | Story | **Helping up the fallen**, once the fight is over | Gameplay | 3 | In review (Sprint 35) |
-| HW-272 | Story | **The guild vault:** shared slots, pouch and purse, by rank | Social | 5 | In review (Sprint 35) |
-| HW-273 | Story | **The order book:** a daily order for each craft you know | Professions | 3 | In review (Sprint 35) |
-| HW-274 | Story | **Lanterns** to carry after dark and underground | Client | 2 | In review (Sprint 35) |
-| HW-275 | Story | **The Drowned Bell:** six linked quests for levels 11 to 20 | World | 3 | In review (Sprint 35) |
-| HW-276 | Story | **Everything at once:** one press gathers all your loot close by | Client | 1 | In review (Sprint 35) |
-| HW-277 | Story | **The lead passes on** when a group’s leader has gone | Social | 1 | In review (Sprint 35) |
-| HW-278 | Story | **Seven achievements** for the new work, four with titles | Achievements | 1 | In review (Sprint 35) |
-| HW-279 | Bug | The fallen never quite fell; poisons brought creatures after your spirit; dying halved a parcel’s pay | Gameplay | 2 | In review (Sprint 35) |
+| HW-270 | Story | **Healing others:** a druid’s heals can go to anyone in the group | Gameplay | 5 | Done (Sprint 35) |
+| HW-271 | Story | **Helping up the fallen**, once the fight is over | Gameplay | 3 | Done (Sprint 35) |
+| HW-272 | Story | **The guild vault:** shared slots, pouch and purse, by rank | Social | 5 | Done (Sprint 35) |
+| HW-273 | Story | **The order book:** a daily order for each craft you know | Professions | 3 | Done (Sprint 35) |
+| HW-274 | Story | **Lanterns** to carry after dark and underground | Client | 2 | Done (Sprint 35) |
+| HW-275 | Story | **The Drowned Bell:** six linked quests for levels 11 to 20 | World | 3 | Done (Sprint 35) |
+| HW-276 | Story | **Everything at once:** one press gathers all your loot close by | Client | 1 | Done (Sprint 35) |
+| HW-277 | Story | **The lead passes on** when a group’s leader has gone | Social | 1 | Done (Sprint 35) |
+| HW-278 | Story | **Seven achievements** for the new work, four with titles | Achievements | 1 | Done (Sprint 35) |
+| HW-279 | Bug | The fallen never quite fell; poisons brought creatures after your spirit; dying halved a parcel’s pay | Gameplay | 2 | Done (Sprint 35) |
+| HW-280 | Story | **A Place Laid:** six linked quests for levels 20 to 27 | World | 3 | In review (Sprint 36) |
+| HW-281 | Story | **Grizzled creatures:** something you’ve beaten may come back tougher, and worth more | World | 3 | In review (Sprint 36) |
+| HW-282 | Story | **Bonds with companions:** walk out together and they bring you things | World | 3 | In review (Sprint 36) |
+| HW-283 | Story | **The weigh-in:** a fishing contest every week, with prizes by mail | Professions | 3 | In review (Sprint 36) |
+| HW-284 | Story | **`/call`:** bring someone in your group to a dungeon’s door | Social | 3 | In review (Sprint 36) |
+| HW-285 | Story | **`/today`:** what’s left to do today and this week, in one place | Client | 3 | In review (Sprint 36) |
+| HW-286 | Story | **Something new from bosses:** treasure you haven’t got comes first | Dungeons & Raids | 1 | In review (Sprint 36) |
+| HW-287 | Story | **`/stuck`:** a way out when you can’t move | Client | 1 | In review (Sprint 36) |
+| HW-288 | Story | Seven achievements for the new work, four with titles | Achievements | 1 | In review (Sprint 36) |
+| HW-289 | Bug | An invitation nobody took left you in a group of one; `/ignore` let invitations and trades through; poisons kept you in fights you’d left | Gameplay | 2 | In review (Sprint 36) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)

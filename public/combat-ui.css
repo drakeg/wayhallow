@@ -1076,6 +1076,9 @@ body.is-dead #world {
 .cui-plate.named .cui-plate-name::before {
   content: "★ ";
 }
+.cui-plate.grizzled { width: 176px; }
+.cui-plate.grizzled .cui-plate-name { color: #ffd9a0; }
+.cui-plate.grizzled .cui-plate-name::before { content: "◆ "; }
 
 /* ----- Dungeon Finder ----- */
 .finder-window {
@@ -1262,3 +1265,15 @@ body.is-dead #world {
 .sheet-extras button { padding: 4px 10px; font-size: 12px; cursor: pointer; }
 .sheet-extras button[aria-pressed="true"] { outline: 2px solid #d9b465; }
 .sheet-extras input { flex: 1; min-width: 110px; padding: 4px 8px; font-size: 13px; }
+
+/* ----- /today ----- */
+#npc-extra h3 { margin: 10px 0 4px; font-size: 14px; }
+.today-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 3px 0;
+  border-bottom: 1px solid #ffffff14;
+}
+.today-row small { text-align: right; opacity: 0.8; }
+.today-row.done { opacity: 0.55; }

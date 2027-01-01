@@ -7,6 +7,7 @@ import { count as tally } from "./achievements.js";
 import { fishUpMap } from "./treasure.js";
 import { WEATHER } from "../public/weather.js";
 import { zoneAt } from "../public/world-config.js";
+import { enterWeighIn } from "./weighin.js";
 
 export const FISHING = { castMin: 5000, castMax: 9000, escape: 0.15, treasure: 0.03 };
 
@@ -58,6 +59,7 @@ export function bite(world, p, now) {
   const lb = weigh(world, p, water.fish);
   world.system(p, `You catch ${n > 1 ? `${n} × ` : ""}${fish.name}, ${lb.toFixed(2)} lb (${p.materials[water.fish]} in your pouch) · Fishing ${p.professions.fishing}/100.`, now);
   noteCatch(world, p, water.fish, lb, now);
+  enterWeighIn(world, p, water.fish, lb, now);
   if (world.random() < FISHING.treasure) {
     const gold = 10 + skill;
     p.coins += gold;
