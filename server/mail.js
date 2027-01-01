@@ -28,7 +28,10 @@ export class Mail {
         to = [...this.world.players.values()].find((q) => q.name.toLowerCase() === name);
       fail(!to, "There’s nobody by that name in this world.");
       fail(to === p, "You can’t mail yourself.");
-      to.mail ??= [];
+      // Someone who’s ignoring you gets no letters from you either (HW-299).
+      fail(this.world.ignores(to, p), `${to.name} isn’t accepting your letters.`);
+      // Clear out what’s old and empty first, so that it can’t keep a new letter out.
+      this.tidy(to, now);
       fail(to.mail.length >= MAIL.maxLetters, `${to.name}’s mailbox is full.`);
       const coins = Number(a.coins ?? 0);
       fail(!Number.isInteger(coins) || coins < 0, "Send a whole number of gold.");
@@ -51,6 +54,36 @@ export class Mail {
       to.mail.push({ id: randomUUID(), from: p.name, subject, body, coins, item, sentAt: now, read: false });
       if (now - to.seen < 15000) this.world.system(to, `You have new mail from ${p.name}. Visit a provisioner’s mailbox to read it.`, now);
       return { message: `Sent to ${to.name}.` };
+    }
+    // Everything that's attached to anything, as far as it fits (HW-297).
+    if (a.op === "take-all") {
+      const holding = p.mail.filter((m) => m.coins || m.item);
+      fail(!holding.length, "There’s nothing attached to any of your letters.");
+      let coins = 0,
+        left = 0;
+      const items = [];
+      for (const m of holding) {
+        coins += m.coins;
+        m.coins = 0;
+        m.read = true;
+        if (!m.item) continue;
+        if (slotsUsed(p, m.item.template) > 60) left++;
+        else {
+          p.inventory.push(m.item);
+          items.push(itemName(m.item));
+          m.item = null;
+        }
+      }
+      fail(!coins && !items.length, "Your bag is full.");
+      p.coins += coins;
+      return { message: `Took ${[coins && `${coins} gold`, ...items].filter(Boolean).join(", ")}.${left ? ` Your bag is full: ${left} still attached.` : ""}` };
+    }
+    // Clears away every letter you've read that has nothing left in it.
+    if (a.op === "clear") {
+      const before = p.mail.length;
+      p.mail = p.mail.filter((m) => !m.read || m.coins || m.item);
+      fail(p.mail.length === before, "There’s nothing to clear away.");
+      return { message: `Cleared away ${before - p.mail.length} ${before - p.mail.length === 1 ? "letter" : "letters"}.` };
     }
     const letter = (p.mail ?? []).find((m) => m.id === a.id);
     fail(!letter, "That letter isn’t in your mailbox.");
@@ -76,7 +109,7 @@ export class Mail {
       p.mail = p.mail.filter((m) => m !== letter);
       return { ok: true };
     }
-    fail(true, "Choose send, read, take or delete.");
+    fail(true, "Choose send, read, take, take-all, clear or delete.");
   }
   // What the player's mailbox shows: the letters themselves only at a mailbox.
   view(p) {

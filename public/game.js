@@ -19,6 +19,8 @@ import { STRONGBOX_REACH } from "./strongbox.js";
 import { GARDEN } from "./garden.js";
 import { RAISE } from "./raise.js";
 import { GRIZZLED } from "./grizzled.js";
+import { RICH, richName } from "./rich.js";
+import { ACTIONS, canBind, keyName, loadKeys, storeKeys } from "./keys.js";
 import { WEATHER } from "./weather.js";
 import { createWeather } from "./weather-fx.js";
 import { withTalents } from "./talents.js";
@@ -214,7 +216,10 @@ function switchZone(instance) {
       models.delete(id);
     }
 }
+// The keys as this player has them (HW-291).
+const myKeys = loadKeys();
 function label(text, color) {
+  text = text.replace(/· F$/, () => `· ${keyName(myKeys.of("KeyF"))}`);
   const c = document.createElement("canvas");
   c.width = 512;
   c.height = 80;
@@ -528,7 +533,7 @@ function setCamera({ mode = cameraMode, sensitivity = mouseSensitivity }) {
     );
   } catch {}
   notice(
-    `View: ${mode === "first" ? "First person" : mode === "follow" ? "Follow behind" : "Orbit"} · V switches view`,
+    `View: ${mode === "first" ? "First person" : mode === "follow" ? "Follow behind" : "Orbit"} · ${keyName(myKeys.of("KeyV"))} switches view`,
   );
 }
 let queuedAbility = null,
@@ -632,7 +637,7 @@ function npcModel(n) {
 }
 // Each herb is the same little plant in its own colours, with a glowing bud.
 // Ore is a squat rock with veins of its metal glinting through.
-function oreModel(ore) {
+function oreModel(ore, title) {
   const g = new THREE.Group();
   const rock = mesh(new THREE.DodecahedronGeometry(0.55, 0), ore.leaf, 0, 0.32, 0, g);
   rock.scale.set(1.25, 0.75, 1);
@@ -641,7 +646,7 @@ function oreModel(ore) {
     const vein = mesh(new THREE.OctahedronGeometry(0.14, 0), ore.bud, Math.cos(a) * 0.42, 0.38 + (i % 2) * 0.14, Math.sin(a) * 0.32, g);
     vein.material = new THREE.MeshStandardMaterial({ color: ore.bud, emissive: ore.glow, emissiveIntensity: 0.6 });
   }
-  const tag = label(`${ore.name} · F`, ore.bud);
+  const tag = label(`${title} · F`, ore.bud);
   tag.position.y = 1.2;
   tag.scale.set(2.7, 0.45, 1);
   g.add(tag);
@@ -649,7 +654,8 @@ function oreModel(ore) {
 }
 function resourceModel(r) {
   const herb = REAGENTS[r.kind ?? "starleaf"],
-    g = herb.type === "ore" ? oreModel(herb) : new THREE.Group();
+    title = r.rich ? richName(herb) : herb.name,
+    g = herb.type === "ore" ? oreModel(herb, title) : new THREE.Group();
   if (herb.type !== "ore") {
   mesh(
     new THREE.CylinderGeometry(0.045, 0.07, 0.65, 8),
@@ -684,7 +690,7 @@ function resourceModel(r) {
     emissive: herb.glow,
     emissiveIntensity: 0.7,
   });
-  const tag = label(`${herb.name} · F`, herb.bud);
+  const tag = label(`${title} · F`, herb.bud);
   tag.position.y = 1.2;
   tag.scale.set(2.7, 0.45, 1);
   g.add(tag);
@@ -705,6 +711,16 @@ function resourceModel(r) {
   });
   pick.castShadow = false;
   pick.receiveShadow = false;
+  // A rich one is bigger, and shines enough to see across a field (HW-292).
+  if (r.rich) {
+    const glow = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.5, 0.75, 4.5, 20, 1, true),
+      new THREE.MeshBasicMaterial({ color: herb.bud, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    glow.position.y = 2.2;
+    g.add(glow);
+    g.scale.setScalar(RICH.size);
+  }
   g.userData.interaction = { type: "gather", target: r.id };
   scene.add(g);
   return g;
@@ -996,13 +1012,19 @@ function portalModel(pt) {
 function telegraphModel(t) {
   const g = new THREE.Group(),
     fill = new THREE.Mesh(
-      new THREE.CircleGeometry(1, 48),
+      new THREE.RingGeometry(0.001, 1, 48, 6),
       new THREE.MeshBasicMaterial({ color: "#ff3a1a", transparent: true, opacity: 0.32, depthWrite: false }),
     ),
     rim = new THREE.Mesh(
       new THREE.RingGeometry(0.93, 1, 64),
       new THREE.MeshBasicMaterial({ color: "#ff8a3a", transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }),
     );
+  // Out of doors the ground isn't flat: lay the ring over it, or a hillside hides half of it (HW-299).
+  for (const { geometry } of [fill, rim]) {
+    const at = geometry.attributes.position,
+      base = height(t.x, t.z);
+    for (let i = 0; i < at.count; i++) at.setZ(i, (height(t.x + at.getX(i) * t.radius, t.z - at.getY(i) * t.radius) - base + 0.12) / t.radius);
+  }
   fill.rotation.x = rim.rotation.x = -Math.PI / 2;
   g.add(fill, rim);
   g.scale.setScalar(t.radius);
@@ -1119,6 +1141,17 @@ function updateQuests() {
     $("quest-list").append(row);
   }
 }
+const slotKey = (slot) => keyName(myKeys.of(["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus", "Equal", "KeyG"][slot]));
+// Every button that names its key says the one you've chosen.
+function showKeys() {
+  for (const k of document.querySelectorAll("#hud button kbd")) {
+    if (k.closest("#hotbar, #game-menu")) continue;
+    k.dataset.key ??= /^[A-Z]$/.test(k.textContent) ? `Key${k.textContent}` : "";
+    if (k.dataset.key) k.textContent = keyName(myKeys.of(k.dataset.key === "KeyI" ? "KeyB" : k.dataset.key));
+  }
+  abilityClass = null;
+  if (state && playing) updateHotbar();
+}
 function updateHotbar() {
   if (abilityClass !== state.self.classId) {
     abilityClass = state.self.classId;
@@ -1127,7 +1160,7 @@ function updateHotbar() {
       const a = state.abilities.find((a) => a.key === slot + 1),
         b = element("button");
       b.dataset.slot = String(slot);
-      b.append(element("kbd", BAR_KEYS[slot]));
+      b.append(element("kbd", slotKey(slot)));
       if (a) {
         b.dataset.ability = a.id;
         b.title = `${a.name}${a.rank ? ` (Rank ${RANK_NAMES[a.rank]})` : ""} · ${a.description}${a.ally ? " Works on a group member you’ve chosen, too." : ""} · ${a.cost} ${state.classes[state.self.classId].resource} · ${a.cooldown / 1000}s cooldown · Level ${a.level}`;
@@ -1150,20 +1183,20 @@ function updateHotbar() {
         Object.assign(art.style, itemIconStyle(q.icon));
         b.dataset.quick = q.kind;
         b.title = q.title;
-        b.setAttribute("aria-label", `${BAR_KEYS[slot]}: ${q.title}`);
+        b.setAttribute("aria-label", `${slotKey(slot)}: ${q.title}`);
         b.append(art, element("span", undefined, "cooldown-sweep"), element("small"));
         b.onclick = () => useConsumable(q.kind);
       } else if (slot === 4) {
         b.className = "auto-attack";
         b.dataset.autoattack = "1";
-        b.title = "Attack · Start or stop automatic weapon swings on your target (5 or right-click an enemy)";
-        b.setAttribute("aria-label", "5: Attack");
+        b.title = "Attack · Start or stop automatic weapon swings on your target (click here or right-click an enemy)";
+        b.setAttribute("aria-label", `${slotKey(4)}: Attack`);
         b.append("⚔");
         b.onclick = toggleAutoAttack;
       } else {
         b.className = "empty-slot";
         b.disabled = true;
-        b.setAttribute("aria-label", `Empty action slot ${BAR_KEYS[slot]}`);
+        b.setAttribute("aria-label", `Empty action slot ${slotKey(slot)}`);
         b.title = "Empty action slot";
       }
       $("hotbar").append(b);
@@ -1563,6 +1596,88 @@ async function showToday() {
   } catch (e) {
     uiError(e.message);
   }
+}
+// /spoils (HW-295): what every boss and named creature could give you, and what you have already.
+async function showSpoils() {
+  if (!state || !playing) return;
+  try {
+    const { spoils } = await api("/api/actions", { type: "spoils" }),
+      box = $("npc-extra"),
+      line = (i, note) => {
+        const row = element("div", undefined, `today-row${i.have ? " done" : ""}`);
+        row.append(element("span", `${i.have ? "✓ " : ""}${i.name}`), element("small", note));
+        box.append(row);
+      };
+    dialogueNpc = null;
+    $("npc-role").textContent = "What’s out there to win";
+    $("npc-name").textContent = "Spoils";
+    $("npc-text").textContent = "Every Epic that a boss or a named creature can give you. ✓ marks what’s in your bags or your vault.";
+    $("npc-quest").textContent = "";
+    $("npc-trade").hidden = $("quest-action").hidden = true;
+    box.replaceChildren();
+    for (const d of spoils.places) {
+      box.append(element("h3", `${d.name} · ${d.raid ? "raid" : `level ${d.level}`} · ${d.items.filter((i) => i.have).length} / ${d.items.length}`));
+      for (const i of d.items) line(i, `${i.slot} · level ${i.level}`);
+    }
+    box.append(element("h3", `Named creatures · ${spoils.named.filter((i) => i.have).length} / ${spoils.named.length}`));
+    for (const i of spoils.named) line(i, `${i.from} · ${i.zone} · level ${i.level}`);
+    box.hidden = false;
+    canvas.focus();
+    if (!$("dialogue").open) $("dialogue").showModal();
+  } catch (e) {
+    uiError(e.message);
+  }
+}
+// Photographs (HW-296): everything but the world steps out of the way. Enter keeps the picture.
+let photo = false,
+  photoTaken = false;
+function setPhoto(on) {
+  photo = on;
+  photoTaken = false;
+  document.body.classList.toggle("photo", on);
+  const old = $("photo-hint");
+  old?.remove();
+  if (!on) return;
+  hud.close();
+  closePanels();
+  const hint = element("p", "Enter keeps the picture · Esc comes back");
+  hint.id = "photo-hint";
+  hint.setAttribute("role", "status");
+  document.body.append(hint);
+  setTimeout(() => hint.classList.add("gone"), 4000);
+  canvas.focus();
+}
+// Walking about and turning the camera still work; anything that opens a window waits.
+function photoKey(e) {
+  if (e.key === "Escape") setPhoto(false);
+  else if (e.key === "Enter") photoTaken ||= !e.repeat;
+  else if (/^Arrow/.test(e.code) || ["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "Space", "KeyV", "KeyN", "KeyU", "KeyR"].includes(myKeys.resolve(e.code))) return false;
+  e.preventDefault();
+  return true;
+}
+// Names and signs are sprites: out of the picture, then straight back.
+function renderPhoto() {
+  const signs = [];
+  scene.traverse((o) => o.isSprite && o.visible && signs.push(o));
+  for (const o of signs) o.visible = false;
+  renderer.render(scene, camera);
+  for (const o of signs) o.visible = true;
+  if (!photoTaken) return;
+  photoTaken = false;
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const a = element("a"),
+      d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = `wayhallow-${new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace(/[T:]/g, "-")}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    const hint = $("photo-hint");
+    if (!hint) return;
+    hint.textContent = "Picture saved · Esc comes back";
+    hint.classList.remove("gone");
+    setTimeout(() => hint.classList.add("gone"), 2000);
+  }, "image/png");
 }
 // Extra conversation options: deliveries addressed to this person, caravan routes,
 // riding lessons and choosing a waystone home.
@@ -2316,6 +2431,7 @@ const SLASH_HELP = [
   "/standing · how each town sees you   /parcel [drop] · where your parcel’s going   /assist [name] · target what they’re fighting   /follow name · walk after someone",
   "/orders · what the order book wants made today   /lantern · light or put out your lantern (N)   /raise · help up whoever has fallen beside you",
   "/today · what’s left to do today and this week   /weighin · the week’s fishing contest",
+  "/spoils · what bosses and named creatures could give you   /photo · hide everything but the world, and keep a picture",
   "/call name · from a dungeon’s door, call someone in your group to it   /stuck · get free if you can’t move",
   "/deep · the deep descent: dungeons raised to level 35   /ping · mark where you stand on your group’s maps",
   `/${Object.keys(GESTURES).join(", /")} [name] · gestures`,
@@ -2357,6 +2473,8 @@ async function slashCommand(text) {
   if (["orders", "order"].includes(c)) return travelAction({ type: "orders" });
   if (["lantern", "light"].includes(c)) return travelAction({ type: "lantern" });
   if (["today", "todo"].includes(c)) return showToday();
+  if (["spoils", "loot", "drops"].includes(c)) return showSpoils();
+  if (["photo", "picture", "screenshot"].includes(c)) return setPhoto(true);
   if (["weighin", "weigh-in", "contest"].includes(c)) return travelAction({ type: "weighin" });
   if (["call", "summon"].includes(c)) return travelAction({ type: "call", name: arg });
   if (["stuck", "unstuck"].includes(c)) return travelAction({ type: "stuck" });
@@ -2603,6 +2721,12 @@ const typing = () =>
   );
 addEventListener("keydown", (e) => {
   if (!playing) return;
+  // Keys held with ⌘ or Ctrl belong to the browser or the system: ⌘C opened your character, and ⌘ with a
+  // direction left you walking, because a Mac never says when that key comes up (HW-299).
+  if (e.metaKey || e.ctrlKey) return void keys.clear();
+  if (photo && photoKey(e)) return;
+  // The key that used to do this job, whichever one you've given it to (HW-291).
+  const code = myKeys.resolve(e.code);
   if (e.key === "Escape") {
     e.preventDefault();
     if (menu.isOpen()) menu.toggle();
@@ -2619,11 +2743,11 @@ addEventListener("keydown", (e) => {
   if ($("dialogue").open) return;
   // While trading, the trade window has your attention: other windows wait (chat still works).
   if (tradeUi.isOpen() && e.key !== "Enter") return;
-  if (services.isOpen() && e.code !== "KeyK") return;
-  if (typing()) return;
+  if (services.isOpen() && code !== "KeyK") return;
+  if (typing() || !code) return;
   if (
     hud.isOpen() &&
-    !["KeyM", "KeyL", "KeyP", "KeyB", "KeyC", "KeyI"].includes(e.code)
+    !["KeyM", "KeyL", "KeyP", "KeyB", "KeyC", "KeyI"].includes(code)
   )
     return;
   if (e.key === "Enter") {
@@ -2637,45 +2761,45 @@ addEventListener("keydown", (e) => {
     targetNext();
     return;
   }
-  if (/^Digit[1-4]$/.test(e.code) && !e.repeat)
-    useAbility(Number(e.code.slice(-1)));
-  const lateKey = { Digit9: 9, Digit0: 10, Minus: 11, Equal: 12, KeyG: 13 }[e.code];
+  if (/^Digit[1-4]$/.test(code) && !e.repeat)
+    useAbility(Number(code.slice(-1)));
+  const lateKey = { Digit9: 9, Digit0: 10, Minus: 11, Equal: 12, KeyG: 13 }[code];
   if (lateKey && !e.repeat) useAbility(lateKey);
-  if (e.code === "KeyU" && !e.repeat) travelAction({ type: "mount" });
-  if (e.code === "KeyN" && !e.repeat) travelAction({ type: "lantern" });
-  if (/^F[1-5]$/.test(e.code) && healsOthers() && groupMates().length) {
+  if (code === "KeyU" && !e.repeat) travelAction({ type: "mount" });
+  if (code === "KeyN" && !e.repeat) travelAction({ type: "lantern" });
+  if (/^F[1-5]$/.test(code) && healsOthers() && groupMates().length) {
     e.preventDefault();
-    const m = groupMates()[Number(e.code[1]) - 2];
-    if (e.code === "F1") ally && chooseAlly(ally);
+    const m = groupMates()[Number(code[1]) - 2];
+    if (code === "F1") ally && chooseAlly(ally);
     else if (m && m.id !== ally) chooseAlly(m.id);
   }
-  if (e.code === "KeyH" && !e.repeat) useWaystone();
-  if (e.code === "Digit5" && !e.repeat) toggleAutoAttack();
-  if (/^Digit[678]$/.test(e.code) && !e.repeat) {
-    const slot = Number(e.code.slice(-1)) - 1;
+  if (code === "KeyH" && !e.repeat) useWaystone();
+  if (code === "Digit5" && !e.repeat) toggleAutoAttack();
+  if (/^Digit[678]$/.test(code) && !e.repeat) {
+    const slot = Number(code.slice(-1)) - 1;
     flashSlot(slot);
     useConsumable(QUICK_SLOTS[slot].kind);
   }
-  if (e.code === "Space" && !e.repeat) {
+  if (code === "Space" && !e.repeat) {
     e.preventDefault();
     if (clock.elapsedTime - jumpStart > 0.75) {
       jumpStart = clock.elapsedTime;
       playerModels.get(state?.self.id)?.userData.rig?.play("jump", { speed: 1.4 });
     }
   }
-  if ((e.code === "NumLock" || e.code === "KeyR") && !e.repeat) {
+  if ((code === "NumLock" || code === "KeyR") && !e.repeat) {
     e.preventDefault();
     autorun = !autorun;
     following = null;
     queuedAbility = queuedAttack = interaction = null;
   }
-  if (e.code === "KeyK" && !e.repeat) {
+  if (code === "KeyK" && !e.repeat) {
     e.preventDefault();
     if (services.isOpen()) services.close();
     else services.open("professions");
     return;
   }
-  if (e.code === "KeyV" && !e.repeat) {
+  if (code === "KeyV" && !e.repeat) {
     e.preventDefault();
     setCamera({
       mode:
@@ -2687,40 +2811,40 @@ addEventListener("keydown", (e) => {
     });
     return;
   }
-  if (e.code === "KeyF" && !e.repeat) interactNearest();
-  if (["KeyI", "KeyB"].includes(e.code) && !e.repeat) {
+  if (code === "KeyF" && !e.repeat) interactNearest();
+  if (["KeyI", "KeyB"].includes(code) && !e.repeat) {
     e.preventDefault();
     toggleBag();
   }
-  if (e.code === "KeyY" && !e.repeat) {
+  if (code === "KeyY" && !e.repeat) {
     e.preventDefault();
     achievementsUi.toggle();
   }
-  if (e.code === "KeyO" && !e.repeat) {
+  if (code === "KeyO" && !e.repeat) {
     e.preventDefault();
     finderUi.toggle();
   }
-  if (e.code === "KeyJ" && !e.repeat) {
+  if (code === "KeyJ" && !e.repeat) {
     e.preventDefault();
     guildUi.toggle();
   }
-  if (e.code === "KeyC" && !e.repeat) {
+  if (code === "KeyC" && !e.repeat) {
     e.preventDefault();
     character.toggle();
   }
-  if (e.code === "KeyM" && !e.repeat) {
+  if (code === "KeyM" && !e.repeat) {
     e.preventDefault();
     if (!$("atlas").hidden && !$("atlas").classList.contains("journal-mode"))
       hud.close();
     else hud.openMap();
   }
-  if (e.code === "KeyL" && !e.repeat) {
+  if (code === "KeyL" && !e.repeat) {
     e.preventDefault();
     if (!$("atlas").hidden && $("atlas").classList.contains("journal-mode"))
       hud.close();
     else hud.openMap("journal");
   }
-  if (e.code === "KeyP" && !e.repeat) {
+  if (code === "KeyP" && !e.repeat) {
     e.preventDefault();
     hud.spells();
   }
@@ -2736,18 +2860,21 @@ addEventListener("keydown", (e) => {
       "ArrowDown",
       "ArrowLeft",
       "ArrowRight",
-    ].includes(e.code)
+    ].includes(code)
   ) {
     e.preventDefault();
-    keys.add(e.code);
+    keys.add(code);
     stopFollowing();
     queuedAbility = null;
     queuedAttack = null;
     interaction = null;
-    if (["KeyW", "KeyS", "ArrowUp", "ArrowDown"].includes(e.code)) autorun = false;
+    if (["KeyW", "KeyS", "ArrowUp", "ArrowDown"].includes(code)) autorun = false;
   }
 });
-addEventListener("keyup", (e) => keys.delete(e.code));
+addEventListener("keyup", (e) => {
+  if (e.key === "Meta" || e.key === "Control") keys.clear();
+  keys.delete(myKeys.resolve(e.code));
+});
 addEventListener("blur", () => keys.clear());
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) keys.clear();
@@ -3215,7 +3342,10 @@ function render() {
             : "Approaching to interact…"
           : "";
   skyDome.position.copy(camera.position);
-  renderer.render(scene, camera);
+  // A fight, or worse, needs the rest of the screen back.
+  if (photo && (!playing || !state || state.self.dead || state.self.inCombat)) setPhoto(false);
+  if (photo) renderPhoto();
+  else renderer.render(scene, camera);
 }
 const combatUi = createCombatUi({
   camera,
@@ -3404,6 +3534,24 @@ const menu = gameMenu({
   camera: setCamera,
   getCamera: () => ({ mode: cameraMode, sensitivity: mouseSensitivity }),
   graphics: { current: GRAPHICS.quality, set: setGraphicsQuality },
+  photo: () => setPhoto(true),
+  keys: {
+    groups: ACTIONS,
+    name: (action) => keyName(myKeys.of(action)),
+    changed: () => myKeys.changed(),
+    can: canBind,
+    bind: (action, code) => {
+      const ok = myKeys.bind(action, code);
+      storeKeys(myKeys);
+      showKeys();
+      return ok;
+    },
+    reset: () => {
+      myKeys.reset();
+      storeKeys(myKeys);
+      showKeys();
+    },
+  },
   sound: {
     get: () => sound?.volumes() ?? loadVolumes(),
     set: (key, value) => {
@@ -3412,6 +3560,7 @@ const menu = gameMenu({
     },
   },
 });
+showKeys();
 $("game-menu-button").onclick = () => menu.toggle();
 document.addEventListener("hearthwild-character", () => character.toggle());
 for (const [button, cls] of [

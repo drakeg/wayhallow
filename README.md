@@ -110,9 +110,17 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **The stirring lands:** two zones a day give 50% more experience and gold for kills. `/stirring` says which.
 - **Named creatures:** every zone has one, with its own lair and an Epic trophy. `/named` lists them and marks the ones you have brought down.
 - **Rested experience:** time in town or logged out builds up rest, and kills give double experience while it lasts.
-- **Achievements (Y):** 93 goals across the whole game. Forty-one of them unlock a **title** for your nameplate.
+- **The market:** put gear, supplies, herbs, ore or fish up for sale at any merchant, at your own price. The gold comes by mail.
+- **Rich seams and full blooms:** now and then a vein or a herb comes back bigger and shining, and gives four times as much.
+- **Telling blows:** named creatures come down where you were standing. Step out of the ring, or stun them first.
+- **The Last Eight Bars:** six quests for levels 6 to 10, starting in Harrowford.
+- **`/spoils`:** every Epic a boss or a named creature could give you, and which you already have.
+- **Photographs:** `/photo` hides everything but the world. **Enter** keeps the picture.
+- **Achievements (Y):** 100 goals across the whole game. Forty-five of them unlock a **title** for your nameplate.
 
 ## Controls
+
+These are the usual keys. Change most of them under **Keys** in the game menu (**Esc**).
 
 | Key | Action |
 |---|---|

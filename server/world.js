@@ -87,6 +87,10 @@ import { mindCompanion } from "./bonds.js";
 import { listWeighIn, settleWeighIn, weighInView } from "./weighin.js";
 import { call, unstick } from "./calling.js";
 import { todayList } from "./today.js";
+import { marketAct, mindMarket } from "./market.js";
+import { Tells } from "./tells.js";
+import { spoils } from "./spoils.js";
+import { RICH, richName } from "../public/rich.js";
 // The first dungeon you finish each day pays extra (HW-227), if it's anywhere near your level.
 export const DESCENT = { gold: 5, xp: 60, within: 5 };
 // Rested experience (HW-193): a full pool is a level and a half of experience. It takes 24 hours in
@@ -198,6 +202,7 @@ export class World {
     // So do grizzled creatures and companions.
     this.grizzledRandom = Math.random;
     this.petRandom = Math.random;
+    this.richRandom = Math.random;
     this.players = new Map();
     this.keys = new Map();
     this.sequence = 0;
@@ -221,6 +226,7 @@ export class World {
     this.eventSequence = 0;
     this.fishRecords = saved.fishRecords ?? {};
     this.weighIn = saved.weighIn ?? null;
+    this.market = saved.market ?? [];
     this.resources = createHerbs(this.random, saved.resources);
     this.enemies = [...createMonsters(this.random, saved.enemies), ...createNamed(saved.enemies), ...createPosts()];
     this.enemyGrid = new Grid(100).build(this.enemies);
@@ -235,6 +241,7 @@ export class World {
     this.crypts = new Crypts(this);
     this.worldBoss = new WorldBoss(this, saved.worldBoss);
     this.warbands = new Warbands(this);
+    this.tells = new Tells(this);
     this.trials = new Trials(this);
     this.fires = [];
     this.guilds = new Guilds(this, saved.guilds, {
@@ -825,7 +832,7 @@ export class World {
       night: this.isNight(now),
       omen: omenAt(now),
       warband: this.warbands.where(),
-      telegraphs: p.instance ? (this.crypts.instances.get(p.instance)?.telegraphs ?? []).map(({ boss, ...t }) => t) : this.worldBoss.near(p),
+      telegraphs: p.instance ? (this.crypts.instances.get(p.instance)?.telegraphs ?? []).map(({ boss, ...t }) => t) : [...this.worldBoss.near(p), ...this.tells.near(p)],
       worldBoss: this.worldBoss.where(),
       // The herb finder: every patch ready to pick in the zone the map shows (or the whole world).
       ...(herbs && { herbMap: this.resources.filter((r) => !r.depleted && (herbs === "world" || r.zone === herbs)).map((r) => [Math.round(r.x), Math.round(r.z), r.kind]) }),
@@ -872,7 +879,7 @@ export class World {
       const whistle = p.inventory.find((i) => i.id === a.item && ITEMS[i.template]?.companion);
       if (whistle) return blowWhistle(p, whistle, ITEMS[whistle.template].companion, reject);
     }
-    const trade = a.type === "vault" ? vaultAct(this, p, a, reject) : a.type === "guild-vault" ? guildVaultAct(this, p, a, now, reject) : commerce(p, a, this.npcs, now, this.professionCap);
+    const trade = a.type === "vault" ? vaultAct(this, p, a, reject) : a.type === "guild-vault" ? guildVaultAct(this, p, a, now, reject) : a.type === "market" ? marketAct(this, p, a, now, reject) : commerce(p, a, this.npcs, now, this.professionCap);
     if (trade) {
       // Nobody eats in the saddle (HW-239).
       if (a.type === "consume" && p.eating) this.dismount(p);
@@ -930,6 +937,7 @@ export class World {
     if (a.type === "call") return call(this, p, a, now, reject);
     if (a.type === "stuck") return unstick(this, p, now, reject);
     if (a.type === "today") return todayList(this, p, now);
+    if (a.type === "spoils") return spoils(this, p);
     if (a.type === "weighin") return listWeighIn(this, p, now);
     if (a.type === "orders") return a.op === "fill" ? fillOrder(this, p, a, now, reject) : listOrders(this, p, now);
     // A lantern to see and be seen by (HW-274).
@@ -1151,18 +1159,23 @@ export class World {
       let count = 1;
       if (p.professions[craft]) {
         if (this.random() < p.professions[craft] / 250) count = 2;
-        p.professions[craft] = Math.min(this.professionCap, p.professions[craft] + 1);
+        p.professions[craft] = Math.min(this.professionCap, p.professions[craft] + (r.rich ? RICH.skill : 1));
       }
+      // A rich seam or a full bloom gives armfuls, and teaches more (HW-292).
+      const rich = !!r.rich;
+      if (rich) count += RICH.yield - 1;
       count = Math.min(count, POUCH_LIMIT - p.materials[kind]);
       r.depleted = true;
+      delete r.rich;
       r.readyAt =
         now +
         HERB_RESPAWN.min +
         Math.floor(this.random() * (HERB_RESPAWN.max - HERB_RESPAWN.min + 1));
       p.materials[kind] += count;
       tally(p, "gathered");
+      if (rich) tally(p, "rich");
       this.guilds.helped(p, "gathered", 1, now);
-      const gem = craft === "mining" ? strikeGem(this, p, kind, WEATHER[this.weather(zoneAt(p.x, p.z), now).id].gems) : null;
+      const gem = craft === "mining" ? strikeGem(this, p, kind, rich ? Infinity : WEATHER[this.weather(zoneAt(p.x, p.z), now).id].gems) : null;
       const q = p.quests.starleaf;
       if (kind === "starleaf" && ["active", "ready"].includes(q.status)) {
         q.progress = Math.min(4, p.materials.starleaf);
@@ -1180,7 +1193,7 @@ export class World {
       }
       const questNote = kind !== "starleaf" ? "" : q.status === "ready" ? " · Quest ready — return to Herbalist Mira!" : q.status === "active" ? ` · Quest ${q.progress}/4` : "";
       return {
-        message: `${craft === "mining" ? "Mined" : "Gathered"} ${herb.name} ×${count} · ${p.materials[kind]} in your pouch${p.professions[craft] ? ` · ${craft === "mining" ? "Mining" : "Herbalism"} ${p.professions[craft]}` : ""}${gem ? ` · A ${gem.toLowerCase()} falls loose!` : ""}${questNote}`,
+        message: `${rich ? `${richName(herb).split(" · ")[0]}! ` : ""}${craft === "mining" ? "Mined" : "Gathered"} ${herb.name} ×${count} · ${p.materials[kind]} in your pouch${p.professions[craft] ? ` · ${craft === "mining" ? "Mining" : "Herbalism"} ${p.professions[craft]}` : ""}${gem ? ` · A ${gem.toLowerCase()} falls loose!` : ""}${questNote}`,
       };
     }
     if (a.type === "loot") {
@@ -1521,6 +1534,7 @@ export class World {
     }
     if (e.band) this.warbands.fell(e, eligible, now);
     if (e.trial) this.trials.fell(e, eligible, now);
+    if (e.named) this.tells.fell(e, eligible);
     if (e.worldBoss) {
       for (const q of eligible) tally(q, "worldBoss");
       // The Colossus Bounty is ready for everyone who earned credit for the kill (HW-183).
@@ -1859,7 +1873,7 @@ export class World {
     const online = [...this.players.values()].filter(
       (p) => now - p.seen < 15000,
     );
-    respawnHerbs(this.resources, online, this.random, now);
+    respawnHerbs(this.resources, online, this.random, now, this.richRandom);
     for (const p of online) {
       if (p.wellFed && now >= p.wellFed.until) {
         p.wellFed = null;
@@ -2016,6 +2030,7 @@ export class World {
       this.parties.tick(now);
       this.trials.tick(now);
       settleWeighIn(this, now);
+      mindMarket(this, now);
       this.fires = this.fires.filter((f) => f.until > now);
       for (const p of online) {
         followHome(this, p, now);
@@ -2038,6 +2053,7 @@ export class World {
     // The world boss roams the Outer Ring, which isn’t in the demo.
     if (!this.demo) this.worldBoss.tick(now, online.filter((p) => !p.instance), dt);
     this.warbands.tick(now, online);
+    this.tells.tick(now, online);
     this.tickEnemies(this.enemies, online.filter((p) => !p.instance), dt, now, null);
     this.enemyGrid.build(this.enemies);
     for (const inst of this.crypts.instances.values())
@@ -2146,6 +2162,7 @@ export class World {
         continue;
       }
       e.targetId = target?.id ?? null;
+      if (e.named) this.tells.mind(e, target, now);
       const goal = target ?? {
         x: e.homeX + Math.sin(now / 3200 + e.homeX) * 1.5,
         z: e.homeZ + Math.cos(now / 4000 + e.homeZ) * 1.5,
@@ -2193,6 +2210,7 @@ export class World {
       loot: this.loot,
       fishRecords: this.fishRecords,
       weighIn: this.weighIn,
+      market: this.market,
       worldBoss: this.worldBoss.save(),
       enemies: this.enemies.filter((e) => !e.worldBoss && !e.band && !e.trial && !e.practice).map((e) => ({
         id: e.id,

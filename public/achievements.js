@@ -63,6 +63,8 @@ export const ACHIEVEMENTS = [
   { id: "grizzled-1", category: "Adventure", name: "Wiser Than It Looked", text: "Bring down a grizzled creature.", points: 10, goal: 1, progress: (p) => t(p, "grizzled") },
   { id: "grizzled-25", category: "Adventure", name: "Taught It Everything It Knows", text: "Bring down 25 grizzled creatures.", points: 25, title: "the Weathered", goal: 25, progress: (p) => t(p, "grizzled") },
   { id: "devoted", category: "Adventure", name: "Wherever You Go", text: "Walk with a companion until it’s Devoted to you.", points: 25, title: "the Inseparable", goal: 1, progress: (p) => t(p, "devoted") },
+  { id: "untouched-1", category: "Adventure", name: "Not Where You Left Me", text: "Bring down a named creature without once being caught by its telling blow.", points: 10, goal: 1, progress: (p) => t(p, "untouched") },
+  { id: "untouched-10", category: "Adventure", name: "Light on Your Feet", text: "Do that 10 times.", points: 25, title: "the Nimble", goal: 10, progress: (p) => t(p, "untouched") },
   // Dungeons & Raids
   { id: "first-dungeon", category: "Dungeons & Raids", name: "Into the Dark", text: "Defeat the final boss of any dungeon.", points: 10, goal: 1, progress: (p) => DUNGEONS.filter((id) => cleared(p, id)).length },
   { id: "all-dungeons", category: "Dungeons & Raids", name: "Delver", text: `Defeat the final boss of all ${DUNGEONS.length} dungeons.`, points: 25, title: "the Delver", goal: DUNGEONS.length, progress: (p) => DUNGEONS.filter((id) => cleared(p, id)).length },
@@ -91,6 +93,7 @@ export const ACHIEVEMENTS = [
   { id: "glass", category: "Exploration", name: "What the Glass Remembers", text: "Finish the glazier’s story, from Lanternwatch to Brightcairn and back.", points: 25, title: "the Listener", goal: 6, progress: (p) => ["hum", "lens", "sand", "seers", "mother", "home"].filter((id) => p.quests?.[`glass-${id}`]?.status === "complete").length },
   { id: "bell", category: "Exploration", name: "Lost, and Still Ringing", text: "Finish the story of the drowned bell, from Reedwatch to Cragmoor Hold and home.", points: 25, title: "the Bell-Ringer", goal: 6, progress: (p) => ["rope", "chapel", "splinters", "door", "bronze", "home"].filter((id) => p.quests?.[`bell-${id}`]?.status === "complete").length },
   { id: "place", category: "Exploration", name: "A Place Laid", text: "Find out what became of Joren Osk, from Cinderhold to Sunmere and home.", points: 25, title: "the Welcome", goal: 6, progress: (p) => ["tokens", "forge", "rings", "song", "beads", "home"].filter((id) => p.quests?.[`place-${id}`]?.status === "complete").length },
+  { id: "tune", category: "Exploration", name: "The Last Eight Bars", text: "Find out how the fiddler’s tune ends, from Harrowford to Reedwatch and home.", points: 25, title: "the Well-Tuned", goal: 6, progress: (p) => ["pegs", "bow", "book", "reeds", "scraps", "home"].filter((id) => p.quests?.[`tune-${id}`]?.status === "complete").length },
   // Professions
   { id: "gather-100", category: "Professions", name: "Green Thumb", text: "Gather 100 herbs or ore.", points: 10, goal: 100, progress: (p) => t(p, "gathered") },
   { id: "craft-25", category: "Professions", name: "Handy", text: "Brew or forge 25 times.", points: 10, goal: 25, progress: (p) => t(p, "crafted") },
@@ -109,7 +112,11 @@ export const ACHIEVEMENTS = [
   { id: "orders-50", category: "Professions", name: "By Appointment", text: "Fill 50 orders from the order book.", points: 25, title: "the Maker", goal: 50, progress: (p) => t(p, "orders") },
   { id: "weigh-place", category: "Professions", name: "On the Scales", text: "Come in the first three of a week’s weigh-in.", points: 10, goal: 1, progress: (p) => t(p, "weighPlaced") },
   { id: "weigh-win", category: "Professions", name: "Pride of the Water", text: "Win 3 weigh-ins.", points: 25, title: "the Weighmaster", goal: 3, progress: (p) => t(p, "weighWon") },
+  { id: "rich-1", category: "Professions", name: "More Where That Came From", text: "Work a rich seam, or pick a full bloom.", points: 10, goal: 1, progress: (p) => t(p, "rich") },
+  { id: "rich-25", category: "Professions", name: "An Eye for It", text: "Find 25 rich seams and full blooms.", points: 25, title: "the Bountiful", goal: 25, progress: (p) => t(p, "rich") },
   // Social
+  { id: "market-buy", category: "Social", name: "Just What I Was After", text: "Buy something from the market.", points: 10, goal: 1, progress: (p) => t(p, "marketBought") },
+  { id: "market-sell", category: "Social", name: "Name Your Price", text: "Sell 20 things on the market.", points: 25, title: "the Merchant", goal: 20, progress: (p) => t(p, "marketSold") },
   { id: "call-5", category: "Social", name: "Come and Find Me", text: "Call friends to a dungeon’s door 5 times.", points: 10, goal: 5, progress: (p) => t(p, "called") },
   { id: "mend-5000", category: "Social", name: "Somebody Else’s Bruises", text: "Restore 5,000 health to other people.", points: 25, title: "the Mender", goal: 5000, progress: (p) => t(p, "mended") },
   { id: "guild-vault", category: "Social", name: "Into the Common Pot", text: "Put something in your guild’s vault.", points: 10, goal: 1, progress: (p) => t(p, "guildStored") },
