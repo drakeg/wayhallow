@@ -13,6 +13,8 @@ export function gameMenu({
   getCamera,
   graphics,
   sound,
+  keys,
+  photo,
 }) {
   const d = el("dialog");
   d.id = "game-menu";
@@ -41,6 +43,11 @@ export function gameMenu({
     close();
     await logout();
   });
+  if (photo)
+    button("Take a photograph", () => {
+      close();
+      photo();
+    });
   const label = el("label", "Camera view"),
     select = el("select");
   select.id = "camera-view";
@@ -70,7 +77,7 @@ export function gameMenu({
     range,
     el(
       "p",
-      "WASD / arrows: move relative to your view. Drag left or right mouse: orbit and tilt. Right-drag: turn character with camera. Wheel: zoom. V: switch view. K: professions.",
+      "Arrow keys, or the keys below: move relative to your view. Drag left or right mouse: orbit and tilt. Right-drag: turn character with camera. Wheel: zoom.",
     ),
   );
   if (graphics) {
@@ -110,6 +117,80 @@ export function gameMenu({
       d.append(l, r);
     }
   }
+  // Your own keys (HW-291): press a button, then the key you want for it.
+  let waiting = null;
+  function stopWaiting() {
+    if (waiting) waiting.b.textContent = keys.name(waiting.action);
+    waiting?.b.classList.remove("waiting");
+    waiting = null;
+  }
+  if (keys) {
+    const box = el("details"),
+      said = el("p", "Press one, then the key you want for it. If that key’s taken, the two swap."),
+      all = [],
+      refresh = () => {
+        for (const { b, action, text } of all) {
+          b.textContent = keys.name(action);
+          b.setAttribute("aria-label", `${text}: ${keys.name(action)}. Press to change`);
+        }
+        usual.disabled = !keys.changed();
+      },
+      usual = el("button", "Back to the usual keys");
+    box.id = "key-bindings";
+    said.setAttribute("role", "status");
+    box.append(el("summary", "Keys"), said);
+    for (const [group, list] of keys.groups) {
+      const grid = el("div");
+      box.append(el("h3", group), grid);
+      for (const [action, text] of list) {
+        const row = el("div"),
+          b = el("button");
+        b.type = "button";
+        b.dataset.action = action;
+        b.onclick = () => {
+          stopWaiting();
+          waiting = { b, action };
+          b.textContent = "…";
+          b.classList.add("waiting");
+          said.textContent = `Press a key for “${text}”, or Esc to leave it.`;
+        };
+        b.onblur = () => waiting?.b === b && stopWaiting();
+        row.append(el("span", text), b);
+        grid.append(row);
+        all.push({ b, action, text });
+      }
+    }
+    usual.type = "button";
+    usual.onclick = () => {
+      keys.reset();
+      refresh();
+      said.textContent = "The usual keys are back.";
+    };
+    box.append(usual);
+    refresh();
+    d.append(box);
+    // Ahead of everything else, so the key you're choosing doesn't also do its old job.
+    addEventListener(
+      "keydown",
+      (e) => {
+        if (!waiting || !d.open) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+        if (e.key === "Escape") {
+          said.textContent = "Left as it was.";
+          return stopWaiting();
+        }
+        if (!keys.can(e.code)) return void (said.textContent = "That key has a job of its own. Try a letter, a number or a symbol.");
+        const { action } = waiting;
+        stopWaiting();
+        keys.bind(action, e.code);
+        refresh();
+        said.textContent = `Done: ${all.find((x) => x.action === action).text} is ${keys.name(action)}.`;
+      },
+      true,
+    );
+  }
   const q = button("Quit game", () => quit());
   q.title = "Quit the desktop app; in a browser this returns to sign-in.";
   const status = el("p");
@@ -117,6 +198,7 @@ export function gameMenu({
   d.append(status);
   document.getElementById("hud").append(d);
   function close() {
+    stopWaiting();
     d.close();
     resume();
   }

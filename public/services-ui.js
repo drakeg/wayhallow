@@ -15,6 +15,10 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
     // A letter being written survives the window redrawing.
     draft = { to: "", subject: "", body: "", coins: "", item: "" },
     vendor = null,
+    // The market board (HW-290), as it was when we last asked, and what we asked for.
+    board = null,
+    wanted = { shelf: "", search: "" },
+    asking = {},
     key = "",
     busy = false;
   const panel = el("section", undefined, "window services-window");
@@ -40,6 +44,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
     ["buyback", "Buyback"],
     ["vault", "Vault"],
     ["guild", "Guild vault"],
+    ["market", "Market"],
     ["mail", "Mailbox"],
     ["professions", "Professions"],
   ]) {
@@ -48,6 +53,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       mode = id;
       key = "";
       update();
+      if (id === "market") look();
     };
     tabs.append(b);
     tabButtons[id] = b;
@@ -69,9 +75,24 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       status.textContent = e.message;
     } finally {
       busy = false;
-      key = "";
-      update();
+      redraw();
+      if (a.type === "market") look();
     }
+  }
+  // Draws again even if you were typing: what you typed has been sent (HW-299).
+  function redraw() {
+    if (body.contains(document.activeElement)) document.activeElement.blur();
+    key = "";
+    update();
+  }
+  async function look() {
+    try {
+      board = (await act({ type: "market", op: "browse", shelf: wanted.shelf || undefined, search: wanted.search })).market;
+    } catch (e) {
+      board = null;
+      status.textContent = e.message;
+    }
+    if (mode === "market") redraw();
   }
   function button(label, action, disabled = false) {
     const b = el("button", label);
@@ -113,12 +134,13 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
         p.vault,
         p.guildVault,
         p.wares,
+        mode === "market" && board,
         busy,
         near,
       ]);
     if (key === next) return;
     // Don't redraw the letter form under someone typing in it.
-    if (mode === "mail" && body.querySelector(".mail-form")?.contains(document.activeElement) && !busy) return;
+    if (["mail", "market"].includes(mode) && [...body.querySelectorAll("form")].some((f) => f.contains(document.activeElement)) && !busy) return;
     key = next;
     title.textContent =
       mode === "professions"
@@ -137,6 +159,14 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
     if (mode === "mail") {
       const m = p.mail;
       body.append(el("h3", m.letters.length ? `Your letters (${m.letters.length})` : "Your mailbox is empty."));
+      const held = m.letters.filter((l) => l.coins || l.item),
+        done = m.letters.filter((l) => l.read && !l.coins && !l.item);
+      // Everything at once (HW-297).
+      if (held.length > 1 || done.length > 1)
+        row("All your letters", `${held.length} with something attached · ${done.length} read and empty`, [
+          button("Take everything", { type: "mail", op: "take-all" }, !held.length),
+          button("Clear the empty ones", { type: "mail", op: "clear" }, !done.length),
+        ]);
       for (const letter of m.letters) {
         const attached = [letter.coins && `${letter.coins} gold`, letter.item && letter.item.name].filter(Boolean).join(" + ");
         row(
@@ -197,12 +227,78 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
           status.textContent = err.message;
         } finally {
           busy = false;
-          key = "";
-          update();
+          redraw();
         }
       };
       body.append(form);
       body.append(el("p", "Treasure from dungeon and raid bosses stays with whoever won it, and can’t be mailed."));
+      return;
+    }
+    // The market (HW-290): what others are selling, what you've put up, and what you could.
+    if (mode === "market") {
+      const gear = (i) => `${i.rarity} ${i.slot} · level ${i.level} · +${i.damage} damage · +${i.armor} armor · +${i.maxHp} health`,
+        left = (t) => `${Math.max(1, Math.ceil((t - s.serverTime) / 3600000))} h left`,
+        find = el("form", undefined, "market-find"),
+        shelf = el("select"),
+        search = Object.assign(el("input"), { placeholder: "Search by name", maxLength: 40, value: wanted.search, type: "search" }),
+        go = el("button", "Look");
+      shelf.setAttribute("aria-label", "What to look for");
+      search.setAttribute("aria-label", "Search by name");
+      for (const [v, t] of [["", "Everything"], ["gear", "Gear"], ["supplies", "Supplies"], ["pouch", "Herbs, ore and fish"]]) shelf.append(Object.assign(el("option", t), { value: v }));
+      shelf.value = wanted.shelf;
+      find.append(shelf, search, go);
+      find.onsubmit = (e) => {
+        e.preventDefault();
+        wanted = { shelf: shelf.value, search: search.value };
+        look();
+      };
+      shelf.onchange = () => find.requestSubmit();
+      body.append(find);
+      if (!board) {
+        body.append(el("p", "Reading the board…"));
+        return;
+      }
+      if (!board.listings.length) body.append(el("p", wanted.shelf || wanted.search ? "Nothing like that on the board." : "Nobody has anything up for sale just now. You could be the first."));
+      for (const l of board.listings)
+        row(l.name, `${l.item && l.shelf === "gear" ? `${gear(l.item)} · ` : ""}${l.each < l.price ? `${l.each}g each · ` : ""}from ${l.seller} · ${left(l.until)}`, [button(`Buy · ${l.price}g`, { type: "market", op: "buy", id: l.id }, p.coins < l.price)]);
+      if (board.total > board.listings.length) body.append(el("p", `…and ${board.total - board.listings.length} more. Search to narrow it down.`));
+      body.append(el("h3", `Yours on the board · ${board.mine.length} / ${board.most}`));
+      for (const l of board.mine) row(l.name, l.over ? "Didn’t sell. Take it back, or it waits here." : `${l.price} gold · ${left(l.until)}`, [button("Take back", { type: "market", op: "take", id: l.id })]);
+      if (!board.mine.length) body.append(el("p", "Nothing yet."));
+      body.append(el("h3", "Put something up"), el("p", `Three days on the board, and the gold comes by mail, less ${Math.round(board.cut * 100)}% for the market.`));
+      const worn = new Set(Object.values(p.equipment)),
+        reserved = ["active", "ready"].includes(p.quests.starleaf.status) ? 4 : 0,
+        offer = (id, name, have, detail) => {
+          const a = (asking[id] ??= { n: 1, price: "" }),
+            r = el("form", undefined, "service-row market-sell"),
+            copy = el("div"),
+            box = (label, props, set) => {
+              const i = Object.assign(el("input"), { type: "number", min: 1, required: true, ...props });
+              i.setAttribute("aria-label", label);
+              i.oninput = () => set(i.value);
+              return i;
+            },
+            sell = el("button", "Put up");
+          a.n = Math.min(a.n, have);
+          sell.disabled = busy || board.mine.length >= board.most;
+          const note = el("small", detail);
+          copy.append(el("strong", `${name}${have > 1 ? ` ×${have}` : ""}`), note);
+          const price = box(`Price in gold for ${name}`, { max: 100000, placeholder: "gold", value: a.price }, (v) => (a.price = v));
+          r.append(copy, ...(have > 1 ? [box(`How many ${name}`, { max: have, value: a.n }, (v) => (a.n = Number(v)))] : []), price, sell);
+          r.onsubmit = (e) => {
+            e.preventDefault();
+            if (busy) return;
+            delete asking[id];
+            send({ type: "market", op: "sell", item: id, price: Number(price.value), ...(have > 1 && { quantity: a.n }) });
+          };
+          body.append(r);
+        };
+      for (const i of stackConsumables(p.inventory.filter((i) => !worn.has(i.id) && !i.keep && !i.dungeon)))
+        offer(i.ids?.[0] ?? i.id, i.name, Math.min(20, i.count ?? 1), `${i.slot === "consumable" ? "" : `${gear(i)} · `}A merchant gives ${i.sell ?? 0}g${i.count > 1 ? " each" : ""}`);
+      for (const id of REAGENT_IDS) {
+        const have = (p.materials[id] ?? 0) - (id === "starleaf" ? reserved : 0);
+        if (have > 0) offer(`reagent-${id}`, REAGENTS[id].name, have, `A merchant gives ${REAGENTS[id].value}g each`);
+      }
       return;
     }
     // The vault (HW-211): what you've stored first, then what you could store.
@@ -436,6 +532,7 @@ export function servicesUi({ getState, act, stop, focusWorld }) {
       panel.hidden = false;
       key = "";
       status.textContent = "";
+      board = null;
       update();
       close.focus();
     },

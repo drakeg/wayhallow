@@ -1,6 +1,7 @@
 import { stillwoodLand as dryLand, STILLWOOD_LIMIT as WORLD_LIMIT, dryLand as worldDryLand, zoneAt, TOWNS } from "../public/world-config.js";
 import { lakeAt } from "../public/terrain.js";
 import { DUNGEON_LIST } from "../public/dungeon-layout.js";
+import { RICH } from "../public/rich.js";
 import { REAGENTS, HERB_POPULATION, ORE_POPULATION, herbKind, oreKind } from "../public/reagents.js";
 // Server-owned gathering nodes. The Stillwood's Starleaf roams the clearing; herbs out in the
 // world each keep a home ("anchor") and regrow somewhere nearby.
@@ -105,12 +106,13 @@ export function createHerbs(random, saved = []) {
         anchorZ: home.z,
         readyAt: prev?.readyAt ?? 0,
         depleted: prev?.depleted ?? false,
+        ...(prev?.rich && { rich: true }),
       });
     }
   }
   return nodes;
 }
-export function respawnHerbs(nodes, players, random, now) {
+export function respawnHerbs(nodes, players, random, now, richRandom = () => 1) {
   for (const r of nodes) {
     if (!r.depleted || now < r.readyAt) continue;
     const p = herbPosition(
@@ -124,5 +126,7 @@ export function respawnHerbs(nodes, players, random, now) {
       continue;
     }
     Object.assign(r, p, { depleted: false, readyAt: 0 });
+    // Now and then it comes back rich (HW-292).
+    if (richRandom() < RICH.chance) r.rich = true;
   }
 }
