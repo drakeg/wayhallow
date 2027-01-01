@@ -324,6 +324,7 @@ export function createCombatUi({ camera, height, onRelease, onTargetChange, onMe
         : resting
           ? "Resting"
           : "";
+    if (p.pace && !p.dead) player.status.textContent = `With ${p.pace.name}, at level ${p.pace.level}${p.inCombat ? " · In combat" : ""}`;
 
     const e = state.enemies.find((x) => x.id === selected && x.hp > 0);
     target.root.hidden = !e;

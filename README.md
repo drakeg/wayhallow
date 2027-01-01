@@ -116,6 +116,14 @@ The installers aren't signed by a registered developer yet. On macOS, right-clic
 - **The Last Eight Bars:** six quests for levels 6 to 10, starting in Harrowford.
 - **`/spoils`:** every Epic a boss or a named creature could give you, and which you already have.
 - **Photographs:** `/photo` hides everything but the world. **Enter** keeps the picture.
+- **Keeping pace:** `/pace Name` brings you down to a lower-level friend’s strength, and pays you experience as if you were that level.
+- **Running courses:** seven flags in every zone, on foot or from the saddle, for bronze, silver or gold. `/courses` points the way.
+- **Two sets of talents:** change between them in any town, at camp or beside a campfire.
+- **Map notes:** your own words on your own map, from the map or with `/note`.
+- **`/show`:** hold up something you’ve found for your group, or whoever’s near.
+- **`/bosses`:** what every boss does, and what to do about it.
+- **Whoever Keeps the Lamp:** six quests for levels 1 to 5, starting at Wayfarer’s Camp.
+- **Text size:** three sizes, in the game menu (**Esc**).
 - **Achievements (Y):** 107 goals across the whole game. Forty-nine of them unlock a **title** for your nameplate.
 
 ## Controls
@@ -128,7 +136,7 @@ These are the usual keys. Change most of them under **Keys** in the game menu (*
 | **Mouse** | Left-click to target, right-click to attack, talk, gather or loot; drag to look; wheel to zoom |
 | **1–0, −, =, G** | Action bar (**5** toggles auto-attack; **G** is the level-32 ability) |
 | **Tab** | Target the nearest enemy |
-| **F** | Talk, gather, loot everything close by, help up the fallen, enter a dungeon, dig up treasure, touch a shrine or trial stone, open a strongbox, pick up a page, lead a stray home, or fish beside water |
+| **F** | Talk, gather, loot everything close by, help up the fallen, enter a dungeon, dig up treasure, touch a shrine or trial stone, start a running course, open a strongbox, pick up a page, lead a stray home, or fish beside water |
 | **Space** | Jump |
 | **R** / Num Lock | Autorun |
 | **U** | Mount or dismount |

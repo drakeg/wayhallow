@@ -4,9 +4,9 @@ Ordered by priority: the top is next. The Product Owner (Greg) sets the order; a
 
 **Status:** `Ready` = meets the Definition of Ready · `Backlog` = still needs refinement
 
-## Current sprint: [Sprint 37](docs/agile/sprints/sprint-37.md)
+## Current sprint: [Sprint 38](docs/agile/sprints/sprint-38.md)
 
-Name your price: HW-290 to HW-299
+At your own pace: HW-300 to HW-309
 
 ## Priorities (updated 2026-12-10)
 
@@ -139,16 +139,26 @@ Name your price: HW-290 to HW-299
 | HW-287 | Story | **`/stuck`:** a way out when you can’t move | Client | 1 | Done (Sprint 36) |
 | HW-288 | Story | Seven achievements for the new work, four with titles | Achievements | 1 | Done (Sprint 36) |
 | HW-289 | Bug | An invitation nobody took left you in a group of one; `/ignore` let invitations and trades through; poisons kept you in fights you’d left | Gameplay | 2 | Done (Sprint 36) |
-| HW-290 | Story | **The market:** sell gear, supplies, herbs, ore and fish to anyone, at your own price, from any merchant | Social | 5 | In review (Sprint 37) |
-| HW-291 | Story | **Your own keys:** change most of them in the game menu | Client | 5 | In review (Sprint 37) |
-| HW-292 | Story | **Rich seams and full blooms:** now and then a vein or a herb comes back with four times as much | Professions | 3 | In review (Sprint 37) |
-| HW-293 | Story | **Telling blows:** named creatures strike where you were standing, with warning enough to move | Gameplay | 3 | In review (Sprint 37) |
-| HW-294 | Story | **The Last Eight Bars:** six linked quests for levels 6 to 10 | World | 3 | In review (Sprint 37) |
-| HW-295 | Story | **`/spoils`:** what every boss and named creature could give you, and what you have | Dungeons & Raids | 2 | In review (Sprint 37) |
-| HW-296 | Story | **Photographs:** `/photo` hides everything but the world, and keeps a picture | Client | 2 | In review (Sprint 37) |
-| HW-297 | Story | **Mail, all at once:** take everything, and clear away what’s empty | Client | 1 | In review (Sprint 37) |
-| HW-298 | Story | **Seven achievements** for the new work, four with titles | Achievements | 1 | In review (Sprint 37) |
-| HW-299 | Bug | ⌘ and Ctrl shortcuts set off the game’s keys, and could leave you walking; **Enter** didn’t reach a folded chat; `/ignore` let letters through; old empty letters filled a mailbox; warning rings sank into hillsides; a sent letter stayed on the page | Gameplay | 3 | In review (Sprint 37) |
+| HW-290 | Story | **The market:** sell gear, supplies, herbs, ore and fish to anyone, at your own price, from any merchant | Social | 5 | Done (Sprint 37) |
+| HW-291 | Story | **Your own keys:** change most of them in the game menu | Client | 5 | Done (Sprint 37) |
+| HW-292 | Story | **Rich seams and full blooms:** now and then a vein or a herb comes back with four times as much | Professions | 3 | Done (Sprint 37) |
+| HW-293 | Story | **Telling blows:** named creatures strike where you were standing, with warning enough to move | Gameplay | 3 | Done (Sprint 37) |
+| HW-294 | Story | **The Last Eight Bars:** six linked quests for levels 6 to 10 | World | 3 | Done (Sprint 37) |
+| HW-295 | Story | **`/spoils`:** what every boss and named creature could give you, and what you have | Dungeons & Raids | 2 | Done (Sprint 37) |
+| HW-296 | Story | **Photographs:** `/photo` hides everything but the world, and keeps a picture | Client | 2 | Done (Sprint 37) |
+| HW-297 | Story | **Mail, all at once:** take everything, and clear away what’s empty | Client | 1 | Done (Sprint 37) |
+| HW-298 | Story | **Seven achievements** for the new work, four with titles | Achievements | 1 | Done (Sprint 37) |
+| HW-299 | Bug | ⌘ and Ctrl shortcuts set off the game’s keys, and could leave you walking; **Enter** didn’t reach a folded chat; `/ignore` let letters through; old empty letters filled a mailbox; warning rings sank into hillsides; a sent letter stayed on the page | Gameplay | 3 | Done (Sprint 37) |
+| HW-300 | Story | **Keeping pace:** fight at a lower-level friend’s strength, and earn as you would there | Social | 5 | In review (Sprint 38) |
+| HW-301 | Story | **Running courses:** seven flags in every zone, against the clock | World | 5 | In review (Sprint 38) |
+| HW-302 | Story | **Two sets of talents,** changed in any town | Classes | 3 | In review (Sprint 38) |
+| HW-303 | Story | **Map notes:** your own words on your own map | Client | 3 | In review (Sprint 38) |
+| HW-304 | Story | **`/show`:** hold something up for your group, or those nearby | Social | 2 | In review (Sprint 38) |
+| HW-305 | Story | **`/bosses`:** what every boss does, and what to do about it | Dungeons & Raids | 2 | In review (Sprint 38) |
+| HW-306 | Story | **Text size:** three sizes, in the game menu | Client | 2 | In review (Sprint 38) |
+| HW-307 | Story | **Whoever Keeps the Lamp:** six linked quests for levels 1 to 5 | World | 3 | In review (Sprint 38) |
+| HW-308 | Story | **Seven achievements** for the new work, four with titles | Achievements | 1 | In review (Sprint 38) |
+| HW-309 | Bug | The fallen couldn’t use `/who` and the like; quests finished by fighting didn’t say so; changing character left the last one’s chat and map mark behind | Gameplay | 2 | In review (Sprint 38) |
 | HW-113 | Bug | The `release-0.12` branch is left over from the v0.12.0 re-release; delete it on GitHub | Process & Tooling | 1 | Ready |
 
 ## Epic: Monetization (HW-120)

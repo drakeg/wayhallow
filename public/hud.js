@@ -510,7 +510,7 @@ export function createHud({
         if (!inView(n.x, n.z)) continue;
         const [x, y] = pt(n.x, n.z);
         label("✎", x, y + 6, `bold ${zoneMap ? 18 : 12}px Georgia`, "#b9f0c0");
-        if (zoneMap) label(n.text, x, y + 21, "italic 13px Georgia", "#dcf7df");
+        if (zoneMap) label(n.text, x, y - 15, "italic 13px Georgia", "#dcf7df");
       }
       // An Ashen war band's banner (HW-234).
       const band = s.warband;

@@ -24,6 +24,7 @@ export function characterUi({
         p.level,
         p.xp,
         p.stats,
+        p.pace,
         p.hp,
         p.power,
         p.equipment,
@@ -55,10 +56,11 @@ export function characterUi({
       [s.classes[p.classId].resource, `${Math.floor(p.power)} / 100`],
       [
         "Weapon damage",
-        `${p.stats.damage} (${baseDamage} base + ${p.stats.damage - baseDamage} gear and bonuses)`,
+        p.pace ? String(p.stats.damage) : `${p.stats.damage} (${baseDamage} base + ${p.stats.damage - baseDamage} gear and bonuses)`,
       ],
       ["Armor", `${p.stats.armor} · reduces each creature hit`],
-      ["Bonus health", `+${p.stats.maxHp - baseHealth} from gear and bonuses`],
+      // Held down to a friend's level, there's no telling your gear from the rest (HW-300).
+      p.pace ? ["Keeping pace", `with ${p.pace.name}, at level ${p.pace.level}`] : ["Bonus health", `+${p.stats.maxHp - baseHealth} from gear and bonuses`],
       ["Creatures defeated", String(p.kills)],
       [
         "Completed quests",

@@ -8,19 +8,20 @@ Sprints are one week. Each has a goal, committed stories from the [backlog](BACK
 
 | Sprint | Goal | Release | Status |
 |---|---|---|---|
-| [37](docs/agile/sprints/sprint-37.md) | Name your price: a market, your own keys, rich seams, telling blows, a story for levels 6–10, `/spoils`, photographs | 0.47.0 | In review |
+| [38](docs/agile/sprints/sprint-38.md) | At your own pace: keeping pace with friends, running courses, two sets of talents, map notes, `/bosses`, text size, a story for levels 1–5 | 0.48.0 | In review |
 
 ## Planned
 
 | Sprint | Goal (draft, ordered by the Product Owner) |
 |---|---|
-| 38 | More game, as the Product Owner picks; a real playtest of the level-35 raids (HW-104) is next in the backlog |
+| 39 | More game, as the Product Owner picks; a real playtest of the level-35 raids (HW-104) is next in the backlog |
 | Later | **Store launch** (HW-124, HW-139) and name follow-ups (HW-147), only once the Product Owner says the game is ready |
 
 ## Done
 
 | Sprint | Goal | Release |
 |---|---|---|
+| [37](docs/agile/sprints/sprint-37.md) | Name your price: a market, your own keys, rich seams, telling blows, a story for levels 6–10, `/spoils`, photographs | 0.47.0 |
 | [36](docs/agile/sprints/sprint-36.md) | Come and find me: a story for levels 20–27, grizzled creatures, companion bonds, a weekly weigh-in, `/call`, `/today` | 0.46.0 |
 | [35](docs/agile/sprints/sprint-35.md) | One for another: healing others, helping up the fallen, a guild vault, crafting orders, a story for levels 11–20 | 0.45.0 |
 | [34](docs/agile/sprints/sprint-34.md) | Good standing: town standing, parcels, strongboxes, wisps, a story for levels 29–35 | 0.44.0 |
