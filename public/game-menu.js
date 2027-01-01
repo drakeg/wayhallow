@@ -1,3 +1,4 @@
+import { TEXT_SIZES } from "./text-size.js";
 const el = (tag, text) => {
   const e = document.createElement(tag);
   if (text) e.textContent = text;
@@ -15,6 +16,7 @@ export function gameMenu({
   sound,
   keys,
   photo,
+  text,
 }) {
   const d = el("dialog");
   d.id = "game-menu";
@@ -99,6 +101,21 @@ export function gameMenu({
       status.textContent = "Graphics setting saved. It applies the next time the world loads.";
     };
     d.append(gl, gs);
+  }
+  // Text size (HW-306).
+  if (text) {
+    const tl = el("label", "Text size"),
+      ts = el("select");
+    ts.id = "text-size";
+    tl.htmlFor = ts.id;
+    for (const [value, name] of TEXT_SIZES) {
+      const o = el("option", name);
+      o.value = value;
+      ts.append(o);
+    }
+    ts.value = text.current;
+    ts.onchange = () => text.set(ts.value);
+    d.append(tl, ts);
   }
   // Sound (HW-148): one slider per part of the mix, saved in this browser.
   if (sound) {

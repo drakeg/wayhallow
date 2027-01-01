@@ -20,6 +20,8 @@ import { GARDEN } from "./garden.js";
 import { RAISE } from "./raise.js";
 import { GRIZZLED } from "./grizzled.js";
 import { RICH, richName } from "./rich.js";
+import { COURSE, clockText } from "./courses.js";
+import { loadTextSize, setTextSize } from "./text-size.js";
 import { ACTIONS, canBind, keyName, loadKeys, storeKeys } from "./keys.js";
 import { WEATHER } from "./weather.js";
 import { createWeather } from "./weather-fx.js";
@@ -269,6 +271,8 @@ const portalModels = new Map(),
   pageModels = new Map(),
   strayModels = new Map(),
   stoneModels = new Map(),
+  postModels = new Map(),
+  flagModels = new Map(),
   fireModels = new Map(),
   bannerModels = new Map(),
   boxModels = new Map(),
@@ -839,6 +843,62 @@ function stoneModel(s) {
   g.add(tag);
   scene.add(g);
   return g;
+}
+// The starting post of a running course (HW-301): a striped pole with a pennant.
+function coursePennant(color, tall) {
+  const g = new THREE.Group(),
+    pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, tall, 6), new THREE.MeshStandardMaterial({ color: "#e9dfc6", roughness: 0.9 })),
+    cloth = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.3, 3), new THREE.MeshStandardMaterial({ color, roughness: 0.8, emissive: color, emissiveIntensity: 0.25 }));
+  pole.position.y = tall / 2;
+  cloth.rotation.z = -Math.PI / 2;
+  cloth.scale.z = 0.12;
+  cloth.position.set(0.68, tall - 0.5, 0);
+  for (const m of [pole, cloth]) (m.castShadow = true), g.add(m);
+  return g;
+}
+function coursePostModel(c) {
+  const g = coursePennant("#d2452f", 3.4),
+    tag = label(`${c.name} · F`, "#ffd9c4");
+  for (const y of [0.7, 1.5, 2.3]) {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.35, 8), new THREE.MeshStandardMaterial({ color: "#d2452f", roughness: 0.9 }));
+    band.position.y = y;
+    g.add(band);
+  }
+  tag.position.y = 4;
+  tag.scale.set(4.2, 0.65, 1);
+  g.add(tag);
+  scene.add(g);
+  return g;
+}
+// The flag you're running for, in a shaft of light, and the one after it, without.
+function flagModel(f) {
+  const g = coursePennant(f.now ? "#ff9a3c" : "#8fa0a8", 2.6);
+  if (f.now) {
+    const light = new THREE.Mesh(
+      new THREE.CylinderGeometry(COURSE.reach * 0.5, COURSE.reach * 0.5, 14, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: "#ffb45a", transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    light.position.y = 6.5;
+    g.add(light);
+  }
+  scene.add(g);
+  return g;
+}
+const courseFlags = () => {
+  const r = state.self.run;
+  return r ? [{ ...r.next, now: true }, ...(r.then ? [r.then] : [])].map((f) => ({ ...f, id: `flag-${f.x}-${f.z}-${!!f.now}` })) : [];
+};
+// How the run is going, at the top of the screen.
+const runClock = element("div");
+runClock.id = "run-clock";
+runClock.hidden = true;
+$("hud").append(runClock);
+function updateRun() {
+  const r = state?.self.run;
+  runClock.hidden = !r;
+  if (!r) return;
+  const far = Math.round(Math.hypot(r.next.x - state.self.x, r.next.z - state.self.z));
+  runClock.replaceChildren(element("strong", clockText(state.serverTime - r.startedAt)), element("span", `${r.then ? `Flag ${r.passed + 1} of ${r.of - 1}` : "Back to the post"} · ${far} paces`));
 }
 // A soft round glow on the ground.
 function emberGlow() {
@@ -1508,6 +1568,8 @@ function showItem(item) {
     if (salvageSure === item.id) b.textContent = "Really salvage? It’s gone for good";
     $("item-detail").append(b);
   }
+  // Hold it up for your group, or whoever's near (HW-304).
+  send(state.self.party ? "Show your group" : "Show those nearby", { type: "show", item: item.id, channel: state.self.party ? "party" : "nearby" });
   send(item.keep ? "★ Stop keeping" : "☆ Keep (can’t be sold)", { type: "keep", item: item.id, keep: !item.keep });
 }
 $("bag-search").oninput = () => {
@@ -1624,6 +1686,44 @@ async function showSpoils() {
     box.hidden = false;
     canvas.focus();
     if (!$("dialogue").open) $("dialogue").showModal();
+  } catch (e) {
+    uiError(e.message);
+  }
+}
+// /bosses (HW-305): what every boss does, and what to do about it.
+async function showBosses() {
+  if (!state || !playing) return;
+  try {
+    const { bosses } = await api("/api/actions", { type: "bosses" }),
+      box = $("npc-extra");
+    dialogueNpc = null;
+    $("npc-role").textContent = "What you’re walking into";
+    $("npc-name").textContent = "The book of bosses";
+    $("npc-text").textContent = "What every boss does, and what to do about it. ✓ marks the dungeons you’ve finished.";
+    $("npc-quest").textContent = "";
+    $("npc-trade").hidden = $("quest-action").hidden = true;
+    box.replaceChildren();
+    // Open at the one nearest your level, or the one you're standing in.
+    const inside = dungeonOf(state.self.instance)?.name,
+      best = bosses.find((b) => b.place === inside) ?? bosses.filter((b) => !b.raid).reduce((a, b) => (Math.abs(b.level - state.self.level) < Math.abs(a.level - state.self.level) ? b : a));
+    for (const b of bosses) {
+      const d = element("details", undefined, "boss-notes");
+      d.open = b === best;
+      d.append(element("summary", `${b.cleared ? "✓ " : ""}${b.place} · ${b.raid ? "raid" : `level ${b.level}`}`));
+      for (const f of b.fights) {
+        d.append(element("h3", f.name));
+        for (const n of f.notes) {
+          const p = element("p");
+          p.append(element("strong", `${n.name}. `), document.createTextNode(n.text));
+          d.append(p);
+        }
+      }
+      box.append(d);
+    }
+    box.hidden = false;
+    canvas.focus();
+    if (!$("dialogue").open) $("dialogue").showModal();
+    box.querySelector("[open]")?.scrollIntoView({ block: "nearest" });
   } catch (e) {
     uiError(e.message);
   }
@@ -1873,6 +1973,8 @@ function interactNearest() {
   // At a trial stone that will answer (HW-250).
   const stone = (state.trials ?? []).find((s) => Math.hypot(s.x - x, s.z - z) <= TRIAL_REACH);
   if (stone && !stone.awake && !state.self.stones.some((s) => s.name === stone.name && !s.ready) && !(options[0] && close)) return travelAction({ type: "trial" });
+  // At the starting post of a running course (HW-301).
+  if (!state.self.run && (state.courses ?? []).some((s) => Math.hypot(s.x - x, s.z - z) <= COURSE.reach) && !(options[0] && close)) return travelAction({ type: "course", op: "start" });
   // At a wayside shrine (HW-222).
   const shrine = (state.shrines ?? []).find((s) => Math.hypot(s.x - x, s.z - z) <= SHRINE_REACH),
     answered = shrine && state.self.shrines.some((s) => s.name === shrine.name && !s.ready);
@@ -2145,6 +2247,8 @@ function updateModels() {
     [pageModels, state.pages ?? [], pageModel],
     [strayModels, state.strays ?? [], strayModel],
     [stoneModels, state.trials ?? [], stoneModel],
+    [postModels, state.courses ?? [], coursePostModel],
+    [flagModels, courseFlags(), flagModel],
     [fireModels, state.fires ?? [], fireModel],
     [bannerModels, nearbyBanner(), bannerModel],
     [petModels, petsNearby(), petModel],
@@ -2270,7 +2374,7 @@ function updateModels() {
   $("health-text").textContent = `${Math.ceil(p.hp)} / ${p.stats.maxHp}`;
   $("coins").textContent = `${p.coins} gold`;
   $("class-stats").textContent =
-    `Level ${p.level} ${state.classes[p.classId].name} · ${p.stats.damage} damage · ${p.stats.armor} armor`;
+    `Level ${p.level} ${state.classes[p.classId].name} · ${p.stats.damage} damage · ${p.stats.armor} armor${p.pace ? ` · keeping pace with ${p.pace.name} at ${p.pace.level}` : ""}`;
   $("power-bar").style.width = `${p.power}%`;
   $("power-text").textContent =
     `${Math.floor(p.power)} / 100 ${state.classes[p.classId].resource}`;
@@ -2300,6 +2404,7 @@ function updateModels() {
   updateBag();
   character.update();
   updateHotbar();
+  updateRun();
   hud.update();
   showEvents();
   if (state.messages.length) {
@@ -2314,7 +2419,10 @@ function updateModels() {
         m.channel === "system" || m.channel === "emote"
           ? ""
           : `[${{ nearby: "Say", party: "Party", faction: "Faction", guild: "Guild", officer: "Officer" }[m.channel] ?? "Whisper"}${m.to ? ` → ${m.to}` : ""}] ${m.from}: `;
-      line.append(author, document.createTextNode(m.channel === "emote" ? `${m.from} ${m.text}` : m.text));
+      line.append(author);
+      // Something held up to be seen (HW-304): its name in its own colour.
+      if (m.item) line.append(element("strong", m.item.name, `shown ${(m.item.rarity ?? "common").toLowerCase()}`), document.createTextNode(m.text.slice(m.item.name.length)));
+      else line.append(document.createTextNode(m.channel === "emote" ? `${m.from} ${m.text}` : m.text));
       $("messages").append(line);
     }
     while ($("messages").children.length > 80)
@@ -2385,6 +2493,9 @@ function leaveWorld() {
   document.body.classList.remove("chat-open", "objectives-open");
   selected = null;
   lastInput = "";
+  // The next character up hasn't heard any of this, and hasn't marked your map (HW-309).
+  $("messages").replaceChildren(element("p", "No voices yet. Say hello to someone on your side.", "chat-hint"));
+  hud.forget();
   bagFingerprint = "";
   questFingerprint = "";
   playEpoch++;
@@ -2433,6 +2544,8 @@ const SLASH_HELP = [
   "/today · what’s left to do today and this week   /weighin · the week’s fishing contest",
   "/spoils · what bosses and named creatures could give you   /photo · hide everything but the world, and keep a picture",
   "/call name · from a dungeon’s door, call someone in your group to it   /stuck · get free if you can’t move",
+  "/pace [name] · fight at a lower-level friend’s strength   /courses [stop] · running courses   /note text · write on your map where you stand",
+  "/bosses · what every boss does   /show item · hold something up for your group, or those nearby   /talents · change to your other set",
   "/deep · the deep descent: dungeons raised to level 35   /ping · mark where you stand on your group’s maps",
   `/${Object.keys(GESTURES).join(", /")} [name] · gestures`,
   "/fish · cast a line beside water   /share quest name · offer a quest to your group",
@@ -2481,6 +2594,16 @@ async function slashCommand(text) {
   if (["raise", "helpup"].includes(c)) return travelAction({ type: "raise", target: fallenNear()?.id });
   if (["follow", "fol"].includes(c)) return follow(arg);
   if (["fight", "meter", "damage"].includes(c)) return travelAction({ type: "fight" });
+  if (["pace", "mentor"].includes(c)) return travelAction({ type: "pace", name: arg });
+  if (["courses", "course", "run"].includes(c)) return travelAction({ type: "course", op: arg.toLowerCase() === "stop" ? "stop" : "list" });
+  if (["note", "notes"].includes(c)) return arg ? travelAction({ type: "note", text: arg }) : hud.openNotes();
+  if (["bosses", "boss"].includes(c)) return showBosses();
+  if (["talents", "respec"].includes(c)) return travelAction({ type: "talent", op: "swap" });
+  if (c === "show") {
+    const plain = (s) => s.toLowerCase().replace(/’/g, "'"),
+      i = arg && state.self.inventory.find((i) => plain(i.name).includes(plain(arg)));
+    return i ? travelAction({ type: "show", item: i.id, channel: state.self.party ? "party" : "nearby" }) : uiError("Name something in your bags, such as /show blade.");
+  }
   if (c === "deep") return travelAction({ type: "deep" });
   if (Object.hasOwn(GESTURES, c)) return travelAction({ type: "gesture", id: c, name: arg });
   if (["outfit", "wear"].includes(c)) {
@@ -2645,6 +2768,10 @@ function showPlayerMenu(who, x, y) {
     item("Ask to sign charter", () => guildAction({ op: "request-signature", name: who.name }));
   item("Follow", () => follow(who.name));
   if (state?.self.party?.members?.some((m) => m.id === who.target)) item("Assist", () => assist(who.name));
+  // Fight at their strength for a while (HW-300).
+  const mate = groupMates().find((m) => m.id === who.target);
+  if (state?.self.pace?.name === who.name) item("Stop keeping pace", () => travelAction({ type: "pace" }));
+  else if (mate && mate.level < state.self.level) item("Keep pace", () => travelAction({ type: "pace", name: who.name }));
   item("Trade", () => tradeUi.request(who.name));
   item("Whisper", () => {
     $("channel").value = "whisper";
@@ -3537,6 +3664,7 @@ const menu = gameMenu({
   getCamera: () => ({ mode: cameraMode, sensitivity: mouseSensitivity }),
   graphics: { current: GRAPHICS.quality, set: setGraphicsQuality },
   photo: () => setPhoto(true),
+  text: { current: loadTextSize(), set: setTextSize },
   keys: {
     groups: ACTIONS,
     name: (action) => keyName(myKeys.of(action)),
@@ -3563,6 +3691,7 @@ const menu = gameMenu({
   },
 });
 showKeys();
+setTextSize(loadTextSize());
 $("game-menu-button").onclick = () => menu.toggle();
 document.addEventListener("hearthwild-character", () => character.toggle());
 for (const [button, cls] of [

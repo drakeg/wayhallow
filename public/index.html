@@ -181,7 +181,15 @@
             <div id="map-pins"></div>
             <div class="map-scope" role="group" aria-label="Map view">
               <button id="map-zone">Zone</button><button id="map-world">World</button
-              ><button id="map-herbs" aria-pressed="false" title="Show every herb patch and ore vein ready to gather">Herbs &amp; ore</button>
+              ><button id="map-herbs" aria-pressed="false" title="Show every herb patch and ore vein ready to gather">Herbs &amp; ore</button
+              ><button id="map-notes" aria-pressed="false" aria-controls="note-panel" title="Your own notes on the map">Notes</button>
+            </div>
+            <div id="note-panel" hidden>
+              <form id="note-form">
+                <label for="note-text">A note <span id="note-where">where you stand</span></label>
+                <div><input id="note-text" maxlength="40" required autocomplete="off" placeholder="Good eels" /><button>Add</button></div>
+              </form>
+              <div id="note-list"></div>
             </div>
             <div id="herb-legend" hidden></div>
             <div class="map-legend">

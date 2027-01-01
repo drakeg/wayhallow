@@ -60,7 +60,7 @@
   ![Tilda Crewe in Harrowford](sprint-37-tilda.jpg)
 
 ## Review
-- **Delivered:** 28 of 28 points.
+- **Delivered:** 28 of 28 points. Merged as #59 and released as v0.47.0 on 2027-01-01, with all nine downloads.
 
 ## Retrospective
 - **Went well:** the release was checked as soon as the last sprint was merged.

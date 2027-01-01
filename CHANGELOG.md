@@ -1,3 +1,17 @@
+## 0.48.0 — At Your Own Pace (Sprint 38)
+
+- **Keeping pace** (HW-300): playing with somebody a lower level than you? `/pace Name`, or right-click them and choose **Keep pace**. You hit, and take a hit, like somebody well equipped at their level. While you fight beside them, creatures pay you experience as they would at that level. `/pace` again to stop.
+- **Running courses** (HW-301): a loop of seven flags in every zone, with a post to start from. Run it or ride it against the clock for bronze, silver or gold. The world remembers the fastest on foot and the fastest in the saddle, and your first time round each one each day pays. `/courses` points the way.
+- **Two sets of talents** (HW-302): keep a second set, and change between them for nothing in a town, at camp or beside a campfire. It’s in your spellbook (**P**), or type `/talents`.
+- **Notes on your map** (HW-303): up to thirty, in your own words. Open the map (**M**), then **Notes**, or type `/note good eels here` where you’re standing.
+- **Show what you’ve found** (HW-304): pick something in your bags and hold it up for your group, or whoever’s near. Or type `/show blade`.
+- **The book of bosses** (HW-305): `/bosses` says what every dungeon and raid boss does, and what to do about it.
+- **Text size** (HW-306): Normal, Large or Larger, in the game menu (**Esc**). It covers the chat, your quests and the words in every window.
+- **Whoever Keeps the Lamp** (HW-307): six quests for levels 1 to 5, about a bundle of old letters that nobody ever opened. It starts with Kit Larkin at Wayfarer’s Camp, and it’s all in the free edition.
+- **Seven achievements** (HW-308), four with titles: the Fleet, the Footloose, the Lamplighter and the Patient.
+- **Fixes** (HW-309): while you’re lying there waiting to be helped up, you can still use `/who`, `/today`, `/roll` and other commands that are only talk. A quest finished by fighting says it’s ready to hand in, as gathering always did. Changing character no longer leaves the last one’s chat on the screen, or their mark on the map.
+- Three hundred and eighty-two checks, including new tests for the items above.
+
 ## 0.47.0 — Name Your Price (Sprint 37)
 
 - **The market** (HW-290): one board for the whole world, at every merchant’s counter. Put up gear, supplies, herbs, ore or fish at your own price, up to twelve things at once. Whoever buys takes it away on the spot, and the gold comes to you by mail, less 5%. What hasn’t sold in three days waits for you to take it back. Treasure from dungeons, raids and the world boss still stays with whoever won it.
