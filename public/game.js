@@ -2753,6 +2753,8 @@ addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     e.preventDefault();
     keys.clear();
+    // In a small window the chat is folded away, and what you typed went to the game instead (HW-299).
+    if (!$("chat-text").offsetParent) $("chat-toggle").click();
     $("chat-text").focus();
     return;
   }

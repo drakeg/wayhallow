@@ -1,3 +1,17 @@
+## 0.47.0 — Name Your Price (Sprint 37)
+
+- **The market** (HW-290): one board for the whole world, at every merchant’s counter. Put up gear, supplies, herbs, ore or fish at your own price, up to twelve things at once. Whoever buys takes it away on the spot, and the gold comes to you by mail, less 5%. What hasn’t sold in three days waits for you to take it back. Treasure from dungeons, raids and the world boss still stays with whoever won it.
+- **Your own keys** (HW-291): open the game menu (**Esc**), then **Keys**. Press one, then the key you want. If that key’s taken, the two swap. The buttons and the action bar show the keys you’ve chosen.
+- **Rich seams and full blooms** (HW-292): about one in twenty-five comes back bigger, in a shaft of light you can see across a field. It gives four times as much and teaches you three times as much, and a rich seam always has a gem in it.
+- **Telling blows** (HW-293): in a fight, a named creature now and then comes down hard where its quarry was standing. A ring on the ground gives you two seconds to step out, and stunning it stops the blow.
+- **The Last Eight Bars** (HW-294): six quests for levels 6 to 10, from Harrowford to Reedwatch and home, about a wedding tune nobody knows the end of. It starts with Tilda Crewe, and goes down into the Barrow of Harrow Hill. The first three are in the free edition.
+- **`/spoils`** (HW-295): every Epic that a boss or a named creature could give you, with a tick by what’s in your bags or your vault.
+- **Photographs** (HW-296): `/photo`, or **Take a photograph** in the game menu, hides everything but the world. You can still walk about and turn the camera. **Enter** keeps the picture, and **Esc** comes back. So does a fight.
+- **Mail, all at once** (HW-297): take everything attached to all your letters in one go, and clear away the ones you’ve finished with.
+- **Seven achievements** (HW-298), four with titles: the Nimble, the Well-Tuned, the Bountiful and the Merchant.
+- **Fixes** (HW-299): keys pressed with **⌘** or **Ctrl** no longer set off the game’s own, and can’t leave you walking on a Mac. In a small window, **Enter** opens the chat when it’s folded away. `/ignore` covers letters. Old, empty letters no longer keep new ones out of a full mailbox. Warning rings lie on the ground out of doors, where a hillside used to hide them. The letter form clears once your letter is sent.
+- Three hundred and sixty-four checks, including new tests for the items above.
+
 ## 0.46.0 — Come and Find Me (Sprint 36)
 
 - **A Place Laid** (HW-280): six quests for levels 20 to 27, from Cinderhold by way of Duskhollow to Sunmere and home, about a chair nobody else is allowed to sit in. It starts with Marit Osk, and goes down into the Cinderforge and Thornheart Hollow.

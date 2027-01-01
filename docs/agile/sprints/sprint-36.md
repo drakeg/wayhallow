@@ -58,7 +58,7 @@
   ![Marit Osk in Cinderhold](sprint-36-marit.jpg)
 
 ## Review
-- **Delivered:** 23 of 23 points.
+- **Delivered:** 23 of 23 points. Merged as #58 and released as v0.46.0 on 2027-01-01, with all nine downloads.
 
 ## Retrospective
 - **Went well:** pushing as soon as the tests passed, as the last sprint asked for.

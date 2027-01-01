@@ -51,6 +51,7 @@ docker compose up -d --build               # LAN test server in Docker (port 418
 | Standing, parcels, practice posts, strongboxes, wisps | `server/standing.js`, `server/parcels.js`, `server/practice.js`, `server/strongbox.js`, `server/wisps.js`, `public/standing.js`, `public/practice.js`, `public/strongbox.js` |
 | Helping up the fallen, guild vault, order book | `server/raise.js`, `server/guild-vault.js`, `server/orders.js`, `public/raise.js` |
 | Grizzled creatures, bonds, weigh-in, calling and `/stuck`, `/today` | `server/grizzled.js`, `server/bonds.js`, `server/weighin.js`, `server/calling.js`, `server/today.js`, `public/grizzled.js`, `public/bonds.js` |
+| Market, telling blows, `/spoils`, rich seams, key choices | `server/market.js`, `server/tells.js`, `server/spoils.js`, `public/rich.js`, `public/keys.js` |
 | Lost property, fight meter | `server/lost.js`, `server/fight.js` |
 | Achievements | `public/achievements.js` (shared), `server/achievements.js` |
 | Client | `public/game.js` (scene and input), `public/hud.js`, `public/*-ui.js` |

@@ -1290,6 +1290,7 @@ body.is-dead #world {
 #key-bindings > div button { width: auto; min-width: 46px; margin: 0; padding: 4px 8px; }
 #key-bindings h3 { margin: 10px 0 4px; font-size: 14px; }
 #key-bindings summary { cursor: pointer; padding: 6px 0; }
+#key-bindings > button { margin: 12px 0; }
 #key-bindings .waiting { outline: 2px solid #d9b465; }
 
 /* ----- Photographs (HW-296) ----- */
